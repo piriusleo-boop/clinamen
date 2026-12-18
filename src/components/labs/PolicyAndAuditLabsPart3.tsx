@@ -1,0 +1,663 @@
+import { useMemo, useState, type ChangeEvent } from 'react';
+import { Upload, Download } from 'lucide-react';
+import {
+  evaluateAttBounds,
+  evaluateEValue,
+  evaluateIcerNmb,
+  evaluatePicsSeries,
+  parsePicsCsv,
+  buildSafeCsv,
+  type PicsPoint,
+} from '../../math/lvcretivsMath';
+import {
+  evaluateTruthmodeOckhamGate,
+  evaluateChecklistProgress,
+  type EpistemicState,
+} from '../../math/causalDagAndGate';
+import { LabMetaHeader, type DataProvenance } from './LabMetaHeader';
+import { EpistemicMeta } from '../EpistemicMeta';
+
+// ---------------------------------------------------------------------------
+// Lab (h) — Limites Parciais de ATT & E-value
+// ---------------------------------------------------------------------------
+
+export function LabAttAndEValue() {
+  const [dObs, setDObs] = useState(0.2);
+  const [bMin, setBMin] = useState(-0.05);
+  const [bMax, setBMax] = useState(0.3);
+  const [rr, setRr] = useState(2.0);
+
+  const attCalc = useMemo(() => evaluateAttBounds(dObs, bMin, bMax), [dObs, bMin, bMax]);
+  const eValCalc = useMemo(() => evaluateEValue(rr), [rr]);
+
+  const reset = () => {
+    setDObs(0.2);
+    setBMin(-0.05);
+    setBMax(0.3);
+    setRr(2.0);
+  };
+
+  return (
+    <section id="lab-h" aria-label="Laboratório H: Limites ATT e E-value" className="scroll-mt-24">
+      <LabMetaHeader
+        labCode="h"
+        title="Identificação Parcial (Limites de ATT) e Sensibilidade E-value"
+        provenance="SINTÉTICO"
+        unit="Diferença de risco (p.p./proporção) e Razão de Risco (RR)"
+        assumptions="Limites requerem b_min ≤ b_max para o viés de seleção B; E-value requer RR ≥ 1 sob escala multiplicativa."
+        formulaLatex={String.raw`\text{ATT} \in [D_{\text{obs}} - b_{\max},\; D_{\text{obs}} - b_{\min}], \qquad E\text{-value} = RR + \sqrt{RR(RR - 1)}`}
+        substitutionText={
+          attCalc.ok && eValCalc.ok
+            ? `D_obs=${dObs.toFixed(2)}, B∈[${bMin.toFixed(2)}, ${bMax.toFixed(2)}] → ATT ∈ [${attCalc.value.attLower.toFixed(2)}, ${attCalc.value.attUpper.toFixed(2)}] | RR=${rr.toFixed(2)} → E-value=${eValCalc.value.eValue.toFixed(4)}`
+            : 'Intervalo de viés invertido ou RR < 1'
+        }
+        onReset={reset}
+        errorMessage={!attCalc.ok ? attCalc.reason : !eValCalc.ok ? eValCalc.reason : null}
+      />
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
+          <h4 className="font-mono font-semibold uppercase text-[#57534e]">
+            Intervalo de Identificação Parcial (Manski / Viés B)
+          </h4>
+          <div className="grid grid-cols-3 gap-2">
+            <label>D_obs <input type="number" step={0.05} value={dObs} onChange={(e) => setDObs(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+            <label>b_min <input type="number" step={0.05} value={bMin} onChange={(e) => setBMin(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+            <label>b_max <input type="number" step={0.05} value={bMax} onChange={(e) => setBMax(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          </div>
+          {attCalc.ok ? (
+            <div className="border-t border-[#e2ddd3] pt-3 space-y-1.5">
+              <div className="font-mono text-sm font-semibold text-[#1c1917] tabular-nums">
+                ATT ∈ [{attCalc.value.attLower.toFixed(3)}, {attCalc.value.attUpper.toFixed(3)}]
+              </div>
+              <div className={`font-medium ${attCalc.value.crossesZero ? 'text-[#b91c1c]' : 'text-[#166534]'}`}>
+                {attCalc.value.crossesZero
+                  ? 'Sinal INDETERMINADO (intervalo cruza zero: não é possível descartar efeito nulo ou negativo).'
+                  : 'Sinal preservado dentro dos limites informados para B.'}
+              </div>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
+          <h4 className="font-mono font-semibold uppercase text-[#57534e]">
+            Sensibilidade a Confundimento Não Mensurado (E-value)
+          </h4>
+          <div>
+            <div className="flex justify-between">
+              <label htmlFor="eval-rr">Risco Relativo Observado (RR ≥ 1)</label>
+              <span className="font-mono tabular-nums">RR = {rr.toFixed(2)}</span>
+            </div>
+            <input id="eval-rr" type="range" min={1} max={5} step={0.1} value={rr} onChange={(e) => setRr(Number(e.target.value))} className="mt-1 w-full accent-[#1e3a5f]" />
+          </div>
+          {eValCalc.ok ? (
+            <div className="border-t border-[#e2ddd3] pt-3">
+              <div className="font-mono text-sm font-semibold text-[#1e3a5f] tabular-nums">
+                E-value = {eValCalc.value.eValue.toFixed(4)}
+              </div>
+              <p className="mt-1 text-[#44403c]">
+                Um confundidor não observado U precisaria estar associado tanto ao tratamento quanto ao desfecho com RR ≥ {eValCalc.value.eValue.toFixed(2)} (acima e além dos controles já ajustados) para anular completamente a associação observada. Não é prova de ausência de viés.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lab (i) — Eficiência Econômica: ICER e NMB sob Viés Causal
+// ---------------------------------------------------------------------------
+
+export function LabIcerNmb() {
+  const [deltaCost, setDeltaCost] = useState(1_000_000);
+  const [deltaEffectCausal, setDeltaEffectCausal] = useState(100);
+  const [biasB, setBiasB] = useState(100);
+  const [lambdaWtp, setLambdaWtp] = useState(15_000);
+  const [costBiasBc, setCostBiasBc] = useState(0);
+
+  const calc = useMemo(
+    () =>
+      evaluateIcerNmb({
+        deltaCost,
+        deltaEffectCausal,
+        effectBias: biasB,
+        costBias: costBiasBc,
+        lambdaThreshold: lambdaWtp,
+      }),
+    [deltaCost, deltaEffectCausal, biasB, lambdaWtp, costBiasBc]
+  );
+
+  const reset = () => {
+    setDeltaCost(1_000_000);
+    setDeltaEffectCausal(100);
+    setBiasB(100);
+    setLambdaWtp(15_000);
+    setCostBiasBc(0);
+  };
+
+  return (
+    <section id="lab-i" aria-label="Laboratório I: ICER e NMB sob viés" className="scroll-mt-24">
+      <LabMetaHeader
+        labCode="i"
+        title="Eficiência Econômica Distorcida: ICER e Benefício Monetário Líquido (NMB)"
+        provenance="SINTÉTICO"
+        unit="Reais (R$) por unidade de desfecho"
+        assumptions="Custos e efeitos na mesma população e horizonte temporal; efeito causal ou observado nulo torna ICER indefinido."
+        formulaLatex={String.raw`\text{ICER}_{\text{causal}} = \frac{\Delta C}{\Delta E_{\text{causal}}}, \qquad \text{ICER}_{\text{obs}} = \frac{\Delta C + B_c}{\Delta E_{\text{causal}} + B}, \qquad \text{Distorção}_{\text{NMB}} = \lambda B - B_c`}
+        substitutionText={
+          calc.ok
+            ? `ICER causal=${calc.value.icerCausal !== null ? `R$ ${calc.value.icerCausal.toLocaleString('pt-BR')}` : 'Indefinido'} vs ICER obs=${calc.value.icerObs !== null ? `R$ ${calc.value.icerObs.toLocaleString('pt-BR')}` : 'Indefinido'} | Distorção NMB=R$ ${calc.value.nmbDistortion.toLocaleString('pt-BR')}`
+            : 'Efeito incremental nulo impede razão ICER'
+        }
+        onReset={reset}
+        errorMessage={!calc.ok ? calc.reason : null}
+      />
+
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button type="button" onClick={reset} className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs hover:border-[#8c3b19]">
+          Exemplo §10 (R$ 10 mil real vs R$ 5 mil aparente)
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setDeltaEffectCausal(0);
+            setBiasB(100);
+          }}
+          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#8c3b19] hover:border-[#8c3b19]"
+        >
+          Simular Efeito Real Nulo (bloqueio ICER causal)
+        </button>
+      </div>
+
+      <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 border border-[#e2ddd3] bg-white p-4 text-xs">
+          <label>ΔC Custo (R$) <input type="number" step={50000} value={deltaCost} onChange={(e) => setDeltaCost(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label>ΔE_causal real <input type="number" step={10} value={deltaEffectCausal} onChange={(e) => setDeltaEffectCausal(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label>Viés B no efeito <input type="number" step={10} value={biasB} onChange={(e) => setBiasB(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label>Limiar λ (R$/un.) <input type="number" step={1000} min={0} value={lambdaWtp} onChange={(e) => setLambdaWtp(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label className="col-span-2">Viés de custo B_c (R$) <input type="number" step={10000} value={costBiasBc} onChange={(e) => setCostBiasBc(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+        </div>
+
+        <div className="border border-[#e2ddd3] bg-white p-4">
+          {calc.ok ? (
+            <table className="w-full border-collapse text-left text-xs tabular-nums">
+              <caption className="border-b border-[#e2ddd3] pb-2 text-left font-mono font-semibold uppercase text-[#1c1917]">
+                Comparação Econômica Real vs. Contaminada
+              </caption>
+              <tbody className="divide-y divide-[#e2ddd3]">
+                <tr>
+                  <td className="py-1.5">ICER Causal Real (ΔC / ΔE_causal)</td>
+                  <td className="py-1.5 text-right font-mono font-semibold text-[#1e3a5f]">
+                    {calc.value.icerCausal !== null
+                      ? `R$ ${calc.value.icerCausal.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`
+                      : 'Indefinido'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-1.5">ICER Observado Aparente</td>
+                  <td className="py-1.5 text-right font-mono font-semibold text-[#8c3b19]">
+                    {calc.value.icerObs !== null
+                      ? `R$ ${calc.value.icerObs.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`
+                      : 'Indefinido'}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-1.5">NMB Causal Real (λΔE − ΔC)</td>
+                  <td className="py-1.5 text-right font-mono">
+                    R$ {calc.value.nmbCausal.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="py-1.5">NMB Observado Aparente</td>
+                  <td className="py-1.5 text-right font-mono">
+                    R$ {calc.value.nmbObs.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+                  </td>
+                </tr>
+                <tr className="bg-[#faf7f1] font-semibold">
+                  <td className="py-2 text-[#b91c1c]">Distorção de NMB (λB − B_c)</td>
+                  <td className="py-2 text-right font-mono text-[#b91c1c]">
+                    R$ {calc.value.nmbDistortion.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lab (j) — Série Documental PICS 2022–2024 + Importação/Exportação CSV Segura
+// ---------------------------------------------------------------------------
+
+const DEFAULT_PICS: PicsPoint[] = [
+  { year: 2022, procedures: 4_203_243 },
+  { year: 2023, procedures: 5_795_791 },
+  { year: 2024, procedures: 7_156_703 },
+];
+
+export function LabPicsSeries() {
+  const [rows, setRows] = useState<PicsPoint[]>(DEFAULT_PICS);
+  const [provenance, setProvenance] = useState<DataProvenance>('DOCUMENTAL');
+  const [csvStatus, setCsvStatus] = useState<string | null>(null);
+  const [csvConsent, setCsvConsent] = useState(false);
+
+  // Exemplo clínico hipotético de dor
+  const [painBefore, setPainBefore] = useState(8);
+  const [painAfter, setPainAfter] = useState(3);
+  const [expectedDrop, setExpectedDrop] = useState(2);
+
+  const seriesCalc = useMemo(() => evaluatePicsSeries(rows), [rows]);
+
+  const handleFileUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 100_000) {
+      setCsvStatus('Bloqueado: arquivo CSV excede o limite local de 100 KB.');
+      return;
+    }
+    const text = await file.text();
+    const parsed = parsePicsCsv(text);
+    if (!parsed.ok) {
+      setCsvStatus(parsed.reason);
+      return;
+    }
+    setRows(parsed.value);
+    setProvenance('INSERIDO');
+    setCsvStatus(`CSV local validado (${parsed.value.length} anos). Nenhuma transmissão externa realizada.`);
+  };
+
+  const handleDownloadSafeCsv = () => {
+    const csv = buildSafeCsv(
+      ['ano', 'procedimentos', 'proveniencia'],
+      rows.map((r) => [r.year, r.procedures, provenance])
+    );
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'lvcretivs_pics_validado.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const reset = () => {
+    setRows(DEFAULT_PICS);
+    setProvenance('DOCUMENTAL');
+    setCsvStatus(null);
+    setPainBefore(8);
+    setPainAfter(3);
+    setExpectedDrop(2);
+  };
+
+  const rawImprovement = painBefore - painAfter;
+  const residualPain = rawImprovement - expectedDrop;
+
+  const maxProc = Math.max(1, ...rows.map((r) => r.procedures));
+
+  return (
+    <section id="lab-j" aria-label="Laboratório J: Série documental PICS e CSV seguro" className="scroll-mt-24">
+      <LabMetaHeader
+        labCode="j"
+        title="Série Documental PICS (2022–2024), Hipótese Clínica Residual e CSV Local Seguro"
+        provenance={provenance}
+        unit="Procedimentos registrados / ano (não equivale a usuários únicos)"
+        assumptions="Totais transcritos dos anexos sem revalidação primária no SUS; 3 pontos agregados não identificam impacto causal nem usuários."
+        formulaLatex={String.raw`\Delta_{\%} = \left(\frac{P_{\text{final}}}{P_{\text{inicial}}} - 1\right)\times 100, \qquad \delta_{\text{dor}} = (D_0 - D_1) - \Delta_{\text{esperada}}`}
+        substitutionText={
+          seriesCalc.ok
+            ? `2022→2024: +${seriesCalc.value.cumulativeGrowthPct.toFixed(2)}% (exato ${seriesCalc.value.cumulativeGrowthPct.toFixed(6)}%) | Dor ${painBefore}→${painAfter} (melhora ${rawImprovement}, resíduo ${residualPain})`
+            : 'Série inválida ou denominador zero'
+        }
+        onReset={reset}
+        errorMessage={!seriesCalc.ok ? seriesCalc.reason : csvStatus && csvStatus.startsWith('Bloqueado') ? csvStatus : null}
+      />
+
+      <div className="grid min-w-0 gap-6 lg:grid-cols-12">
+        <div className="min-w-0 space-y-4 lg:col-span-7">
+          {seriesCalc.ok ? (
+            <div className="overflow-x-auto border border-[#e2ddd3] bg-white p-4">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h4 className="font-mono text-xs font-semibold uppercase text-[#1c1917]">
+                  Evolução de Procedimentos ({seriesCalc.value.points[0].year}–{seriesCalc.value.points[seriesCalc.value.points.length - 1].year})
+                </h4>
+                <span className="font-mono text-xs font-semibold text-[#1e3a5f] tabular-nums">
+                  Crescimento acumulado: +{seriesCalc.value.cumulativeGrowthPct.toFixed(2)}%
+                </span>
+              </div>
+
+              <svg
+                viewBox="0 0 460 160"
+                role="img"
+                aria-label="Série anual de procedimentos PICS"
+                className="h-auto w-full bg-[#fbf9f5]"
+              >
+                {seriesCalc.value.points.map((r, i) => {
+                  const barW = Math.min(80, 260 / seriesCalc.value.points.length);
+                  const step = 380 / seriesCalc.value.points.length;
+                  const x = 55 + i * step;
+                  const h = (r.procedures / maxProc) * 105;
+                  const y = 130 - h;
+                  return (
+                    <g key={r.year}>
+                      <rect x={x} y={y} width={barW} height={h} fill={provenance === 'DOCUMENTAL' ? '#1e3a5f' : '#8c3b19'} />
+                      <text x={x + barW / 2} y={y - 6} textAnchor="middle" className="font-mono text-[10px]" fill="#1c1917">
+                        {r.procedures.toLocaleString('pt-BR')}
+                      </text>
+                      <text x={x + barW / 2} y="147" textAnchor="middle" className="font-mono text-[11px]" fill="#44403c">
+                        {r.year}
+                      </text>
+                    </g>
+                  );
+                })}
+                <line x1="30" y1="130" x2="440" y2="130" stroke="#a8a29e" strokeWidth="1" />
+              </svg>
+
+              <table className="mt-3 w-full border-collapse text-right text-xs tabular-nums">
+                <thead>
+                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[#57534e]">
+                    <th className="px-2.5 py-1.5 text-left">Ano</th>
+                    <th className="px-2.5 py-1.5">Procedimentos</th>
+                    <th className="px-2.5 py-1.5">Variação Anual</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#e2ddd3]">
+                  {seriesCalc.value.points.map((r, i) => {
+                    const step = i > 0 ? seriesCalc.value.stepChangesPct[i - 1] : null;
+                    return (
+                      <tr key={r.year}>
+                        <td className="px-2.5 py-1.5 text-left font-mono">{r.year}</td>
+                        <td className="px-2.5 py-1.5 font-mono">{r.procedures.toLocaleString('pt-BR')}</td>
+                        <td className="px-2.5 py-1.5 font-mono">
+                          {step ? `${step.growthPct >= 0 ? '+' : ''}${step.growthPct.toFixed(2)}%` : '—'}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+
+          <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
+            <h4 className="font-mono font-semibold uppercase text-[#57534e]">
+              Importação / Exportação CSV Local (Anti-Injeção de Fórmulas)
+            </h4>
+            <label className="flex cursor-pointer items-start gap-2 text-[#292524]">
+              <input
+                type="checkbox"
+                checked={csvConsent}
+                onChange={(e) => setCsvConsent(e.target.checked)}
+                className="mt-0.5 h-4 w-4 accent-[#1e3a5f]"
+              />
+              <span>
+                Confirmo que eventuais dados inseridos localmente são não sensíveis ou anonimizados e compreendo que permanecem exclusivamente na memória do navegador.
+              </span>
+            </label>
+            <div className="flex flex-wrap items-center gap-3">
+              <label
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 font-mono text-xs ${
+                  csvConsent
+                    ? 'cursor-pointer border-[#1e3a5f] bg-[#faf7f1] text-[#1e3a5f] hover:bg-[#1e3a5f] hover:text-white'
+                    : 'cursor-not-allowed border-[#e2ddd3] bg-[#f5f5f4] text-[#a8a29e]'
+                }`}
+              >
+                <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Importar CSV (ano,procedimentos)</span>
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  disabled={!csvConsent}
+                  onChange={handleFileUpload}
+                  className="sr-only"
+                />
+              </label>
+
+              <button
+                type="button"
+                onClick={handleDownloadSafeCsv}
+                className="inline-flex items-center gap-2 border border-[#d6d0c4] bg-white px-3 py-1.5 font-mono text-xs text-[#292524] hover:border-[#8c3b19]"
+              >
+                <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Exportar CSV Seguro</span>
+              </button>
+            </div>
+            {csvStatus && !csvStatus.startsWith('Bloqueado') ? (
+              <p className="font-mono text-[11px] text-[#166534]">{csvStatus}</p>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-4 lg:col-span-5">
+          <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
+            <h4 className="font-mono font-semibold uppercase text-[#8c3b19]">
+              Exemplo Clínico Hipotético (Dor 8 → 3)
+            </h4>
+            <p className="text-[#44403c]">
+              Demonstra que um resíduo positivo após intervenção em indivíduo único permanece compatível com múltiplas causas alternativas.
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <label>Dor basal <input type="number" min={0} max={10} value={painBefore} onChange={(e) => setPainBefore(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+              <label>Dor final <input type="number" min={0} max={10} value={painAfter} onChange={(e) => setPainAfter(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+              <label>Queda esp. <input type="number" min={0} max={10} value={expectedDrop} onChange={(e) => setExpectedDrop(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+            </div>
+            <div className="border-t border-[#e2ddd3] pt-3 space-y-1 font-mono tabular-nums">
+              <div>Melhora bruta (D₀ − D₁): {rawImprovement} pontos</div>
+              <div className="font-semibold text-[#8c3b19]">Resíduo frente ao esperado: {residualPain} pontos</div>
+            </div>
+            <p className="text-[#57534e]">
+              Hipóteses concorrentes (DRN VI.11): regressão à média, história natural, medicação concomitante, viés de expectativa ou erro de registro.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Lab (k) — Checklist Avaliativo (12 passos) & Portão TRUTHMODE OCKHAM
+// ---------------------------------------------------------------------------
+
+const PROTOCOL_12_STEPS = [
+  '1. Definir objeto, população, período, intervenção, comparador e estimando',
+  '2. Reconstruir teoria da mudança e explicitar hipóteses alternativas',
+  '3. Auditar proveniência (SHA-256), unidades, denominadores e mediação M_t',
+  '4. Construir DAG causal justificando ordem temporal pré/pós-tratamento',
+  '5. Separar estritamente confundidores Z, mediadores M, colisores K e seleção',
+  '6. Escolher desenho identificador válido e checar pressupostos de identificação',
+  '7. Estimar contrastes brutos e ajustados preservando ambos para confronto',
+  '8. Verificar suporte comum (positividade), equilíbrio, atrito e controles negativos',
+  '9. Quantificar sensibilidade a latentes U (limites Manski / E-value)',
+  '10. Propagar incerteza para razão custo-efetividade (ICER / NMB)',
+  '11. Aplicar refutação ativa e parcimônia condicional (Ockham só após suficiência)',
+  '12. Publicar evidências, limitações e encaminhar revisão humana obrigatória',
+];
+
+export function LabChecklistAndGate() {
+  const [checkedSteps, setCheckedSteps] = useState<boolean[]>(() =>
+    PROTOCOL_12_STEPS.map((_, idx) => idx < 4)
+  );
+
+  // Avaliador do Portão OCKHAM para uma afirmação
+  const [claimText, setClaimText] = useState(
+    'O programa reduziu internações hospitalares em 25% devido exclusivamente à intervenção.'
+  );
+  const [proposedState, setProposedState] = useState<EpistemicState>('CALCULADO');
+  const [sourceOpened, setSourceOpened] = useState(false);
+  const [hasExactLocator, setHasExactLocator] = useState(true);
+  const [independenceTested, setIndependenceTested] = useState(false);
+  const [falsifier, setFalsifier] = useState('');
+  const [altHyp, setAltHyp] = useState('Mudança na regra de internação ou regressão à média.');
+  const [assumptionsCount, setAssumptionsCount] = useState(3);
+  const [simplerAlt, setSimplerAlt] = useState(true);
+
+  const checklistEval = useMemo(() => evaluateChecklistProgress(checkedSteps), [checkedSteps]);
+  const gateVerdict = useMemo(
+    () =>
+      evaluateTruthmodeOckhamGate({
+        claimId: 'SIM-01',
+        claimText,
+        proposedState,
+        sourceOpened,
+        hasExactLocator,
+        independenceTested,
+        falsifier,
+        alternativeHypothesis: altHyp,
+        assumptionsCount,
+        simplerAlternativeAvailable: simplerAlt,
+      }),
+    [claimText, proposedState, sourceOpened, hasExactLocator, independenceTested, falsifier, altHyp, assumptionsCount, simplerAlt]
+  );
+
+  const reset = () => {
+    setCheckedSteps(PROTOCOL_12_STEPS.map((_, idx) => idx < 4));
+    setClaimText('O programa reduziu internações hospitalares em 25% devido exclusivamente à intervenção.');
+    setProposedState('CALCULADO');
+    setSourceOpened(false);
+    setHasExactLocator(true);
+    setIndependenceTested(false);
+    setFalsifier('');
+    setAltHyp('Mudança na regra de internação ou regressão à média.');
+    setAssumptionsCount(3);
+    setSimplerAlt(true);
+  };
+
+  return (
+    <section id="lab-k" aria-label="Laboratório K: Checklist e portão TRUTHMODE OCKHAM" className="scroll-mt-24">
+      <LabMetaHeader
+        labCode="k"
+        title="Checklist de 12 Passos e Portão Fail-Closed TRUTHMODE OCKHAM"
+        provenance="SINTÉTICO"
+        unit="Estados epistêmicos e prontidão auditável"
+        assumptions="Bloqueio automático se fonte primária não for aberta, faltar localizador exato, faltar falseador ou faltar hipótese rival."
+        formulaLatex={String.raw`G = \prod_{r \in \mathcal{R}} p_r, \qquad p_r = 0 \implies \text{release\_allowed} = \text{false}`}
+        substitutionText={`Checklist=${checklistEval.completedCount}/${checklistEval.totalCount} (${checklistEval.readinessStatus}) | Portão=${gateVerdict.releaseAllowed ? 'LIBERAÇÃO CONDICIONAL' : 'BLOQUEADO'} (${gateVerdict.effectiveState})`}
+        onReset={reset}
+      />
+
+      <div className="grid min-w-0 gap-6 lg:grid-cols-12">
+        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 lg:col-span-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
+            <h4 className="font-mono text-xs font-semibold uppercase text-[#1c1917]">
+              Protocolo Avaliativo (12 Passos)
+            </h4>
+            <span className="font-mono text-xs font-semibold text-[#8c3b19] tabular-nums">
+              {checklistEval.completedCount}/12 · {checklistEval.readinessStatus}
+            </span>
+          </div>
+          <ul className="space-y-1.5 text-xs">
+            {PROTOCOL_12_STEPS.map((label, idx) => (
+              <li key={idx}>
+                <label className="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-[#faf7f1]">
+                  <input
+                    type="checkbox"
+                    checked={checkedSteps[idx]}
+                    onChange={(e) => {
+                      const next = [...checkedSteps];
+                      next[idx] = e.target.checked;
+                      setCheckedSteps(next);
+                    }}
+                    className="mt-0.5 h-3.5 w-3.5 accent-[#1e3a5f]"
+                  />
+                  <span className={checkedSteps[idx] ? 'text-[#1c1917]' : 'text-[#57534e]'}>{label}</span>
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-3 flex gap-2 border-t border-[#e2ddd3] pt-3">
+            <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => true))} className="border border-[#d6d0c4] px-2.5 py-1 font-mono text-[11px] hover:border-[#1e3a5f]">
+              Marcar todos
+            </button>
+            <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => false))} className="border border-[#d6d0c4] px-2.5 py-1 font-mono text-[11px] hover:border-[#8c3b19]">
+              Limpar todos
+            </button>
+          </div>
+        </div>
+
+        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs lg:col-span-6">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
+            <h4 className="font-mono font-semibold uppercase text-[#1c1917]">
+              Simulador de Portão TRUTHMODE OCKHAM
+            </h4>
+            <EpistemicMeta state={gateVerdict.effectiveState} extra={gateVerdict.operationalStatus} />
+          </div>
+
+          <label className="block font-medium text-[#1c1917]">
+            Proposição / Claim avaliado
+            <textarea rows={2} value={claimText} onChange={(e) => setClaimText(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
+          </label>
+
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={sourceOpened} onChange={(e) => setSourceOpened(e.target.checked)} className="accent-[#1e3a5f]" /> Fonte primária aberta</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasExactLocator} onChange={(e) => setHasExactLocator(e.target.checked)} className="accent-[#1e3a5f]" /> Localizador exato</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={independenceTested} onChange={(e) => setIndependenceTested(e.target.checked)} className="accent-[#1e3a5f]" /> Independência testada</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={simplerAlt} onChange={(e) => setSimplerAlt(e.target.checked)} className="accent-[#8c3b19]" /> Modelo mais simples existe</label>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <label className="block font-medium text-[#1c1917]">
+              Estado proposto
+              <select
+                value={proposedState}
+                onChange={(e) => setProposedState(e.target.value as EpistemicState)}
+                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
+              >
+                <option value="OBSERVADO">OBSERVADO</option>
+                <option value="CALCULADO">CALCULADO</option>
+                <option value="ESTIMADO">ESTIMADO</option>
+                <option value="NÃO_VERIFICADO">NÃO_VERIFICADO</option>
+                <option value="CONFLITANTE">CONFLITANTE</option>
+                <option value="INSUFICIENTE">INSUFICIENTE</option>
+              </select>
+            </label>
+            <label className="block font-medium text-[#1c1917]">
+              Pressupostos não verificados
+              <input
+                type="number"
+                min={0}
+                max={20}
+                value={assumptionsCount}
+                onChange={(e) => setAssumptionsCount(Number(e.target.value))}
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
+              />
+            </label>
+          </div>
+
+          <label className="block font-medium text-[#1c1917]">
+            Falseador operacional (obrigatório para liberar)
+            <input type="text" value={falsifier} onChange={(e) => setFalsifier(e.target.value)} placeholder="O que refutaria esta proposição?" className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
+          </label>
+
+          <label className="block font-medium text-[#1c1917]">
+            Hipótese alternativa concorrente
+            <input type="text" value={altHyp} onChange={(e) => setAltHyp(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
+          </label>
+
+          <div className={`border p-3 ${gateVerdict.releaseAllowed ? 'border-[#166534] bg-[#f0fdf4]' : 'border-[#b91c1c] bg-[#fef2f2]'}`}>
+            <div className="font-mono font-semibold uppercase">
+              Veredito: {gateVerdict.releaseAllowed ? 'LIBERADO CONDICIONALMENTE (G = 1)' : 'BLOQUEADO FAIL-CLOSED (G = 0)'}
+            </div>
+            {gateVerdict.issueCodes.length > 0 ? (
+              <div className="mt-1 font-mono text-[11px] text-[#78716c]">
+                Códigos: {gateVerdict.issueCodes.join(' · ')}
+              </div>
+            ) : null}
+            {gateVerdict.reasons.length > 0 ? (
+              <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[#991b1b]">
+                {gateVerdict.reasons.map((r, i) => (
+                  <li key={i}>{r}</li>
+                ))}
+              </ul>
+            ) : null}
+            <p className="mt-2 text-[#292524]">{gateVerdict.ockhamParsimonyNote}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

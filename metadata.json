@@ -1,0 +1,6 @@
+{
+  "name": "LVCRETIVS — Terapêutica Epistêmica do Confundimento",
+  "description": "Monografia científica interativa e laboratórios determinísticos sobre a terapêutica epistêmica lucreciana aplicada ao confundimento causal na avaliação de políticas públicas e sociais.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

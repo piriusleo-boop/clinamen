@@ -1,0 +1,131 @@
+import { Printer, Download, Check } from 'lucide-react';
+import { READING_TRAIL } from '../data/auditAndGlossaryData';
+
+interface SidebarIndexProps {
+  activeHash: string;
+  visitedIds: string[];
+  onNavigateHash: (hash: string) => void;
+  onExportJson: () => void;
+  onExportMarkdown: () => void;
+  onExportAuditCsv: () => void;
+  onPrint: () => void;
+}
+
+export function SidebarIndex({
+  activeHash,
+  visitedIds,
+  onNavigateHash,
+  onExportJson,
+  onExportMarkdown,
+  onExportAuditCsv,
+  onPrint,
+}: SidebarIndexProps) {
+  const visitedSet = new Set(visitedIds);
+  const progressPct = Math.round((visitedIds.length / READING_TRAIL.length) * 100);
+
+  return (
+    <aside
+      aria-label="Índice e trilha de leitura"
+      className="no-print hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:pr-4"
+    >
+      <div className="border border-[#e2ddd3] bg-white p-4">
+        <div className="border-b border-[#e2ddd3] pb-3">
+          <div className="flex items-baseline justify-between">
+            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1c1917]">
+              Trilha de Leitura
+            </h2>
+            <span className="font-mono text-xs text-[#57534e] tabular-nums">
+              {visitedIds.length}/{READING_TRAIL.length} ({progressPct}%)
+            </span>
+          </div>
+          <div className="mt-2 h-1.5 w-full bg-[#e2ddd3]" aria-hidden="true">
+            <div
+              className="h-full bg-[#8c3b19] transition-all"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
+        </div>
+
+        <nav aria-label="Sumário dos capítulos" className="mt-3">
+          <ul className="space-y-1">
+            {READING_TRAIL.map((step) => {
+              const stepKey = step.targetHash.replace('#', '');
+              const isVisited = visitedSet.has(stepKey);
+              const isCurrent =
+                activeHash === step.targetHash ||
+                (step.targetHash === '#labs' && activeHash.startsWith('#lab-'));
+              return (
+                <li key={step.id}>
+                  <a
+                    href={step.targetHash}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateHash(step.targetHash);
+                    }}
+                    className={`flex items-start justify-between gap-2 px-2 py-1.5 text-xs transition-colors ${
+                      isCurrent
+                        ? 'bg-[#f3efe7] font-semibold text-[#8c3b19]'
+                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                    }`}
+                  >
+                    <span className="leading-snug">{step.label}</span>
+                    <span className="flex items-center gap-1 shrink-0 font-mono text-[10px] text-[#78716c]">
+                      {isVisited ? (
+                        <Check className="h-3.5 w-3.5 text-[#166534]" aria-label="Lido" />
+                      ) : (
+                        step.minutesEstimate
+                      )}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="mt-5 border-t border-[#e2ddd3] pt-4 space-y-2">
+          <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#57534e]">
+            Monografia & Exportação Local
+          </h3>
+          <button
+            type="button"
+            onClick={onPrint}
+            className="flex w-full items-center justify-center gap-2 border border-[#d6d0c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-medium text-[#1c1917] transition-colors hover:border-[#8c3b19]"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Imprimir Monografia</span>
+          </button>
+          <div className="grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={onExportJson}
+              className="inline-flex items-center justify-center gap-1 border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-[11px] text-[#292524] hover:border-[#1e3a5f]"
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>JSON</span>
+            </button>
+            <button
+              type="button"
+              onClick={onExportMarkdown}
+              className="inline-flex items-center justify-center gap-1 border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-[11px] text-[#292524] hover:border-[#1e3a5f]"
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>MD</span>
+            </button>
+            <button
+              type="button"
+              onClick={onExportAuditCsv}
+              className="inline-flex items-center justify-center gap-1 border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-[11px] text-[#292524] hover:border-[#1e3a5f]"
+            >
+              <Download className="h-3 w-3" aria-hidden="true" />
+              <span>CSV</span>
+            </button>
+          </div>
+          <p className="text-[11px] leading-snug text-[#78716c]">
+            Execução 100% local e determinística. Exportações CSV protegem células contra injeção de fórmulas.
+          </p>
+        </div>
+      </div>
+    </aside>
+  );
+}
