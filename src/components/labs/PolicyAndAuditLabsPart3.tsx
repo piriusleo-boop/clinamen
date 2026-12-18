@@ -13,6 +13,11 @@ import {
   evaluateTruthmodeOckhamGate,
   evaluateChecklistProgress,
   type EpistemicState,
+  type ClaimCategory,
+  type SourceAccessLevel,
+  type CorroborationRequirement,
+  type CorroborationStatus,
+  type FalsifierSearchStatus,
 } from '../../math/causalDagAndGate';
 import { LabMetaHeader, type DataProvenance } from './LabMetaHeader';
 import { EpistemicMeta } from '../EpistemicMeta';
@@ -483,77 +488,277 @@ export function LabChecklistAndGate() {
     PROTOCOL_12_STEPS.map((_, idx) => idx < 4)
   );
 
-  // Avaliador do Portão OCKHAM para uma afirmação
-  const [claimText, setClaimText] = useState(
+  // Registro estruturado de evidência (TRUTHMODE OCKHAM v3.0)
+  const [claimCategory, setClaimCategory] = useState<ClaimCategory>('EMPÍRICO');
+  const [statement, setStatement] = useState(
     'O programa reduziu internações hospitalares em 25% devido exclusivamente à intervenção.'
   );
-  const [proposedState, setProposedState] = useState<EpistemicState>('CALCULADO');
-  const [sourceOpened, setSourceOpened] = useState(false);
-  const [hasExactLocator, setHasExactLocator] = useState(true);
-  const [independenceTested, setIndependenceTested] = useState(false);
+  const [referent, setReferent] = useState('Taxa anual de internações hospitalares no município piloto');
+  const [scope, setScope] = useState('Período 2022–2024; avaliação observacional sem sorteio');
+  const [requestedTargetState, setRequestedTargetState] = useState<EpistemicState>('OBSERVADO');
+  const [sourceAccessLevel, setSourceAccessLevel] = useState<SourceAccessLevel>('NÃO_ACESSADA');
+  const [accessAttempted, setAccessAttempted] = useState(false);
+  const [accessFailureReason, setAccessFailureReason] = useState('');
+  const [sourceId, setSourceId] = useState('REL-MUNI-2024');
+  const [sourceVersion, setSourceVersion] = useState('v1.0-draft');
+  const [excerpt, setExcerpt] = useState('Tabela 3 registra queda bruta de 25% nas internações após 2022.');
+  const [locator, setLocator] = useState('relatorio_muni.pdf · p. 14 · Tabela 3');
+  const [entailmentVerified, setEntailmentVerified] = useState(false);
+  const [corroborationRequirement, setCorroborationRequirement] = useState<CorroborationRequirement>(
+    'MÚLTIPLAS_FONTES_INDEPENDENTES'
+  );
+  const [corroborationStatus, setCorroborationStatus] = useState<CorroborationStatus>('FONTE_ÚNICA');
+  const [hasUnresolvedConflict, setHasUnresolvedConflict] = useState(false);
+  const [upstreamBlocked, setUpstreamBlocked] = useState(false);
+
   const [falsifier, setFalsifier] = useState('');
-  const [altHyp, setAltHyp] = useState('Mudança na regra de internação ou regressão à média.');
-  const [assumptionsCount, setAssumptionsCount] = useState(3);
-  const [simplerAlt, setSimplerAlt] = useState(true);
+  const [falsifierSearchStatus, setFalsifierSearchStatus] = useState<FalsifierSearchStatus>('NÃO_EXECUTADA');
+  const [formalProofOrDerivation, setFormalProofOrDerivation] = useState('');
+  const [philologicalWitness, setPhilologicalWitness] = useState('');
+  const [normativeCriterion, setNormativeCriterion] = useState('');
+  const [altHyp, setAltHyp] = useState('Mudança no critério de internação, confundimento basal ou regressão à média.');
+
+  // RAZOR_GATE comparativo
+  const [hasSimplerCandidate, setHasSimplerCandidate] = useState(true);
+  const [sameScopeAndTarget, setSameScopeAndTarget] = useState(true);
+  const [simplerAdequacy, setSimplerAdequacy] = useState(true);
+  const [simplerPerfEq, setSimplerPerfEq] = useState(true);
+  const [assumptionsRemoved, setAssumptionsRemoved] = useState('Remove hipótese de mecanismo causal único não testado');
+  const [relevantLosses, setRelevantLosses] = useState('');
+  const [consequentialDecision, setConsequentialDecision] = useState(true);
 
   const checklistEval = useMemo(() => evaluateChecklistProgress(checkedSteps), [checkedSteps]);
   const gateVerdict = useMemo(
     () =>
       evaluateTruthmodeOckhamGate({
         claimId: 'SIM-01',
-        claimText,
-        proposedState,
-        sourceOpened,
-        hasExactLocator,
-        independenceTested,
+        claimCategory,
+        statement,
+        referent,
+        scope,
+        requestedTargetState,
+        sourceAccessLevel,
+        accessAttempted,
+        accessFailureReason,
+        sourceId,
+        sourceVersion,
+        excerpt,
+        locator,
+        entailmentVerified,
+        corroborationRequirement,
+        corroborationStatus,
+        hasUnresolvedConflict,
+        assumptions: ['Ausência de confundimento residual', 'Consistência de registro hospitalar'],
+        dependencies: upstreamBlocked ? [{ claimId: 'C-UPSTREAM', status: 'BLOQUEADA' }] : [],
         falsifier,
+        falsifierSearchStatus,
+        formalProofOrDerivation,
+        philologicalWitness,
+        normativeCriterion,
         alternativeHypothesis: altHyp,
-        assumptionsCount,
-        simplerAlternativeAvailable: simplerAlt,
+        razorComparison: {
+          hasSimplerCandidate,
+          sameScopeAndTarget,
+          simplerExplanatoryAdequacy: simplerAdequacy,
+          simplerPerformanceEquivalentOrBetter: simplerPerfEq,
+          assumptionsRemoved,
+          relevantLosses,
+        },
+        consequentialDecision,
       }),
-    [claimText, proposedState, sourceOpened, hasExactLocator, independenceTested, falsifier, altHyp, assumptionsCount, simplerAlt]
+    [
+      claimCategory,
+      statement,
+      referent,
+      scope,
+      requestedTargetState,
+      sourceAccessLevel,
+      accessAttempted,
+      accessFailureReason,
+      sourceId,
+      sourceVersion,
+      excerpt,
+      locator,
+      entailmentVerified,
+      corroborationRequirement,
+      corroborationStatus,
+      hasUnresolvedConflict,
+      upstreamBlocked,
+      falsifier,
+      falsifierSearchStatus,
+      formalProofOrDerivation,
+      philologicalWitness,
+      normativeCriterion,
+      altHyp,
+      hasSimplerCandidate,
+      sameScopeAndTarget,
+      simplerAdequacy,
+      simplerPerfEq,
+      assumptionsRemoved,
+      relevantLosses,
+      consequentialDecision,
+    ]
   );
+
+  const loadPreset = (mode: 'empirico_bloqueado' | 'matematico_valido' | 'consequencial_humano') => {
+    if (mode === 'empirico_bloqueado') {
+      setClaimCategory('EMPÍRICO');
+      setStatement('O programa reduziu internações hospitalares em 25% devido exclusivamente à intervenção.');
+      setReferent('Taxa anual de internações hospitalares no município piloto');
+      setScope('Período 2022–2024; avaliação observacional sem sorteio');
+      setRequestedTargetState('OBSERVADO');
+      setSourceAccessLevel('NÃO_ACESSADA');
+      setAccessAttempted(false);
+      setAccessFailureReason('');
+      setSourceId('REL-MUNI-2024');
+      setSourceVersion('v1.0-draft');
+      setExcerpt('Tabela 3 registra queda bruta de 25% nas internações após 2022.');
+      setLocator('relatorio_muni.pdf · p. 14 · Tabela 3');
+      setEntailmentVerified(false);
+      setCorroborationRequirement('MÚLTIPLAS_FONTES_INDEPENDENTES');
+      setCorroborationStatus('FONTE_ÚNICA');
+      setHasUnresolvedConflict(false);
+      setUpstreamBlocked(false);
+      setFalsifier('');
+      setFalsifierSearchStatus('NÃO_EXECUTADA');
+      setFormalProofOrDerivation('');
+      setPhilologicalWitness('');
+      setNormativeCriterion('');
+      setAltHyp('Mudança no critério de internação, confundimento basal ou regressão à média.');
+      setHasSimplerCandidate(true);
+      setSameScopeAndTarget(true);
+      setSimplerAdequacy(true);
+      setSimplerPerfEq(true);
+      setAssumptionsRemoved('Remove hipótese de mecanismo causal único não testado');
+      setRelevantLosses('');
+      setConsequentialDecision(true);
+      return;
+    }
+    if (mode === 'matematico_valido') {
+      setClaimCategory('MATEMÁTICO');
+      setStatement('No canal discreto da torre (p=0,5; K(R|Q)=0,8; K(R|R)=1), I(X;Y) ≈ 0,108032 bit.');
+      setReferent('Informação mútua I(X;Y) no modelo binário R01');
+      setScope('Identidade matemática exata sob parâmetros sintéticos declarados');
+      setRequestedTargetState('CALCULADO');
+      setSourceAccessLevel('ABERTA_INTEGRAL');
+      setAccessAttempted(true);
+      setAccessFailureReason('');
+      setSourceId('src/math/lvcretivsMath.ts');
+      setSourceVersion('commit-local-verificado');
+      setExcerpt('evaluateInfoChannel(0.5, 0.2, 1.0) retorna 0.1080316075 bit.');
+      setLocator('lvcretivsMath.ts · evaluateInfoChannel');
+      setEntailmentVerified(true);
+      setCorroborationRequirement('FONTE_ÚNICA_LIMITADA');
+      setCorroborationStatus('FONTE_ÚNICA');
+      setHasUnresolvedConflict(false);
+      setUpstreamBlocked(false);
+      setFalsifier('');
+      setFalsifierSearchStatus('NÃO_EXECUTADA');
+      setFormalProofOrDerivation('H(X)−H(X|Y) = 1 − 0,9·h₂(4/9) ≈ 0,108032 bit, verificado por node:test.');
+      setPhilologicalWitness('');
+      setNormativeCriterion('');
+      setAltHyp('Não aplicável a identidade algébrica demonstrada.');
+      setHasSimplerCandidate(false);
+      setSameScopeAndTarget(false);
+      setSimplerAdequacy(false);
+      setSimplerPerfEq(false);
+      setAssumptionsRemoved('');
+      setRelevantLosses('');
+      setConsequentialDecision(false);
+      return;
+    }
+    // consequencial_humano
+    setClaimCategory('EMPÍRICO');
+    setStatement('Série PICS 2022–2024 cresceu +70,27% em registros anuais, sem identificar eficácia clínica causal.');
+    setReferent('Contagem anual agregada de procedimentos PICS registrada nos anexos');
+    setScope('Série documental 2022–2024; uso em alocação orçamentária pública');
+    setRequestedTargetState('OBSERVADO');
+    setSourceAccessLevel('ABERTA_SUFICIENTE');
+    setAccessAttempted(true);
+    setAccessFailureReason('');
+    setSourceId('F02/F04 (private_corpus)');
+    setSourceVersion('SHA256-verificado');
+    setExcerpt('4.203.243 (2022) → 5.795.791 (2023) → 7.156.703 (2024).');
+    setLocator('LVCRETIVS_formalizacao_cientifica.md · Série PICS');
+    setEntailmentVerified(true);
+    setCorroborationRequirement('FONTE_ÚNICA_LIMITADA');
+    setCorroborationStatus('FONTE_ÚNICA');
+    setHasUnresolvedConflict(false);
+    setUpstreamBlocked(false);
+    setFalsifier('Contagem primária divergente no sistema oficial do SUS para 2022–2024.');
+    setFalsifierSearchStatus('EXECUTADA_SEM_REFUTAÇÃO');
+    setFormalProofOrDerivation('');
+    setPhilologicalWitness('');
+    setNormativeCriterion('');
+    setAltHyp('Expansão de codificação administrativa ou registro retroativo.');
+    setHasSimplerCandidate(true);
+    setSameScopeAndTarget(true);
+    setSimplerAdequacy(false);
+    setSimplerPerfEq(false);
+    setAssumptionsRemoved('Remover aviso de ausência de contrafactual');
+    setRelevantLosses('Omitir ausência de contrafactual induz falácia causal na alocação orçamentária.');
+    setConsequentialDecision(true);
+  };
 
   const reset = () => {
     setCheckedSteps(PROTOCOL_12_STEPS.map((_, idx) => idx < 4));
-    setClaimText('O programa reduziu internações hospitalares em 25% devido exclusivamente à intervenção.');
-    setProposedState('CALCULADO');
-    setSourceOpened(false);
-    setHasExactLocator(true);
-    setIndependenceTested(false);
-    setFalsifier('');
-    setAltHyp('Mudança na regra de internação ou regressão à média.');
-    setAssumptionsCount(3);
-    setSimplerAlt(true);
+    loadPreset('empirico_bloqueado');
   };
 
   return (
     <section id="lab-k" aria-label="Laboratório K: Checklist e portão TRUTHMODE OCKHAM" className="scroll-mt-24">
       <LabMetaHeader
         labCode="k"
-        title="Checklist de 12 Passos e Portão Fail-Closed TRUTHMODE OCKHAM"
+        title="Checklist de 12 Passos (Preenchimento ≠ Validação) e Portão Estruturado TRUTHMODE OCKHAM v3.0"
         provenance="SINTÉTICO"
-        unit="Estados epistêmicos e prontidão auditável"
-        assumptions="Bloqueio automático se fonte primária não for aberta, faltar localizador exato, faltar falseador ou faltar hipótese rival."
-        formulaLatex={String.raw`G = \prod_{r \in \mathcal{R}} p_r, \qquad p_r = 0 \implies \text{release\_allowed} = \text{false}`}
-        substitutionText={`Checklist=${checklistEval.completedCount}/${checklistEval.totalCount} (${checklistEval.readinessStatus}) | Portão=${gateVerdict.releaseAllowed ? 'LIBERAÇÃO CONDICIONAL' : 'BLOQUEADO'} (${gateVerdict.effectiveState})`}
+        unit="Estados epistêmicos derivados sem autopromoção"
+        assumptions="Bloqueio por categoria (empírico/matemático/histórico/normativo), prova de acesso distinta de inacessibilidade, suporte (entailment), corroboração independente, RAZOR_GATE comparativo e revisão humana em decisões consequenciais."
+        formulaLatex={String.raw`G = \prod_{r \in \mathcal{R}(\text{cat})} p_r, \qquad \text{consequencial} \implies \text{HUMAN\_REVIEW\_REQUIRED}`}
+        substitutionText={`Checklist=${checklistEval.completedCount}/${checklistEval.totalCount} (${checklistEval.readinessStatus}) | Portão=${gateVerdict.releaseAllowed ? 'LIBERAÇÃO CONDICIONAL' : 'BLOQUEADO'} (${gateVerdict.effectiveState} · ${gateVerdict.operationalStatus})`}
         onReset={reset}
       />
 
+      <div className="mb-4 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => loadPreset('empirico_bloqueado')}
+          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#8c3b19]"
+        >
+          Preset 1: Empírico bloqueado (não aberto · sem falseador)
+        </button>
+        <button
+          type="button"
+          onClick={() => loadPreset('matematico_valido')}
+          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#166534]"
+        >
+          Preset 2: Identidade Matemática (prova formal, sem falseador empírico)
+        </button>
+        <button
+          type="button"
+          onClick={() => loadPreset('consequencial_humano')}
+          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#1e3a5f]"
+        >
+          Preset 3: Decisão Consequencial (HUMAN_REVIEW_REQUIRED + RAZOR_GATE)
+        </button>
+      </div>
+
       <div className="grid min-w-0 gap-6 lg:grid-cols-12">
-        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 lg:col-span-6">
+        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 lg:col-span-5">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
             <h4 className="font-mono text-xs font-semibold uppercase text-[#1c1917]">
               Protocolo Avaliativo (12 Passos)
             </h4>
             <span className="font-mono text-xs font-semibold text-[#8c3b19] tabular-nums">
-              {checklistEval.completedCount}/12 · {checklistEval.readinessStatus}
+              {checklistEval.completedCount}/12 · {checklistEval.readinessStatus === 'PREENCHIDO_SEM_VALIDAÇÃO_EXTERNA' ? 'PREENCHIDO' : checklistEval.readinessStatus}
             </span>
           </div>
+          <p className="mb-2.5 text-[11px] leading-relaxed text-[#57534e]">
+            {checklistEval.statusLabel}
+          </p>
           <ul className="space-y-1.5 text-xs">
             {PROTOCOL_12_STEPS.map((label, idx) => (
               <li key={idx}>
-                <label className="flex cursor-pointer items-start gap-2 rounded px-1.5 py-1 hover:bg-[#faf7f1]">
+                <label className="flex cursor-pointer items-start gap-2 px-1.5 py-1 hover:bg-[#faf7f1]">
                   <input
                     type="checkbox"
                     checked={checkedSteps[idx]}
@@ -571,7 +776,7 @@ export function LabChecklistAndGate() {
           </ul>
           <div className="mt-3 flex gap-2 border-t border-[#e2ddd3] pt-3">
             <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => true))} className="border border-[#d6d0c4] px-2.5 py-1 font-mono text-[11px] hover:border-[#1e3a5f]">
-              Marcar todos
+              Marcar todos (PREENCHIDO)
             </button>
             <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => false))} className="border border-[#d6d0c4] px-2.5 py-1 font-mono text-[11px] hover:border-[#8c3b19]">
               Limpar todos
@@ -579,32 +784,50 @@ export function LabChecklistAndGate() {
           </div>
         </div>
 
-        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs lg:col-span-6">
+        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
             <h4 className="font-mono font-semibold uppercase text-[#1c1917]">
-              Simulador de Portão TRUTHMODE OCKHAM
+              Registro Estruturado de Evidência &amp; RAZOR_GATE
             </h4>
             <EpistemicMeta state={gateVerdict.effectiveState} extra={gateVerdict.operationalStatus} />
           </div>
 
-          <label className="block font-medium text-[#1c1917]">
-            Proposição / Claim avaliado
-            <textarea rows={2} value={claimText} onChange={(e) => setClaimText(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
-          </label>
-
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={sourceOpened} onChange={(e) => setSourceOpened(e.target.checked)} className="accent-[#1e3a5f]" /> Fonte primária aberta</label>
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasExactLocator} onChange={(e) => setHasExactLocator(e.target.checked)} className="accent-[#1e3a5f]" /> Localizador exato</label>
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={independenceTested} onChange={(e) => setIndependenceTested(e.target.checked)} className="accent-[#1e3a5f]" /> Independência testada</label>
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={simplerAlt} onChange={(e) => setSimplerAlt(e.target.checked)} className="accent-[#8c3b19]" /> Modelo mais simples existe</label>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid gap-2.5 sm:grid-cols-3">
             <label className="block font-medium text-[#1c1917]">
-              Estado proposto
+              Categoria da Proposição
               <select
-                value={proposedState}
-                onChange={(e) => setProposedState(e.target.value as EpistemicState)}
+                value={claimCategory}
+                onChange={(e) => setClaimCategory(e.target.value as ClaimCategory)}
+                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
+              >
+                <option value="EMPÍRICO">EMPÍRICO</option>
+                <option value="MATEMÁTICO">MATEMÁTICO</option>
+                <option value="HISTÓRICO">HISTÓRICO</option>
+                <option value="NORMATIVO">NORMATIVO</option>
+              </select>
+            </label>
+
+            <label className="block font-medium text-[#1c1917]">
+              Nível de Acesso à Fonte
+              <select
+                value={sourceAccessLevel}
+                onChange={(e) => setSourceAccessLevel(e.target.value as SourceAccessLevel)}
+                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
+              >
+                <option value="NÃO_ACESSADA">NÃO_ACESSADA</option>
+                <option value="LOCALIZADA">LOCALIZADA</option>
+                <option value="ABERTA_PARCIAL">ABERTA_PARCIAL</option>
+                <option value="ABERTA_SUFICIENTE">ABERTA_SUFICIENTE</option>
+                <option value="ABERTA_INTEGRAL">ABERTA_INTEGRAL</option>
+                <option value="INACESSÍVEL">INACESSÍVEL</option>
+              </select>
+            </label>
+
+            <label className="block font-medium text-[#1c1917]">
+              Estado Proposto (não auto-promovido)
+              <select
+                value={requestedTargetState}
+                onChange={(e) => setRequestedTargetState(e.target.value as EpistemicState)}
                 className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
               >
                 <option value="OBSERVADO">OBSERVADO</option>
@@ -615,46 +838,172 @@ export function LabChecklistAndGate() {
                 <option value="INSUFICIENTE">INSUFICIENTE</option>
               </select>
             </label>
+          </div>
+
+          <label className="block font-medium text-[#1c1917]">
+            Enunciado (Claim)
+            <textarea rows={2} value={statement} onChange={(e) => setStatement(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
+          </label>
+
+          <div className="grid gap-2.5 sm:grid-cols-2">
             <label className="block font-medium text-[#1c1917]">
-              Pressupostos não verificados
-              <input
-                type="number"
-                min={0}
-                max={20}
-                value={assumptionsCount}
-                onChange={(e) => setAssumptionsCount(Number(e.target.value))}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
-              />
+              Referente / Objeto
+              <input type="text" value={referent} onChange={(e) => setReferent(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+            </label>
+            <label className="block font-medium text-[#1c1917]">
+              Escopo e Limites
+              <input type="text" value={scope} onChange={(e) => setScope(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+            </label>
+            <label className="block font-medium text-[#1c1917]">
+              Fonte (ID) &amp; Versão/Hash
+              <div className="mt-1 grid grid-cols-2 gap-1.5">
+                <input type="text" value={sourceId} onChange={(e) => setSourceId(e.target.value)} placeholder="sourceId" className="border border-[#d6d0c4] px-2 py-1 font-mono" />
+                <input type="text" value={sourceVersion} onChange={(e) => setSourceVersion(e.target.value)} placeholder="versão/SHA" className="border border-[#d6d0c4] px-2 py-1 font-mono" />
+              </div>
+            </label>
+            <label className="block font-medium text-[#1c1917]">
+              Localizador Exato (arquivo · seção · linha/pág.)
+              <input type="text" value={locator} onChange={(e) => setLocator(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono" />
             </label>
           </div>
 
           <label className="block font-medium text-[#1c1917]">
-            Falseador operacional (obrigatório para liberar)
-            <input type="text" value={falsifier} onChange={(e) => setFalsifier(e.target.value)} placeholder="O que refutaria esta proposição?" className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
+            Trecho / Âncora Efetivamente Lida (excerpt)
+            <input type="text" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
           </label>
 
-          <label className="block font-medium text-[#1c1917]">
-            Hipótese alternativa concorrente
-            <input type="text" value={altHyp} onChange={(e) => setAltHyp(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
-          </label>
+          {sourceAccessLevel === 'INACESSÍVEL' ? (
+            <div className="grid gap-2 sm:grid-cols-2 border border-[#e2ddd3] bg-[#faf7f1] p-2.5">
+              <label className="flex items-center gap-2">
+                <input type="checkbox" checked={accessAttempted} onChange={(e) => setAccessAttempted(e.target.checked)} className="accent-[#8c3b19]" />
+                Tentativa de acesso efetivamente registrada
+              </label>
+              <input
+                type="text"
+                value={accessFailureReason}
+                onChange={(e) => setAccessFailureReason(e.target.value)}
+                placeholder="Motivo técnico (ex.: HTTP 403 / paywall)"
+                className="border border-[#d6d0c4] bg-white px-2 py-1"
+              />
+            </div>
+          ) : null}
 
-          <div className={`border p-3 ${gateVerdict.releaseAllowed ? 'border-[#166534] bg-[#f0fdf4]' : 'border-[#b91c1c] bg-[#fef2f2]'}`}>
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <label className="block font-medium text-[#1c1917]">
+              Requisito de Corroboração
+              <select
+                value={corroborationRequirement}
+                onChange={(e) => setCorroborationRequirement(e.target.value as CorroborationRequirement)}
+                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
+              >
+                <option value="FONTE_ÚNICA_LIMITADA">FONTE_ÚNICA_LIMITADA</option>
+                <option value="MÚLTIPLAS_FONTES_INDEPENDENTES">MÚLTIPLAS_FONTES_INDEPENDENTES</option>
+              </select>
+            </label>
+            <label className="block font-medium text-[#1c1917]">
+              Status de Corroboração
+              <select
+                value={corroborationStatus}
+                onChange={(e) => setCorroborationStatus(e.target.value as CorroborationStatus)}
+                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
+              >
+                <option value="FONTE_ÚNICA">FONTE_ÚNICA</option>
+                <option value="MÚLTIPLAS_FONTES_DEPENDENTES">MÚLTIPLAS_FONTES_DEPENDENTES (mesmo tronco)</option>
+                <option value="MÚLTIPLAS_FONTES_INDEPENDENTES">MÚLTIPLAS_FONTES_INDEPENDENTES</option>
+                <option value="CORROBORAÇÃO_NÃO_AVALIADA">CORROBORAÇÃO_NÃO_AVALIADA</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="grid gap-2 sm:grid-cols-2">
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={entailmentVerified} onChange={(e) => setEntailmentVerified(e.target.checked)} className="accent-[#1e3a5f]" /> Relação de suporte (entailment) verificada</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasUnresolvedConflict} onChange={(e) => setHasUnresolvedConflict(e.target.checked)} className="accent-[#b91c1c]" /> Conflito não resolvido entre fontes</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={upstreamBlocked} onChange={(e) => setUpstreamBlocked(e.target.checked)} className="accent-[#8c3b19]" /> Dependência upstream bloqueada</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={consequentialDecision} onChange={(e) => setConsequentialDecision(e.target.checked)} className="accent-[#8c3b19]" /> Uso decisório consequencial (exige revisão humana)</label>
+          </div>
+
+          {/* Verificação específica por categoria */}
+          {claimCategory === 'EMPÍRICO' ? (
+            <div className="space-y-2 border-t border-[#e2ddd3] pt-2.5">
+              <div className="grid gap-2 sm:grid-cols-2">
+                <label className="block font-medium text-[#1c1917]">
+                  Falseador Operacional
+                  <input type="text" value={falsifier} onChange={(e) => setFalsifier(e.target.value)} placeholder="O que refutaria empiricamente?" className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+                </label>
+                <label className="block font-medium text-[#1c1917]">
+                  Status da Busca por Falseador
+                  <select
+                    value={falsifierSearchStatus}
+                    onChange={(e) => setFalsifierSearchStatus(e.target.value as FalsifierSearchStatus)}
+                    className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
+                  >
+                    <option value="NÃO_EXECUTADA">NÃO_EXECUTADA</option>
+                    <option value="EXECUTADA_SEM_REFUTAÇÃO">EXECUTADA_SEM_REFUTAÇÃO</option>
+                    <option value="EXECUTADA_REFUTADA">EXECUTADA_REFUTADA</option>
+                  </select>
+                </label>
+              </div>
+              <label className="block font-medium text-[#1c1917]">
+                Hipótese Alternativa Concorrente
+                <input type="text" value={altHyp} onChange={(e) => setAltHyp(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+              </label>
+            </div>
+          ) : claimCategory === 'MATEMÁTICO' ? (
+            <label className="block border-t border-[#e2ddd3] pt-2.5 font-medium text-[#1c1917]">
+              Prova Formal / Derivação Analítica (categoria MATEMÁTICO não exige falseador empírico)
+              <input type="text" value={formalProofOrDerivation} onChange={(e) => setFormalProofOrDerivation(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+            </label>
+          ) : claimCategory === 'HISTÓRICO' ? (
+            <label className="block border-t border-[#e2ddd3] pt-2.5 font-medium text-[#1c1917]">
+              Testemunho Filológico Primário &amp; Limite Anti-Anacronismo
+              <input type="text" value={philologicalWitness} onChange={(e) => setPhilologicalWitness(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+            </label>
+          ) : (
+            <label className="block border-t border-[#e2ddd3] pt-2.5 font-medium text-[#1c1917]">
+              Critério Normativo / Institucional Explícito
+              <input type="text" value={normativeCriterion} onChange={(e) => setNormativeCriterion(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+            </label>
+          )}
+
+          {/* RAZOR_GATE comparativo */}
+          <div className="space-y-2 border-t border-[#e2ddd3] pt-2.5">
+            <div className="font-mono text-[11px] font-semibold uppercase text-[#57534e]">
+              RAZOR_GATE — Parcimônia Condicional Comparativa
+            </div>
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasSimplerCandidate} onChange={(e) => setHasSimplerCandidate(e.target.checked)} className="accent-[#8c3b19]" /> Existe hipótese concorrente mais simples</label>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={sameScopeAndTarget} onChange={(e) => setSameScopeAndTarget(e.target.checked)} className="accent-[#1e3a5f]" /> Mesmo escopo e alvo</label>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={simplerAdequacy} onChange={(e) => setSimplerAdequacy(e.target.checked)} className="accent-[#1e3a5f]" /> Adequação explicativa equivalente</label>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={simplerPerfEq} onChange={(e) => setSimplerPerfEq(e.target.checked)} className="accent-[#1e3a5f]" /> Desempenho equivalente ou superior</label>
+            </div>
+            {hasSimplerCandidate ? (
+              <div className="grid gap-2 sm:grid-cols-2">
+                <input type="text" value={assumptionsRemoved} onChange={(e) => setAssumptionsRemoved(e.target.value)} placeholder="Premissas removidas" className="border border-[#d6d0c4] px-2 py-1" />
+                <input type="text" value={relevantLosses} onChange={(e) => setRelevantLosses(e.target.value)} placeholder="Perdas relevantes (se houver, NÃO simplificar)" className="border border-[#d6d0c4] px-2 py-1" />
+              </div>
+            ) : null}
+          </div>
+
+          <div className={`border p-3 space-y-1.5 ${gateVerdict.releaseAllowed ? 'border-[#166534] bg-[#f0fdf4]' : 'border-[#b91c1c] bg-[#fef2f2]'}`}>
             <div className="font-mono font-semibold uppercase">
               Veredito: {gateVerdict.releaseAllowed ? 'LIBERADO CONDICIONALMENTE (G = 1)' : 'BLOQUEADO FAIL-CLOSED (G = 0)'}
             </div>
+            <p className="text-[#1c1917]">{gateVerdict.stateDerivationNote}</p>
             {gateVerdict.issueCodes.length > 0 ? (
-              <div className="mt-1 font-mono text-[11px] text-[#78716c]">
+              <div className="font-mono text-[11px] text-[#78716c]">
                 Códigos: {gateVerdict.issueCodes.join(' · ')}
               </div>
             ) : null}
             {gateVerdict.reasons.length > 0 ? (
-              <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-[#991b1b]">
+              <ul className="list-disc space-y-0.5 pl-4 text-[#991b1b]">
                 {gateVerdict.reasons.map((r, i) => (
                   <li key={i}>{r}</li>
                 ))}
               </ul>
             ) : null}
-            <p className="mt-2 text-[#292524]">{gateVerdict.ockhamParsimonyNote}</p>
+            <p className="border-t border-[#e2ddd3] pt-1.5 text-[#292524]">
+              <strong>{gateVerdict.razorGateVerdict}:</strong> {gateVerdict.ockhamParsimonyNote}
+            </p>
           </div>
         </div>
       </div>

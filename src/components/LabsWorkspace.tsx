@@ -74,7 +74,7 @@ export function LabsWorkspace({
         </p>
         <EpistemicMeta
           state="CALCULADO"
-          genealogy="Motor puro verificado por testes unitários locais · Offline-first"
+          genealogy="Motor puro determinístico em TypeScript · Sem chamada a LLM"
         />
       </header>
 

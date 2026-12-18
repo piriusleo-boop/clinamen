@@ -130,10 +130,12 @@ export function LabConfusionCurve() {
             </div>
             {matrixCalc.ok ? (
               <div className="grid grid-cols-2 gap-2 border-t border-[#e2ddd3] pt-2.5 font-mono text-[11px] tabular-nums text-[#292524]">
-                <div>Erro total: {(matrixCalc.value.totalError * 100).toFixed(2)}%</div>
+                <div>Erro C=(FP+FN)/N: {(matrixCalc.value.totalError * 100).toFixed(2)}%</div>
                 <div>Balanceado: {(matrixCalc.value.balancedError * 100).toFixed(2)}%</div>
-                <div>FPR: {(matrixCalc.value.fpr * 100).toFixed(2)}%</div>
-                <div>FNR: {(matrixCalc.value.fnr * 100).toFixed(2)}%</div>
+                <div>FP/N (global): {(matrixCalc.value.fpOverN * 100).toFixed(2)}%</div>
+                <div>FPR = FP/(FP+VN): {(matrixCalc.value.fpr * 100).toFixed(2)}%</div>
+                <div>FN/N (global): {(matrixCalc.value.fnOverN * 100).toFixed(2)}%</div>
+                <div>FNR = FN/(FN+VP): {(matrixCalc.value.fnr * 100).toFixed(2)}%</div>
                 <div>Precisão: {matrixCalc.value.precision !== null ? `${(matrixCalc.value.precision * 100).toFixed(2)}%` : 'Indef.'}</div>
                 <div>Recall / F1: {(matrixCalc.value.recall * 100).toFixed(1)}% / {matrixCalc.value.f1 !== null ? matrixCalc.value.f1.toFixed(3) : 'Indef.'}</div>
               </div>
@@ -146,17 +148,21 @@ export function LabConfusionCurve() {
             <div className="border border-[#e2ddd3] bg-white p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="font-mono font-semibold uppercase text-[#1c1917]">
-                  Curva C(τ) = FP/N + FN/N
+                  Curva de Erro C(τ) = FP/N + FN/N (vs. Risco Não Normalizado R(τ))
                 </span>
                 <span className="font-mono text-[#57534e]">
-                  Limiar Bayesiano p ≥ {curveCalc.value.bayesPosteriorThreshold.toFixed(3)} · Mínimo Risco τ*={curveCalc.value.optimalTauMinRisk.toFixed(3)}
+                  Bayes posterior p* = {curveCalc.value.bayesPosteriorThreshold.toFixed(3)} · Ótimo de escore sintético τ_R* = {curveCalc.value.optimalTauMinRisk.toFixed(3)}
                 </span>
               </div>
+
+              <p className="mb-3 border border-[#e2ddd3] bg-[#faf7f1] px-3 py-2 text-[11px] leading-relaxed text-[#57534e]">
+                {curveCalc.value.semanticWarning}
+              </p>
 
               <svg
                 viewBox="0 0 470 215"
                 role="img"
-                aria-label="Gráfico da curva quadrática de confusão total, falsos positivos e falsos negativos"
+                aria-label="Gráfico da curva quadrática de confusão total, fração FP/N e fração FN/N"
                 className="h-auto w-full bg-[#fbf9f5]"
               >
                 <line x1="40" y1="180" x2="445" y2="180" stroke="#a8a29e" strokeWidth="1" />
@@ -183,15 +189,17 @@ export function LabConfusionCurve() {
                 <text x="325" y="16" className="font-mono text-[10px]" fill="#166534">● Mínimo τ*</text>
               </svg>
 
-              <div className="mt-3 max-h-48 overflow-auto border-t border-[#e2ddd3]">
-                <table className="w-full border-collapse text-right text-xs tabular-nums">
+              <div className="mt-3 max-h-52 overflow-auto border-t border-[#e2ddd3]">
+                <table className="w-full min-w-[520px] border-collapse text-right text-xs tabular-nums">
                   <thead>
                     <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[#57534e]">
                       <th className="px-2 py-1.5 text-left">τ</th>
                       <th className="px-2 py-1.5">FP/N</th>
+                      <th className="px-2 py-1.5">FPR</th>
                       <th className="px-2 py-1.5">FN/N</th>
-                      <th className="px-2 py-1.5">C(τ) Total</th>
-                      <th className="px-2 py-1.5">Risco R(τ)</th>
+                      <th className="px-2 py-1.5">FNR</th>
+                      <th className="px-2 py-1.5">C(τ) Erro</th>
+                      <th className="px-2 py-1.5">R(τ) Risco*</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#e2ddd3]">
@@ -202,15 +210,20 @@ export function LabConfusionCurve() {
                         <tr key={t} className={Math.abs(t - tau) < 0.015 ? 'bg-[#faf7f1] font-semibold' : ''}>
                           <td className="px-2 py-1 text-left font-mono">{t.toFixed(2)}</td>
                           <td className="px-2 py-1">{(pt.value.point.fpRateTotal * 100).toFixed(2)}%</td>
+                          <td className="px-2 py-1 text-[#57534e]">{(pt.value.point.conditionalFpr * 100).toFixed(2)}%</td>
                           <td className="px-2 py-1">{(pt.value.point.fnRateTotal * 100).toFixed(2)}%</td>
+                          <td className="px-2 py-1 text-[#57534e]">{(pt.value.point.conditionalFnr * 100).toFixed(2)}%</td>
                           <td className="px-2 py-1 text-[#8c3b19]">{(pt.value.point.totalConfusion * 100).toFixed(2)}%</td>
-                          <td className="px-2 py-1">{pt.value.point.weightedRisk.toFixed(4)}</td>
+                          <td className="px-2 py-1 font-mono">{pt.value.point.weightedRisk.toPrecision(4)}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
+              <p className="mt-2 text-[11px] text-[#78716c]">
+                *R(τ) = w_FP·(FP/N) + w_FN·(FN/N) é risco esperado não normalizado (escala depende das unidades de w_FP e w_FN), distinto da taxa de erro C(τ) ∈ [0,1].
+              </p>
             </div>
           ) : null}
         </div>

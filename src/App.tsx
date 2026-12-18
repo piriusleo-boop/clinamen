@@ -14,14 +14,13 @@ import { AuditSection } from './components/AuditSection';
 import { GlossaryAndSearchModal } from './components/GlossaryAndSearchModal';
 import { EpistemicMeta } from './components/EpistemicMeta';
 import { CHAPTERS_DATA } from './data/chaptersData';
-import { BOOKS_OVERVIEW, METAMATRIX_101, type BookOverview } from './data/booksData';
+import { type BookOverview } from './data/booksData';
+import { READING_TRAIL } from './data/auditAndGlossaryData';
 import {
-  AUDITORIA_A_L,
-  CLAIM_LEDGER_ENTRIES,
-  READING_TRAIL,
-  WORKSPACE_FILES_INVENTORY,
-} from './data/auditAndGlossaryData';
-import { buildSafeCsv } from './math/lvcretivsMath';
+  serializeClaimsCsvExport,
+  serializeFullJsonExport,
+  serializeFullMarkdownExport,
+} from './utils/exportAndSecurity';
 
 const TRAIL_STORAGE_KEY = 'lvcretivs_visited_trail_v1';
 
@@ -188,76 +187,27 @@ export default function App() {
   );
 
   const handleExportJson = useCallback(() => {
-    const payload = {
-      project: 'LVCRETIVS',
-      governance: 'TRUTHMODE OCKHAM EPISTÊMICO v3.0',
-      operationalStatus: 'PROCESSAMENTO_INCOMPLETO',
-      releaseAllowedGlobal: false,
-      offlineMode: true,
-      geminiApiInClient: 'DISABLED',
-      exportedAt: new Date().toISOString(),
-      booksOverview: BOOKS_OVERVIEW,
-      metamatrixCount: METAMATRIX_101.length,
-      chapters: CHAPTERS_DATA.map((c) => ({
-        id: c.id,
-        title: c.title,
-        epistemicState: c.epistemicState,
-        pergunta: c.pergunta,
-      })),
-      claimLedger: CLAIM_LEDGER_ENTRIES,
-      auditoriaAL: AUDITORIA_A_L,
-      workspaceInventory: WORKSPACE_FILES_INVENTORY,
-    };
     triggerLocalDownload(
-      'lvcretivs-monografia-auditoria.json',
-      JSON.stringify(payload, null, 2),
+      'lvcretivs-exportacao-integral.json',
+      serializeFullJsonExport(visitedIds),
       'application/json;charset=utf-8'
     );
-  }, []);
+  }, [visitedIds]);
 
   const handleExportMarkdown = useCallback(() => {
-    const lines: string[] = [
-      '# LVCRETIVS — Terapêutica Epistêmica do Confundimento',
-      '',
-      '- **Governança:** TRUTHMODE OCKHAM EPISTÊMICO v3.0',
-      '- **Estado Operacional:** PROCESSAMENTO_INCOMPLETO (`release_allowed_global = false`)',
-      '- **Execução:** 100% local e determinística (Gemini API desativada no cliente)',
-      '',
-      '## Capítulos da Monografia',
-      '',
-      ...CHAPTERS_DATA.flatMap((c) => [
-        `### ${c.numberLabel}: ${c.title} [${c.epistemicState}]`,
-        `- **Pergunta:** ${c.pergunta}`,
-        `- **Nexo Lógico [A/T]:** ${c.nexoLogico}`,
-        '',
-      ]),
-      '## CLAIM_LEDGER (C01–C12)',
-      '',
-      '| Claim | Genealogia | Estado | Enunciado | Falseador / Situação |',
-      '|---|---|---|---|---|',
-      ...CLAIM_LEDGER_ENTRIES.map(
-        (c) => `| ${c.id} | ${c.genealogy} | ${c.state} | ${c.statement} | ${c.falsifierOrStatus} |`
-      ),
-    ];
     triggerLocalDownload(
-      'lvcretivs-resumo-epistemico.md',
-      lines.join('\n'),
+      'lvcretivs-exportacao-integral.md',
+      serializeFullMarkdownExport(visitedIds),
       'text/markdown;charset=utf-8'
     );
-  }, []);
+  }, [visitedIds]);
 
   const handleExportAuditCsv = useCallback(() => {
-    const headers = ['Claim_ID', 'Genealogia', 'Estado', 'Enunciado', 'Suporte', 'Falseador_ou_Situacao'];
-    const rows = CLAIM_LEDGER_ENTRIES.map((c) => [
-      c.id,
-      c.genealogy,
-      c.state,
-      c.statement,
-      c.support,
-      c.falsifierOrStatus,
-    ]);
-    const csv = buildSafeCsv(headers, rows);
-    triggerLocalDownload('lvcretivs-claim-ledger.csv', csv, 'text/csv;charset=utf-8');
+    triggerLocalDownload(
+      'lvcretivs-claim-ledger-c01-c18.csv',
+      serializeClaimsCsvExport(),
+      'text/csv;charset=utf-8'
+    );
   }, []);
 
   const handlePrint = useCallback(() => {
@@ -379,7 +329,7 @@ export default function App() {
           <div className="no-print mt-6 border border-[#e2ddd3] bg-white p-3 lg:hidden">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs text-[#1c1917] tabular-nums">
-                Trilha de Leitura: {visitedIds.length}/{READING_TRAIL.length} ({progressPct}%)
+                Trilha marcada pelo leitor (localStorage): {visitedIds.length}/{READING_TRAIL.length} ({progressPct}%)
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button

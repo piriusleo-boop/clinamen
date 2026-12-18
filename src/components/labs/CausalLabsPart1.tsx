@@ -19,6 +19,16 @@ export function LabDag() {
     [preset, condZ, condM, condK]
   );
 
+  const applicable = result.applicableControls;
+
+  const activeSelection = [
+    applicable.condZ && condZ ? 'Z' : '',
+    applicable.condM && condM ? 'M' : '',
+    applicable.condK && condK ? 'K' : '',
+  ]
+    .filter(Boolean)
+    .join(', ');
+
   const reset = () => {
     setPreset('confounding');
     setCondZ(false);
@@ -30,18 +40,12 @@ export function LabDag() {
     <section id="lab-a" aria-label="Laboratório A: DAGs e caminhos causais" className="scroll-mt-24">
       <LabMetaHeader
         labCode="a"
-        title="DAGs Causais, Confundidor (Z), Mediador (M), Colisor (K) e Latente (U)"
+        title="DAGs Causais (4 Presets Fixos): Confundidor (Z), Mediador (M), Colisor (K) e Latente (U)"
         provenance="SINTÉTICO"
-        unit="Estrutura qualitativa de caminhos (d-separação)"
-        assumptions="Grafo acíclico dirigido; ordenação temporal pré-tratamento {Z, U} → A → M → Y → K."
-        formulaLatex={String.raw`P(Y=y \mid do(A=a)) = \sum_z P(Y=y \mid A=a, Z=z)P(Z=z)`}
-        substitutionText={`Cenário=${preset} | Condicionando em: {${[
-          condZ ? 'Z' : '',
-          condM ? 'M' : '',
-          condK ? 'K' : '',
-        ]
-          .filter(Boolean)
-          .join(', ') || '∅'}} → ${result.identificationState}`}
+        unit="Estrutura qualitativa de caminhos (d-separação — sem estimação numérica)"
+        assumptions={result.scopeRestrictionNote}
+        formulaLatex={String.raw`P(Y=y \mid do(A=a)) = \sum_z P(Y=y \mid A=a, Z=z)P(Z=z), \qquad \text{CDE}(m) = \mathbb{E}[Y(1,m) - Y(0,m)]`}
+        substitutionText={`Cenário=${preset} | Condicionando em: {${activeSelection || '∅'}} → ${result.identificationLabel}`}
         onReset={reset}
       />
 
@@ -74,46 +78,78 @@ export function LabDag() {
           <div className="border border-[#e2ddd3] bg-white p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-xs font-semibold uppercase text-[#57534e]">
-                Condicionamento / Ajuste Selecionado (Clique para alternar)
+                Conjunto de Condicionamento (controles inaplicáveis ao preset ficam desabilitados)
               </span>
-              <EpistemicMeta state={result.epistemicState} extra={result.identificationState} />
+              <EpistemicMeta state={result.epistemicState} extra={result.identificationLabel} />
             </div>
 
-            <div className="mb-4 flex flex-wrap gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 border border-[#d6d0c4] bg-[#faf7f1] px-3 py-1.5 text-xs">
+            <div className="mb-3 grid gap-2 sm:grid-cols-2">
+              <label
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs ${
+                  applicable.condZ
+                    ? 'cursor-pointer border-[#d6d0c4] bg-[#faf7f1] text-[#1c1917]'
+                    : 'cursor-not-allowed border-[#ece7dc] bg-[#f5f3ef] text-[#78716c]'
+                }`}
+                title={applicable.disabledReasons.condZ}
+              >
                 <input
                   type="checkbox"
-                  checked={condZ}
+                  checked={applicable.condZ ? condZ : false}
+                  disabled={!applicable.condZ}
                   onChange={(e) => setCondZ(e.target.checked)}
                   className="h-4 w-4 accent-[#1e3a5f]"
                 />
-                <span>Ajustar Confundidor Z</span>
+                <span>Ajustar Confundidor Z {!applicable.condZ ? '(inaplicável)' : ''}</span>
               </label>
 
-              {preset !== 'collider' && preset !== 'unobserved' ? (
-                <label className="inline-flex cursor-pointer items-center gap-2 border border-[#d6d0c4] bg-[#faf7f1] px-3 py-1.5 text-xs">
-                  <input
-                    type="checkbox"
-                    checked={condM}
-                    onChange={(e) => setCondM(e.target.checked)}
-                    className="h-4 w-4 accent-[#8c3b19]"
-                  />
-                  <span>Ajustar Mediador M (erro pós-tratamento)</span>
-                </label>
-              ) : null}
+              <label
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs ${
+                  applicable.condM
+                    ? 'cursor-pointer border-[#d6d0c4] bg-[#faf7f1] text-[#1c1917]'
+                    : 'cursor-not-allowed border-[#ece7dc] bg-[#f5f3ef] text-[#78716c]'
+                }`}
+                title={applicable.disabledReasons.condM}
+              >
+                <input
+                  type="checkbox"
+                  checked={applicable.condM ? condM : false}
+                  disabled={!applicable.condM}
+                  onChange={(e) => setCondM(e.target.checked)}
+                  className="h-4 w-4 accent-[#8c3b19]"
+                />
+                <span>Ajustar Mediador M {!applicable.condM ? '(inaplicável)' : '(pós-tratamento)'}</span>
+              </label>
 
-              {preset === 'confounding' || preset === 'collider' ? (
-                <label className="inline-flex cursor-pointer items-center gap-2 border border-[#d6d0c4] bg-[#faf7f1] px-3 py-1.5 text-xs">
-                  <input
-                    type="checkbox"
-                    checked={condK}
-                    onChange={(e) => setCondK(e.target.checked)}
-                    className="h-4 w-4 accent-[#b91c1c]"
-                  />
-                  <span>Filtrar/Condicionar Colisor K</span>
-                </label>
-              ) : null}
+              <label
+                className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs ${
+                  applicable.condK
+                    ? 'cursor-pointer border-[#d6d0c4] bg-[#faf7f1] text-[#1c1917]'
+                    : 'cursor-not-allowed border-[#ece7dc] bg-[#f5f3ef] text-[#78716c]'
+                }`}
+                title={applicable.disabledReasons.condK}
+              >
+                <input
+                  type="checkbox"
+                  checked={applicable.condK ? condK : false}
+                  disabled={!applicable.condK}
+                  onChange={(e) => setCondK(e.target.checked)}
+                  className="h-4 w-4 accent-[#b91c1c]"
+                />
+                <span>Filtrar/Condicionar Colisor K {!applicable.condK ? '(inaplicável)' : ''}</span>
+              </label>
+
+              <label
+                className="inline-flex cursor-not-allowed items-center gap-2 border border-[#ece7dc] bg-[#f5f3ef] px-3 py-1.5 text-xs text-[#78716c]"
+                title={applicable.disabledReasons.condU}
+              >
+                <input type="checkbox" checked={false} disabled className="h-4 w-4" />
+                <span>Ajustar Latente U (sempre indisponível)</span>
+              </label>
             </div>
+
+            <p className="mb-4 text-[11px] leading-relaxed text-[#57534e]">
+              <strong>Sobre U latente:</strong> {applicable.disabledReasons.condU}
+            </p>
 
             {/* SVG DAG acessível */}
             <svg
@@ -347,20 +383,48 @@ export function LabDag() {
         </div>
 
         <div className="min-w-0 space-y-4 lg:col-span-5">
-          <div className="border border-[#e2ddd3] bg-white p-4">
+          <div className="border border-[#e2ddd3] bg-white p-4 space-y-2.5">
             <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1c1917]">
-              Diagnóstico de Identificabilidade
+              Separação Estrita: Validade Gráfica · Estimando · Estimação Numérica
             </h4>
-            <p className="mt-2 text-sm leading-relaxed text-[#292524]">{result.summary}</p>
-            <p className="mt-2 border-t border-[#e2ddd3] pt-2 text-xs text-[#1e3a5f]">
+            <div className="text-xs leading-relaxed text-[#292524]">
+              <strong>1. Validade gráfica:</strong> {result.graphicalValidity}
+            </div>
+            <div className="text-xs leading-relaxed text-[#292524]">
+              <strong>2. Identificação do estimando:</strong> {result.estimandIdentification}
+            </div>
+            {result.cdeDefinitionNote ? (
+              <div className="border border-[#e2ddd3] bg-[#faf7f1] p-2.5 text-xs leading-relaxed text-[#8c3b19]">
+                {result.cdeDefinitionNote}
+              </div>
+            ) : null}
+            <div className="text-xs leading-relaxed text-[#57534e]">
+              <strong>3. Estimação numérica:</strong> {result.numericalEstimationStatus}
+            </div>
+            <p className="border-t border-[#e2ddd3] pt-2 text-xs text-[#1e3a5f]">
               <strong>Recomendação:</strong> {result.recommendedAdjustment}
             </p>
           </div>
 
+          {result.simultaneousIssues.length > 0 ? (
+            <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-4">
+              <h4 className="font-mono text-xs font-semibold uppercase text-[#991b1b]">
+                Violações Simultâneas Ativas ({result.simultaneousIssues.length})
+              </h4>
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#7f1d1d]">
+                {result.simultaneousIssues.map((iss) => (
+                  <li key={iss.code}>
+                    <span className="font-mono font-semibold">{iss.pathNodes}</span> [{iss.code}]: {iss.description}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
           <div className="overflow-x-auto border border-[#e2ddd3] bg-white">
             <table className="w-full border-collapse text-left text-xs">
               <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-mono font-semibold uppercase text-[#1c1917]">
-                Caminhos no Grafo
+                Todos os Caminhos no Grafo
               </caption>
               <tbody className="divide-y divide-[#e2ddd3]">
                 {result.paths.map((p) => (
@@ -369,7 +433,9 @@ export function LabDag() {
                       <div>{p.nodes}</div>
                       <div
                         className={`mt-0.5 text-[11px] ${
-                          p.status === 'VIÉS_INDUZIDO' || (p.status === 'ABERTO' && p.kind !== 'causal_direto' && p.kind !== 'causal_mediado')
+                          p.status === 'VIÉS_INDUZIDO' ||
+                          (p.status === 'ABERTO' && p.kind !== 'causal_direto' && p.kind !== 'causal_mediado') ||
+                          (p.status === 'BLOQUEADO' && p.kind === 'causal_mediado')
                             ? 'text-[#b91c1c]'
                             : 'text-[#166534]'
                         }`}

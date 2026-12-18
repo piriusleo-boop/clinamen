@@ -12,15 +12,27 @@ function isValidFinite(n: number): boolean {
   return typeof n === 'number' && Number.isFinite(n);
 }
 
+function allOutputsFinite(values: Array<number | null | undefined>): boolean {
+  return values.every((v) => v === null || v === undefined || Number.isFinite(v));
+}
+
 // ---------------------------------------------------------------------------
 // 1. Curva de Confusão Classificatória & Risco Ponderado
 // ---------------------------------------------------------------------------
 
 export interface QuadraticCurvePoint {
   tau: number;
+  /** Fração sobre o total N: FP / N = (1 - π)(1 - τ)² */
   fpRateTotal: number;
+  /** Fração sobre o total N: FN / N = π τ² */
   fnRateTotal: number;
+  /** Taxa condicional na classe negativa: FPR = FP / (FP + VN) = (1 - τ)² */
+  conditionalFpr: number;
+  /** Taxa condicional na classe positiva: FNR = FN / (FN + VP) = τ² */
+  conditionalFnr: number;
+  /** Taxa de erro classificatório total: C(τ) = (FP + FN) / N */
   totalConfusion: number;
+  /** Risco esperado não normalizado: R(τ) = w_FP · (FP/N) + w_FN · (FN/N) */
   weightedRisk: number;
 }
 
@@ -30,10 +42,12 @@ export interface QuadraticCurveSummary {
   minConfusion: number;
   optimalTauMinRisk: number;
   minRisk: number;
+  /** Limiar de Bayes para probabilidade posterior calibrada P(Y=1|X) >= w_FP / (w_FP + w_FN) */
   bayesPosteriorThreshold: number;
   pi: number;
   wFP: number;
   wFN: number;
+  semanticWarning: string;
 }
 
 export function evaluateQuadraticConfusion(
@@ -59,18 +73,23 @@ export function evaluateQuadraticConfusion(
       reason: 'Pesos de custo (w_FP, w_FN) não podem ser negativos.',
     };
   }
-  if (wFP + wFN <= 0) {
+
+  const wScale = Math.max(wFP, wFN);
+  if (wScale <= 0) {
     return {
       ok: false,
       code: 'ZERO_WEIGHTS',
-      reason: 'Indefinido: a soma dos pesos (w_FP + w_FN) deve ser estritamente positiva.',
+      reason: 'Indefinido: pelo menos um dos pesos (w_FP ou w_FN) deve ser estritamente positivo.',
     };
   }
 
-  const a = wFP * (1 - pi);
-  const b = wFN * pi;
-  const denomRisk = a + b;
-  if (denomRisk <= 0) {
+  // Escalonamento seguro por max(wFP, wFN) evita overflow em a*b / (a+b) para pesos extremos (ex.: 1e200)
+  const nwFP = wFP / wScale;
+  const nwFN = wFN / wScale;
+  const na = nwFP * (1 - pi);
+  const nb = nwFN * pi;
+  const nDenom = na + nb;
+  if (!isValidFinite(nDenom) || nDenom <= 0) {
     return {
       ok: false,
       code: 'ZERO_RISK_DENOM',
@@ -78,21 +97,53 @@ export function evaluateQuadraticConfusion(
     };
   }
 
-  const fpRateTotal = (1 - pi) * Math.pow(1 - tau, 2);
-  const fnRateTotal = pi * Math.pow(tau, 2);
+  const conditionalFpr = Math.pow(1 - tau, 2);
+  const conditionalFnr = Math.pow(tau, 2);
+  const fpRateTotal = (1 - pi) * conditionalFpr;
+  const fnRateTotal = pi * conditionalFnr;
   const totalConfusion = fpRateTotal + fnRateTotal;
-  const weightedRisk = a * Math.pow(1 - tau, 2) + b * Math.pow(tau, 2);
+  const weightedRisk = wScale * (na * conditionalFpr + nb * conditionalFnr);
 
   const optimalTauMinConfusion = 1 - pi;
   const minConfusion = (1 - pi) * Math.pow(pi, 2) + pi * Math.pow(1 - pi, 2);
-  const optimalTauMinRisk = a / denomRisk;
-  const minRisk = (a * b) / denomRisk;
-  const bayesPosteriorThreshold = wFP / (wFP + wFN);
+  const optimalTauMinRisk = na / nDenom;
+  const minRisk = wScale * ((na * nb) / nDenom);
+  const bayesPosteriorThreshold = nwFP / (nwFP + nwFN);
+
+  if (
+    !allOutputsFinite([
+      fpRateTotal,
+      fnRateTotal,
+      conditionalFpr,
+      conditionalFnr,
+      totalConfusion,
+      weightedRisk,
+      optimalTauMinConfusion,
+      minConfusion,
+      optimalTauMinRisk,
+      minRisk,
+      bayesPosteriorThreshold,
+    ])
+  ) {
+    return {
+      ok: false,
+      code: 'NUMERIC_OVERFLOW',
+      reason: 'Estouro numérico: os pesos informados excedem o limite representável em ponto flutuante finito.',
+    };
+  }
 
   return {
     ok: true,
     value: {
-      point: { tau, fpRateTotal, fnRateTotal, totalConfusion, weightedRisk },
+      point: {
+        tau,
+        fpRateTotal,
+        fnRateTotal,
+        conditionalFpr,
+        conditionalFnr,
+        totalConfusion,
+        weightedRisk,
+      },
       optimalTauMinConfusion,
       minConfusion,
       optimalTauMinRisk,
@@ -101,6 +152,8 @@ export function evaluateQuadraticConfusion(
       pi,
       wFP,
       wFN,
+      semanticWarning:
+        'R(τ) é risco esperado ponderado não normalizado, distinto da taxa de erro C(τ). O limiar ótimo sintético τ* deste modelo de escore NÃO é uma probabilidade posterior calibrada P(Y=1|X) ≥ w_FP/(w_FP+w_FN).',
     },
   };
 }
@@ -112,7 +165,13 @@ export interface ConfusionMatrixMetrics {
   fp: number;
   fn: number;
   prevalence: number;
+  /** Fração global FP / N */
+  fpOverN: number;
+  /** Fração global FN / N */
+  fnOverN: number;
+  /** Taxa condicional na classe negativa: FPR = FP / (FP + VN) */
   fpr: number;
+  /** Taxa condicional na classe positiva: FNR = FN / (FN + VP) */
   fnr: number;
   totalError: number;
   balancedError: number;
@@ -137,11 +196,11 @@ export function evaluateConfusionMatrix(
     };
   }
   const n = vp + vn + fp + fn;
-  if (n <= 0) {
+  if (!isValidFinite(n) || n <= 0) {
     return {
       ok: false,
       code: 'EMPTY_MATRIX',
-      reason: 'Indefinido: denominador N = VP + VN + FP + FN é nulo.',
+      reason: 'Indefinido: denominador N = VP + VN + FP + FN é nulo ou excede precisão finita.',
     };
   }
   const negTotal = fp + vn;
@@ -154,6 +213,8 @@ export function evaluateConfusionMatrix(
         'Indefinido: ambas as classes de referência (positiva e negativa) precisam existir para definir FPR, FNR e erro balanceado.',
     };
   }
+  const fpOverN = fp / n;
+  const fnOverN = fn / n;
   const fpr = fp / negTotal;
   const fnr = fn / posTotal;
   const totalError = (fp + fn) / n;
@@ -165,6 +226,24 @@ export function evaluateConfusionMatrix(
   const specificity = vn / negTotal;
   const f1 = precision !== null && precision + recall > 0 ? (2 * precision * recall) / (precision + recall) : null;
 
+  if (
+    !allOutputsFinite([
+      fpOverN,
+      fnOverN,
+      fpr,
+      fnr,
+      totalError,
+      balancedError,
+      prevalence,
+      precision,
+      recall,
+      specificity,
+      f1,
+    ])
+  ) {
+    return { ok: false, code: 'NUMERIC_OVERFLOW', reason: 'Resultado não finito na matriz de confusão.' };
+  }
+
   return {
     ok: true,
     value: {
@@ -174,6 +253,8 @@ export function evaluateConfusionMatrix(
       fp,
       fn,
       prevalence,
+      fpOverN,
+      fnOverN,
       fpr,
       fnr,
       totalError,
@@ -347,7 +428,8 @@ export function evaluateSimpson(input: SimpsonInput): CalcResult<SimpsonResult> 
       reason: 'Sucessos devem ser não negativos e não podem exceder o total do respectivo estrato.',
     };
   }
-  if (!isValidFinite(weight1) || !isValidFinite(weight2) || weight1 < 0 || weight2 < 0 || weight1 + weight2 <= 0) {
+  const wScale = Math.max(weight1, weight2);
+  if (!isValidFinite(weight1) || !isValidFinite(weight2) || weight1 < 0 || weight2 < 0 || wScale <= 0) {
     return {
       ok: false,
       code: 'INVALID_WEIGHTS',
@@ -355,9 +437,11 @@ export function evaluateSimpson(input: SimpsonInput): CalcResult<SimpsonResult> 
     };
   }
 
-  const wSum = weight1 + weight2;
-  const normW1 = weight1 / wSum;
-  const normW2 = weight2 / wSum;
+  const nw1 = weight1 / wScale;
+  const nw2 = weight2 / wScale;
+  const wSum = nw1 + nw2;
+  const normW1 = nw1 / wSum;
+  const normW2 = nw2 / wSum;
 
   const s1TreatedRate = s1TreatedSuccess / s1TreatedTotal;
   const s1ControlRate = s1ControlSuccess / s1ControlTotal;
@@ -367,8 +451,13 @@ export function evaluateSimpson(input: SimpsonInput): CalcResult<SimpsonResult> 
   const s2ControlRate = s2ControlSuccess / s2ControlTotal;
   const s2Diff = s2TreatedRate - s2ControlRate;
 
-  const crudeTreatedRate = (s1TreatedSuccess + s2TreatedSuccess) / (s1TreatedTotal + s2TreatedTotal);
-  const crudeControlRate = (s1ControlSuccess + s2ControlSuccess) / (s1ControlTotal + s2ControlTotal);
+  const crudeTreatedDenom = s1TreatedTotal + s2TreatedTotal;
+  const crudeControlDenom = s1ControlTotal + s2ControlTotal;
+  if (!isValidFinite(crudeTreatedDenom) || !isValidFinite(crudeControlDenom)) {
+    return { ok: false, code: 'NUMERIC_OVERFLOW', reason: 'Denominador agregado excedeu precisão finita.' };
+  }
+  const crudeTreatedRate = (s1TreatedSuccess + s2TreatedSuccess) / crudeTreatedDenom;
+  const crudeControlRate = (s1ControlSuccess + s2ControlSuccess) / crudeControlDenom;
   const crudeDiff = crudeTreatedRate - crudeControlRate;
 
   const standardizedTreatedRate = normW1 * s1TreatedRate + normW2 * s2TreatedRate;
@@ -378,6 +467,28 @@ export function evaluateSimpson(input: SimpsonInput): CalcResult<SimpsonResult> 
   const discrepancy = crudeDiff - standardizedDiff;
   const reversalDetected =
     (crudeDiff > 0 && s1Diff < 0 && s2Diff < 0) || (crudeDiff < 0 && s1Diff > 0 && s2Diff > 0);
+
+  if (
+    !allOutputsFinite([
+      s1TreatedRate,
+      s1ControlRate,
+      s1Diff,
+      s2TreatedRate,
+      s2ControlRate,
+      s2Diff,
+      crudeTreatedRate,
+      crudeControlRate,
+      crudeDiff,
+      standardizedTreatedRate,
+      standardizedControlRate,
+      standardizedDiff,
+      discrepancy,
+      normW1,
+      normW2,
+    ])
+  ) {
+    return { ok: false, code: 'NUMERIC_OVERFLOW', reason: 'Resultado não finito na padronização de Simpson.' };
+  }
 
   return {
     ok: true,
@@ -613,6 +724,9 @@ export function evaluateAttBounds(
   }
   const attLower = dObs - bMax;
   const attUpper = dObs - bMin;
+  if (!allOutputsFinite([attLower, attUpper])) {
+    return { ok: false, code: 'NUMERIC_OVERFLOW', reason: 'Estouro numérico ao calcular limites de ATT.' };
+  }
   const crossesZero = attLower <= 0 && attUpper >= 0;
   return {
     ok: true,
@@ -628,7 +742,11 @@ export function evaluateEValue(rr: number): CalcResult<{ rr: number; eValue: num
       reason: 'Para a fórmula padrão RR + √(RR(RR−1)), exige-se RR ≥ 1 (inverta razões < 1 antes de aplicar).',
     };
   }
-  const eValue = rr + Math.sqrt(rr * (rr - 1));
+  // Forma equivalente estável: rr + sqrt(rr) * sqrt(rr - 1) evita overflow intermediário em rr*(rr-1)
+  const eValue = rr + Math.sqrt(rr) * Math.sqrt(rr - 1);
+  if (!isValidFinite(eValue)) {
+    return { ok: false, code: 'NUMERIC_OVERFLOW', reason: 'Estouro numérico no cálculo do E-value.' };
+  }
   return { ok: true, value: { rr, eValue } };
 }
 
@@ -697,6 +815,10 @@ export function evaluateIcerNmb(input: EconomicInput): CalcResult<EconomicResult
   const nmbCausal = lambdaThreshold * deltaEffectCausal - deltaCost;
   const nmbObs = lambdaThreshold * deltaEffectObs - deltaCostObs;
   const nmbDistortion = nmbObs - nmbCausal; // = lambda * effectBias - costBias
+
+  if (!allOutputsFinite([deltaCostObs, deltaEffectObs, icerCausal, icerObs, nmbCausal, nmbObs, nmbDistortion])) {
+    return { ok: false, code: 'NUMERIC_OVERFLOW', reason: 'Estouro numérico nos indicadores econômicos ICER/NMB.' };
+  }
 
   return {
     ok: true,

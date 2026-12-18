@@ -5,6 +5,9 @@
 
 import type { EpistemicState, OperationalStatus } from '../math/causalDagAndGate';
 
+import { GENERATED_CORPUS_FILES } from './generatedCorpusManifest';
+import { EXTENDED_CLAIM_LEDGER } from './coverageMatrixData';
+
 export interface WorkspaceFileRecord {
   id: string;
   originalName: string;
@@ -17,85 +20,17 @@ export interface WorkspaceFileRecord {
   role: string;
 }
 
-export const WORKSPACE_FILES_INVENTORY: WorkspaceFileRecord[] = [
-  {
-    id: 'F01',
-    originalName: 'CONFUNDIMENTO_POLITICAS_PUBLICAS.md',
-    workspaceFilename: 'CONFUNDIMENTO_POLITICAS_PUBLICAS_ca8843e8.md',
-    bytes: 28882,
-    lines: 533,
-    sha256: 'ca8843e820b0b136f9931913d259d728d3f878dd5915a631053d46d229a649a5',
-    readingLevel: 'Leitura integral executada (533 linhas)',
-    status: 'PROCESSADO',
-    role: 'Tese condicionada sobre confundimento causal, contramodelo, Simpson, ICER/NMB e protocolo de 12 pontos',
-  },
-  {
-    id: 'F02',
-    originalName: 'LVCRETIVS_consolidacao_ampliada.md',
-    workspaceFilename: 'LVCRETIVS_consolidacao_ampliada_f8c05340.md',
-    bytes: 44099,
-    lines: 325,
-    sha256: 'f8c0534054aaf85bf889358c776e7f80d938161a8c04e44016f91290c5689eda',
-    readingLevel: 'Leitura integral executada (325 linhas)',
-    status: 'PROCESSADO',
-    role: 'Consolidação fenomenológico-causal em 5 camadas, 20 etapas, 10 categorias de anomalia e PICS',
-  },
-  {
-    id: 'F03',
-    originalName: 'LVCRETIVS_curva_de_confusao.md',
-    workspaceFilename: 'LVCRETIVS_curva_de_confusao_dec1b42a.md',
-    bytes: 7157,
-    lines: 68,
-    sha256: 'dec1b42a629075d5f339eed35b3e1accf6c226027d580bb5fed0194fe69d8b50',
-    readingLevel: 'Leitura integral executada (68 linhas)',
-    status: 'PROCESSADO',
-    role: 'Modelo quadrático C(τ)=0,42(1−τ)²+0,58τ², ponderação de custos e vetor de 8 dimensões',
-  },
-  {
-    id: 'F04',
-    originalName: 'LVCRETIVS_formalizacao_cientifica.md',
-    workspaceFilename: 'LVCRETIVS_formalizacao_cientifica_d935b14d.md',
-    bytes: 45267,
-    lines: 494,
-    sha256: 'd935b14dd1e68e246011f64c6f5467d96d8c3c8ee3ffada07a0ab03fc37a6cc2',
-    readingLevel: 'Leitura integral executada (494 linhas)',
-    status: 'PROCESSADO',
-    role: 'Formalização matemática (F_t, X_t, MAD, Mahalanobis, CUSUM, IPW/AIPW, superfície λ, abstenção, PICS)',
-  },
-  {
-    id: 'F05',
-    originalName: 'LVCRETIVS_metodo_fenomenologico_preliminar.md',
-    workspaceFilename: 'LVCRETIVS_metodo_fenomenologico_preliminar_ebc7ba37.md',
-    bytes: 7674,
-    lines: 57,
-    sha256: 'ebc7ba37a3bd359e3688d8119f0c66ebde75a746feef76448744a7d7de6864a8',
-    readingLevel: 'Leitura integral executada (57 linhas)',
-    status: 'PROCESSADO',
-    role: 'Documento preliminar com prioridades bibliográficas P1–P6 e desenho inicial em 10 etapas',
-  },
-  {
-    id: 'F06',
-    originalName: 'Lucrecio_De_Rerum_Natura.md',
-    workspaceFilename: 'Lucrecio_De_Rerum_Natura_88780438.md',
-    bytes: 923983,
-    lines: 18287,
-    sha256: '88780438a7821b4b6084c4eb9961dc4098faa547514a979776640be70c540c83',
-    readingLevel: 'Parte I integral (L1–L730) + registro de cobertura (L18230–L18287) + âncoras latinas selecionadas; corpus completo em disco',
-    status: 'PROCESSAMENTO_INCOMPLETO',
-    role: 'Extração técnica dos 6 livros (101 tópicos temáticos) e testemunho bilíngue Bosch 1976 (Valentí Fiol)',
-  },
-  {
-    id: 'F07',
-    originalName: 'RELATORIO_LUCRECIO_PRAMANA_5_1.md',
-    workspaceFilename: 'RELATORIO_LUCRECIO_PRAMANA_5_1_7971e11c.md',
-    bytes: 2272835,
-    lines: 37131,
-    sha256: '7971e11cdd8cd124f75d746bf0905b97388b9a0c58c4fa64573cfbe13ceac2d5',
-    readingLevel: 'Seções 1–14 + Apêndice Técnico I (L1–L1090) lidas; apêndice de transcrição integral não lido palavra por palavra',
-    status: 'PROCESSAMENTO_INCOMPLETO',
-    role: 'Relatório técnico ampliado com Metamatriz 101, cálculos R01–R15, Claims C01–C12 e Auditoria A–L',
-  },
-];
+export const WORKSPACE_FILES_INVENTORY: WorkspaceFileRecord[] = GENERATED_CORPUS_FILES.map((f) => ({
+  id: f.id,
+  originalName: f.originalName,
+  workspaceFilename: f.privateFilename,
+  bytes: f.bytes,
+  lines: f.lines,
+  sha256: f.sha256,
+  readingLevel: f.readingLevel,
+  status: f.status,
+  role: f.role,
+}));
 
 export interface ClaimLedgerEntry {
   id: string;
@@ -106,40 +41,32 @@ export interface ClaimLedgerEntry {
   falsifierOrStatus: string;
 }
 
-export const CLAIM_LEDGER_ENTRIES: ClaimLedgerEntry[] = [
-  { id: 'C01', statement: 'O documento A01 contém exatamente 101 tópicos temáticos distribuídos pelos seis livros (I:14, II:13, III:14, IV:18, V:23, VI:19).', state: 'OBSERVADO', genealogy: '[O] + [T]', support: 'Cabeçalhos e matriz observados em Lucrecio_De_Rerum_Natura.md L33–L710 e Relatório §12.', falsifierOrStatus: 'Ausência ou duplicata de cabeçalho na sequência I.01–VI.19.' },
-  { id: 'C02', statement: 'Os arquivos de transcrição e extração do poema compartilham linhagem comum e não contam como fontes históricas independentes.', state: 'CALCULADO', genealogy: '[T]', support: 'Confronto byte a byte documentado no relatório §13.1.', falsifierOrStatus: 'Demonstração de independência textual de manuscrito.' },
-  { id: 'C03', statement: 'As 49 páginas do PDF anterior alinham-se ao registro após normalização de espaços em branco.', state: 'CALCULADO', genealogy: '[T]', support: 'Comparação registrada no relatório §13.1 e §14.1.', falsifierOrStatus: 'Página divergente após normalização.' },
-  { id: 'C04', statement: 'A distinção lucreciana entre impressão sensível e opinatus animi autoriza analogia operacional com dado bruto vs. inferência.', state: 'OBSERVADO', genealogy: '[O] + [A]', support: 'DRN IV.353–465 (IV.05–IV.06); contexto em H01, H02 e H03.', falsifierOrStatus: 'Leitura textual que elimine tal distinção (restrita como analogia, não identidade).' },
-  { id: 'C05', statement: 'A regra da pluralidade de causas (DRN V.526 e VI.704) é análoga à não identificação sob equivalência observacional.', state: 'OBSERVADO', genealogy: '[O] + [A/T]', support: 'DRN V.526–533, VI.703–711; contramodelos de Bernoulli e DAGs (Cap. 4).', falsifierOrStatus: 'Evidência discriminante ou intervenção que identifique mecanismo único.' },
-  { id: 'C06', statement: 'No modelo sintético da torre com p=0,5 e K(R|Q)=0,8, a informação mútua é I(X;Y) ≈ 0,108032 bit.', state: 'CALCULADO', genealogy: '[T]', support: 'Motor matemático puro verificado por testes unitários locais (R01).', falsifierOrStatus: 'Divergência numérica sob recomputação conjunta.' },
-  { id: 'C07', statement: 'Valorações bivalentes refutam inferências causais/lógicas por inversão ou falha de condição auxiliar (R02_L1–L4).', state: 'CALCULADO', genealogy: '[T]', support: 'Tabela verdade exaustiva e contramodelos explícitos.', falsifierOrStatus: 'Valoração omitida ou erro de tabela verdade.' },
-  { id: 'C08', statement: 'Os cálculos sintéticos de dedup, OLS, Simpson, ATT, E-value, ICER, curva quadrática, abstenção e PICS (70,27%) fecham sob entradas declaradas.', state: 'CALCULADO', genealogy: '[T]', support: 'Suíte determinística verificada em lvcretivsMath.test.ts.', falsifierOrStatus: 'Inconsistência algébrica ou divisão por zero não bloqueada.' },
-  { id: 'C09', statement: 'O uso prático do método LVCRETIVS completo (M6) melhora a precisão e reduz erros em avaliações reais frente a M0.', state: 'NÃO_VERIFICADO', genealogy: '[A/T]', support: 'Desenho prospectivo definido no Cap. 7 (§M0–M6); nenhum ensaio em campo executado.', falsifierOrStatus: 'Risco seletivo igual ou pior sob mesma cobertura em estudo independente.' },
-  { id: 'C10', statement: 'Lucrécio teria formulado matemática estatística, teoria da informação de Shannon ou inferência causal formal.', state: 'INSUFICIENTE', genealogy: '[H]', support: 'Bloqueado pela governança genealógica [O] ≠ [T] e pela crítica H07 (Bennett).', falsifierOrStatus: 'Exigiria evidência documental histórica independente (refutado/bloqueado).' },
-  { id: 'C11', statement: 'Todos os 14.373 sublinks externos citados nos catálogos foram lidos e auditados integralmente.', state: 'NÃO_VERIFICADO', genealogy: '[T]', support: 'Relatório §13.2 registra apenas abertura parcial de raízes selecionadas.', falsifierOrStatus: 'Inventário de links não visitados demonstra incompletude.' },
-  { id: 'C12', statement: 'Esta aplicação substitui edição filológica crítica ou parecer técnico oficial para decisão clínica/pública.', state: 'INSUFICIENTE', genealogy: '[T]', support: 'Regime explícito PROCESSAMENTO_INCOMPLETO; sem validação empírica nem revisão humana externa.', falsifierOrStatus: 'Bloqueado para uso decisório direto sem revisão humana independente.' },
-];
+export const CLAIM_LEDGER_ENTRIES: ClaimLedgerEntry[] = EXTENDED_CLAIM_LEDGER.map((c) => ({
+  id: c.id,
+  statement: c.statement,
+  state: c.state,
+  genealogy: c.genealogy,
+  support: c.support,
+  falsifierOrStatus: c.falsifierOrStatus,
+}));
 
 export interface AccessRecordSummary {
   id: string;
   target: string;
-  accessStatus: 'ABERTA_PARCIAL' | 'LOCAL' | 'INACESSÍVEL';
+  accessStatus: 'ABERTA_PARCIAL' | 'LOCAL' | 'INACESSÍVEL' | 'NÃO_ACESSADA';
   locator: string;
   scopeNote: string;
 }
 
 export const ACCESS_RECORDS_SUMMARY: AccessRecordSummary[] = [
-  { id: 'A01–F06', target: 'Corpus local Lucrecio_De_Rerum_Natura_88780438.md', accessStatus: 'LOCAL', locator: '923.983 B · L1–730 + âncoras latinas', scopeNote: 'Leitura semântica integral da Parte I (101 resumos) e verificação de versos latinos-chave.' },
-  { id: 'F01–F05, F07', target: 'Cinco arquivos metodológicos + Relatório Pramana 5.1', accessStatus: 'LOCAL', locator: 'Workspace /public/assets/aistudio/', scopeNote: 'Todos os 7 arquivos verificados por SHA-256 em disco.' },
-  { id: 'H01', target: 'Stanford Encyclopedia of Philosophy — Lucretius', accessStatus: 'ABERTA_PARCIAL', locator: 'plato.stanford.edu/entries/lucretius/', scopeNote: 'Contexto doutrinário; não leitura integral de bibliografia secundária.' },
-  { id: 'H02', target: 'Stanford Encyclopedia of Philosophy — Epicurus', accessStatus: 'ABERTA_PARCIAL', locator: 'plato.stanford.edu/entries/epicurus/', scopeNote: 'Apoio ao método das explicações múltiplas.' },
-  { id: 'H06', target: 'W3C PROV-DM (The PROV Data Model)', accessStatus: 'ABERTA_PARCIAL', locator: 'w3.org/TR/prov-dm/', scopeNote: 'Modelo Entity–Activity–Agent de proveniência.' },
-  { id: 'H07', target: 'Bennett (2022) — Lucretius, Strong Misreading and Whig History', accessStatus: 'ABERTA_PARCIAL', locator: 'parrhesia 35 · pp. 119–151', scopeNote: 'Controle crítico anti-anacronismo histórico.' },
-  { id: 'H08', target: 'Claude Shannon (1948) — Mathematical Theory of Communication', accessStatus: 'ABERTA_PARCIAL', locator: 'Trecho introdutório L0–L35', scopeNote: 'Separação sintaxe vs. semântica e entropia condicional.' },
-  { id: 'W018–W022', target: 'NIST DLMF Chapter 3 (Numerical Methods)', accessStatus: 'ABERTA_PARCIAL', locator: 'dlmf.nist.gov/3.1, 3.4, 3.5', scopeNote: 'Medidas de erro, diferenciação e quadratura.' },
-  { id: 'W054, W095, W099', target: 'NIST EDA Handbook / DoWhy / The Turing Way', accessStatus: 'ABERTA_PARCIAL', locator: 'Subpáginas introdutórias inventariadas', scopeNote: 'Referenciais de método; código remoto não executado.' },
-  { id: 'H05, H09', target: 'ISKO DIKW / Philosant 3019', accessStatus: 'INACESSÍVEL', locator: 'Falha / intermediação sem conteúdo', scopeNote: 'Nenhum apoio utilizado a partir destas rotas.' },
+  { id: 'A01–F06', target: 'Corpus local Lucrecio_De_Rerum_Natura.md (private_corpus/)', accessStatus: 'LOCAL', locator: '923.983 B · 18.286 linhas Markdown (não versos)', scopeNote: 'Estrutura indexada por script; Parte I (101 tópicos) e âncoras latinas curtas verificadas; texto espanhol sob direitos autorais não republicado.' },
+  { id: 'F01–F05, F07', target: 'Cinco arquivos metodológicos + Relatório Pramana 5.1', accessStatus: 'LOCAL', locator: 'Diretório privado private_corpus/ (fora de public/ e dist/)', scopeNote: 'Todos os 7 arquivos validados em UTF-8 e SHA-256 por scripts/buildCorpusArtifacts.ts.' },
+  { id: 'EXT-URLS', target: '14.861 URLs externas distintas (723 domínios) citadas em F01–F07', accessStatus: 'NÃO_ACESSADA', locator: 'Inventário agregado em generatedCorpusManifest.ts', scopeNote: 'URLs extraídas por script sem download nem verificação de conteúdo externo.' },
+  { id: 'H01', target: 'Stanford Encyclopedia of Philosophy — Lucretius (citado em F07)', accessStatus: 'NÃO_ACESSADA', locator: 'plato.stanford.edu/entries/lucretius/', scopeNote: 'Referenciado em F07; não reaberto diretamente nesta execução local.' },
+  { id: 'H02', target: 'Stanford Encyclopedia of Philosophy — Epicurus (citado em F07)', accessStatus: 'NÃO_ACESSADA', locator: 'plato.stanford.edu/entries/epicurus/', scopeNote: 'Referenciado em F07 para método das explicações múltiplas; não reaberto nesta execução.' },
+  { id: 'H06', target: 'W3C PROV-DM (The PROV Data Model, citado em F07)', accessStatus: 'NÃO_ACESSADA', locator: 'w3.org/TR/prov-dm/', scopeNote: 'Referenciado em F07 para proveniência Entity–Activity–Agent; não reaberto nesta execução.' },
+  { id: 'H07', target: 'Bennett (2022) — Lucretius, Strong Misreading and Whig History', accessStatus: 'NÃO_ACESSADA', locator: 'parrhesia 35 · pp. 119–151 (citado em F07)', scopeNote: 'Referenciado em F07 como controle crítico anti-anacronismo; não reaberto diretamente.' },
+  { id: 'H05, H09', target: 'ISKO DIKW / Philosant 3019 (registrados em F07 como indisponíveis)', accessStatus: 'INACESSÍVEL', locator: 'Falha de acesso documentada em F07', scopeNote: 'Nenhum apoio utilizado a partir destas rotas.' },
 ];
 
 export interface AuditRow {
@@ -150,26 +77,26 @@ export interface AuditRow {
 }
 
 export const AUDITORIA_A_L: AuditRow[] = [
-  { code: 'A', dimension: 'Identidade e contrato', verifiedPointer: 'Cap. 0, Cap. 3 e 7 arquivos locais com SHA-256 exato', materialGap: 'Edição crítica integral em papel e imagens do PDF (607 p.) não inspecionadas' },
-  { code: 'B', dimension: 'Fontes e prova de acesso', verifiedPointer: 'Inventário de 7 arquivos locais e registro H01–H09 / W001–W106', materialGap: 'Links inventariados não equivalem a leitura exaustiva dos destinos externos' },
+  { code: 'A', dimension: 'Identidade e contrato', verifiedPointer: 'Cap. 0, Cap. 3 e 7 arquivos em private_corpus/ com SHA-256 gerados por script', materialGap: 'Edição crítica integral em papel e imagens do PDF original não estão no workspace' },
+  { code: 'B', dimension: 'Fontes e prova de acesso', verifiedPointer: 'Manifesto de 7 arquivos locais + inventário de 14.861 URLs distintas (0 acessadas)', materialGap: 'URLs externas inventariadas permanecem com status NÃO_ACESSADA' },
   { code: 'C', dimension: 'Tempo e versionamento', verifiedPointer: 'Data de referência 16–18/12/2026; timestamps de evento/recepção/processo separados', materialGap: 'Repositórios web externos não possuem commit SHA congelado universalmente' },
   { code: 'D', dimension: 'Dados e granularidade', verifiedPointer: 'Fixtures sintéticos (R03, Simpson, Torre) + série documental PICS 2022–2024', materialGap: 'Nenhuma amostra populacional real auditada fora da série agregada PICS' },
-  { code: 'E', dimension: 'Método inferencial', verifiedPointer: 'DAGs, potencial, contramodelo, OVB, 11 métodos causais e protocolo em 20 etapas', materialGap: 'Aplicação empírica em política pública real ainda NÃO_PROCESSADA' },
-  { code: 'F', dimension: 'Computação local', verifiedPointer: 'Módulos TypeScript puros verificados por suíte determinística (node:test)', materialGap: 'Sem solver formal externo (Lean/Coq) para funções transcendentes' },
-  { code: 'G', dimension: 'Confronto de fontes', verifiedPointer: 'Separação de linhagem documental (C02) e crítica anti-anacronismo (H07)', materialGap: 'Ausência de revisão sistemática exaustiva da bibliografia internacional' },
-  { code: 'H', dimension: 'Falseabilidade', verifiedPointer: 'Falseadores explícitos por claim (C01–C12) e desenho M0–M6', materialGap: 'Ensaio prospectivo de eficácia (C09) permanece NÃO_VERIFICADO' },
-  { code: 'I', dimension: 'Interpretação e genealogia', verifiedPointer: 'Distinção estrita dos 4 estratos ([O], [H], [C], [A/T]) em todo o texto', materialGap: 'Revisão interna automatizada/assistida sem júri filológico externo' },
-  { code: 'J', dimension: 'Redação e fórmulas', verifiedPointer: '101 tópicos mapeados, fórmulas KaTeX locais e tabelas acessíveis', materialGap: 'Inspeção visual das páginas originais do fac-símile espanhol não executada' },
-  { code: 'K', dimension: 'Regras TRUTHMODE OCKHAM', verifiedPointer: 'Estados fechados, bloqueio de NaN/divisão por zero e proteção CSV anti-fórmula', materialGap: 'Certificação global intencionalmente bloqueada (PROCESSAMENTO_INCOMPLETO)' },
-  { code: 'L', dimension: 'Segurança e privacidade', verifiedPointer: 'Aplicação 100% estática local; corpus bruto privado; Gemini desativado sem chave', materialGap: 'Importação local de CSV opera apenas em memória do navegador sem persistência remota' },
+  { code: 'E', dimension: 'Método inferencial', verifiedPointer: 'DAGs (4 presets fixos com violações simultâneas), contramodelo, OVB, 11 métodos e 20 etapas', materialGap: 'Aplicação empírica em política pública real ainda NÃO_PROCESSADA; Lab (a) restrito a 4 presets fixos' },
+  { code: 'F', dimension: 'Computação local', verifiedPointer: 'Módulos TypeScript puros verificados por node:test (incluindo estabilidade em pesos 1e200)', materialGap: 'Sem solver formal externo (Lean/Coq) para provas formais mecanizadas' },
+  { code: 'G', dimension: 'Confronto de fontes', verifiedPointer: 'Prova de linhagem compartilhada F06⊂F07 (200/200 linhas amostradas) e controle anti-anacronismo', materialGap: 'Ausência de revisão sistemática exaustiva da bibliografia internacional' },
+  { code: 'H', dimension: 'Falseabilidade', verifiedPointer: 'Claim Ledger expandido (C01–C18) com categoria, falseador/prova/testemunho e desenho M0–M6', materialGap: 'Ensaio prospectivo de eficácia (C09) e rechecagem do PDF de 49 p. (C03) permanecem NÃO_VERIFICADO' },
+  { code: 'I', dimension: 'Interpretação e genealogia', verifiedPointer: 'Distinção estrita dos 4 estratos ([O], [H], [C], [A/T]) e bloqueio de anacronismo (C10)', materialGap: 'Revisão interna sem júri filológico externo independente' },
+  { code: 'J', dimension: 'Redação e fórmulas', verifiedPointer: '101 tópicos mapeados, fórmulas KaTeX locais (trust: false) e exportação integral JSON/MD/CSV', materialGap: 'Inspeção visual do fac-símile espanhol original não executada' },
+  { code: 'K', dimension: 'Regras TRUTHMODE OCKHAM', verifiedPointer: 'Portão estruturado com RAZOR_GATE comparativo, sem autopromoção de estado e sem selo global', materialGap: 'Certificação global intencionalmente bloqueada (PROCESSAMENTO_INCOMPLETO)' },
+  { code: 'L', dimension: 'Segurança e privacidade', verifiedPointer: 'private_corpus/ excluído de public/ e dist/; Gemini desativado; KaTeX trust:false; CSV anti-fórmula', materialGap: 'Fontes Google carregam via rede (não é Offline-First); CSV local fica apenas na memória do navegador' },
 ];
 
 export const ISSUE_CODES_CATALOG = [
-  { code: 'PROCESSAMENTO_INCOMPLETO', severity: 'Informativo Estrutural', meaning: 'Corpus bilingue de 18 mil linhas e sublinks externos lidos seletivamente, não palavra por palavra.' },
-  { code: 'SOURCE_INDEPENDENCE_UNVERIFIED', severity: 'Atenção', meaning: 'Documentos do mesmo tronco não são somados como corroboração independente.' },
-  { code: 'FALSIFIER_SEARCH_NOT_RUN', severity: 'Bloqueio C09', meaning: 'Avaliação empírica comparativa M0–M6 em campo ainda não executada.' },
+  { code: 'PROCESSAMENTO_INCOMPLETO', severity: 'Informativo Estrutural', meaning: 'F06 (18.286 linhas Markdown, não versos) e F07 (37.130 linhas) indexados estruturalmente sem republicação autoral; 14.861 URLs externas não acessadas.' },
+  { code: 'SOURCE_INDEPENDENCE_UNVERIFIED', severity: 'Atenção', meaning: 'F06 e F07 compartilham linhagem textual (200/200 linhas amostradas) e não contam como corroboração independente.' },
+  { code: 'FALSIFIER_SEARCH_NOT_RUN', severity: 'Bloqueio C09', meaning: 'Avaliação empírica comparativa M0–M6 em políticas públicas reais ainda não executada.' },
   { code: 'OCK_HISTORICAL_ANACHRONISM', severity: 'Controlado por Genealogia', meaning: 'Risco de atribuir formalismo moderno a Lucrécio mitigado pela separação [O] vs. [A/T].' },
-  { code: 'HUMAN_REVIEW_REQUIRED', severity: 'Obrigatório', meaning: 'Qualquer decisão pública, clínica ou acadêmica exige validação e revisão humana independente.' },
+  { code: 'HUMAN_REVIEW_REQUIRED', severity: 'Obrigatório', meaning: 'Qualquer decisão pública, clínica, financeira ou jurídica exige validação e revisão humana independente.' },
 ];
 
 export interface GlossaryTerm {

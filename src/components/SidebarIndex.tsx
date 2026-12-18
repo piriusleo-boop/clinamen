@@ -30,9 +30,9 @@ export function SidebarIndex({
     >
       <div className="border border-[#e2ddd3] bg-white p-4">
         <div className="border-b border-[#e2ddd3] pb-3">
-          <div className="flex items-baseline justify-between">
+          <div className="flex items-baseline justify-between gap-2">
             <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1c1917]">
-              Trilha de Leitura
+              Trilha Marcada pelo Leitor
             </h2>
             <span className="font-mono text-xs text-[#57534e] tabular-nums">
               {visitedIds.length}/{READING_TRAIL.length} ({progressPct}%)
@@ -44,6 +44,9 @@ export function SidebarIndex({
               style={{ width: `${progressPct}%` }}
             />
           </div>
+          <p className="mt-1.5 text-[11px] leading-snug text-[#78716c]">
+            Marcação local em <code className="font-mono">localStorage</code>; distinta da cobertura documental verificada na seção de Auditoria.
+          </p>
         </div>
 
         <nav aria-label="Sumário dos capítulos" className="mt-3">

@@ -9,7 +9,8 @@ interface MathFormulaProps {
 }
 
 /**
- * Renderiza expressões LaTeX localmente via KaTeX com saída declarativa segura.
+ * Renderiza expressões LaTeX localmente via KaTeX com proteção explícita contra XSS/DoS
+ * (trust: false bloqueia \href/\htmlClass/\htmlStyle perigosos; maxExpand limita recursão).
  */
 export function MathFormula({ latex, display = true, title, explanation }: MathFormulaProps) {
   const html = useMemo(() => {
@@ -18,6 +19,8 @@ export function MathFormula({ latex, display = true, title, explanation }: MathF
         displayMode: display,
         throwOnError: false,
         strict: 'ignore',
+        trust: false,
+        maxExpand: 1000,
         output: 'htmlAndMathml',
       });
     } catch {

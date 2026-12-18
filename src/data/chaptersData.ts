@@ -110,7 +110,7 @@ export const CHAPTERS_DATA: MonographChapter[] = [
     ],
     limitacoes: [
       'Esta obra digital opera em regime PROCESSAMENTO_INCOMPLETO quanto à revisão filológica integral do latim original e não realiza avaliação empírica de programas governamentais reais.',
-      'O módulo opcional de IA generativa permanece desativado na arquitetura estática offline-first por ausência de backend seguro.',
+      'O módulo opcional de IA generativa permanece desativado nesta compilação estática (sem backend seguro para credenciais e sem chamada à API Gemini).',
     ],
     referencias: [
       'Lucrecio_De_Rerum_Natura.md (A01, Parte I e Parte II)',
