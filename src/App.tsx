@@ -17,6 +17,11 @@ import { type ClinamenTabKey } from './data/clinamenData';
 import { PicsCaseStudySection, type PicsSubTabKey } from './components/pics/PicsCaseStudySection';
 import { GlossaryAndSearchModal } from './components/GlossaryAndSearchModal';
 import { EpistemicMeta } from './components/EpistemicMeta';
+import {
+  CelestialSphereDiagram,
+  ClinamenEmblem,
+  HellenicMeanderFrieze,
+} from './components/HellenicGeometry';
 import { CHAPTERS_DATA } from './data/chaptersData';
 import { type BookOverview } from './data/booksData';
 import { READING_TRAIL } from './data/auditAndGlossaryData';
@@ -303,7 +308,7 @@ export default function App() {
   const cap7 = chapterMap.get('cap-7');
 
   return (
-    <div className="min-h-screen bg-[#fbf9f5] text-[#1c1917]">
+    <div className="min-h-screen bg-[#F6F3EB] text-[#252A2D]">
       <TopBar
         activeSection={activeSection}
         onNavigateSection={handleSelectSection}
@@ -312,128 +317,144 @@ export default function App() {
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
       />
 
-      {/* Abertura Editorial */}
+      {/* Área introdutória em proporção áurea aproximada (61,8% texto / 38,2% esfera celeste em telas largas) */}
       <section
         aria-label="Apresentação científica"
-        className="border-b border-[#e2ddd3] bg-[#f6f2ea]"
+        className="border-b border-[#D8D0C0] bg-[#F6F3EB]"
       >
-        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
-          <div className="max-w-4xl space-y-4">
-            <p className="text-xs font-semibold tracking-[0.08em] text-[#8c3b19] uppercase">
-              Estudo científico, formalização matemática e laboratórios analíticos
-            </p>
-            <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#1c1917] sm:text-5xl">
-              CLINAMEN — Terapêutica epistemológica do confundimento na avaliação de políticas públicas e sociais
-            </h1>
-            <p className="prose-measure text-base leading-relaxed text-[#44403c] sm:text-lg">
-              Sem identificação causal, associação observacional não autoriza decisão pública; e sem
-              distinção rigorosa entre confundimento, erro de instrumento e colisão, o juízo causal
-              permanece prematuro. Reconstrução crítica dos seis livros de <em>De rerum natura</em>, de
-              Lucrécio, articulada à formalização matemática e estatística, a laboratórios analíticos
-              e ao estudo de caso das Práticas Integrativas e Complementares em Saúde (PICS).
-            </p>
-            <EpistemicMeta
-              state="OBSERVADO"
-              genealogy="Base documental reunida para estudo (sete fontes principais)"
-              extra="Situação da análise: Análise incompleta · Revisão humana indispensável"
-            />
+        <div className="mx-auto max-w-[1440px] px-[16px] py-[34px] sm:px-[21px] lg:px-[34px] lg:py-[55px]">
+          <div className="grid items-center gap-[34px] lg:grid-cols-[minmax(0,1.618fr)_minmax(0,1fr)]">
+            <div className="space-y-[21px]">
+              <div className="flex items-center gap-[13px]">
+                <span className="h-px w-[34px] bg-[#A38A55]" aria-hidden="true" />
+                <p className="text-xs font-medium tracking-[0.06em] text-[#29465B]">
+                  Estudo científico, formalização matemática e laboratórios analíticos
+                </p>
+              </div>
+
+              <h1 className="font-serif text-[34px] font-semibold leading-[1.08] tracking-tight text-[#192E40] sm:text-[46px] lg:text-[52px]">
+                <span className="tracking-[0.14em]">CLINAMEN</span> — Terapêutica epistemológica do
+                confundimento na avaliação de políticas públicas e sociais
+              </h1>
+
+              <p className="prose-measure text-[15.5px] leading-[1.72] text-[#252A2D] sm:text-[17px]">
+                Sem identificação causal, associação observacional não autoriza decisão pública; e sem
+                distinção rigorosa entre confundimento, erro de instrumento e colisão, o juízo causal
+                permanece prematuro. Reconstrução crítica dos seis livros de <em>De rerum natura</em>, de
+                Lucrécio, articulada à formalização matemática e estatística, a laboratórios analíticos
+                e ao estudo de caso das Práticas Integrativas e Complementares em Saúde (PICS).
+              </p>
+
+              <EpistemicMeta
+                state="OBSERVADO"
+                genealogy="Base documental reunida para estudo (sete fontes principais)"
+                extra="Situação da análise: Análise incompleta · Revisão humana indispensável"
+              />
+
+              <div className="flex flex-wrap items-center gap-[8px] pt-[5px]">
+                <button
+                  type="button"
+                  onClick={() => navigateToHash('#cap-0')}
+                  className="border border-[#192E40] bg-[#192E40] px-[16px] py-[10px] text-xs font-medium text-[#FFFEFA] transition-colors duration-150 hover:bg-[#29465B] whitespace-nowrap shrink-0"
+                >
+                  Iniciar leitura em Fundamentos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToHash('#labs')}
+                  className="border border-[#D8D0C0] bg-[#FFFEFA] px-[14px] py-[10px] text-xs font-medium text-[#192E40] transition-colors duration-150 hover:border-[#192E40] hover:bg-[#E9E3D5] whitespace-nowrap shrink-0"
+                >
+                  Abrir laboratórios
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToHash('#clinamen')}
+                  className="border border-[#D8D0C0] bg-[#FFFEFA] px-[14px] py-[10px] text-xs font-medium text-[#192E40] transition-colors duration-150 hover:border-[#192E40] hover:bg-[#E9E3D5] whitespace-nowrap shrink-0"
+                >
+                  Terapêutica do confundimento
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToHash('#estudo-pics')}
+                  className="border border-[#D8D0C0] bg-[#FFFEFA] px-[14px] py-[10px] text-xs font-medium text-[#192E40] transition-colors duration-150 hover:border-[#192E40] hover:bg-[#E9E3D5] whitespace-nowrap shrink-0"
+                >
+                  Estudo de caso das PICS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToHash('#pramana')}
+                  className="border border-[#D8D0C0] bg-[#FFFEFA] px-[14px] py-[10px] text-xs font-medium text-[#29465B] transition-colors duration-150 hover:border-[#192E40] hover:bg-[#E9E3D5] whitespace-nowrap shrink-0"
+                >
+                  Formalização matemática e estatística
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToHash('#auditoria')}
+                  className="border border-[#D8D0C0] bg-[#FFFEFA] px-[14px] py-[10px] text-xs font-medium text-[#252A2D] transition-colors duration-150 hover:border-[#80683C] hover:bg-[#E9E3D5] whitespace-nowrap shrink-0"
+                >
+                  Evidências e validação científica
+                </button>
+              </div>
+            </div>
+
+            {/* Composição vetorial institucional da esfera celeste geométrica (§14–§15) */}
+            <div className="flex items-center justify-center lg:justify-end">
+              <div className="w-full max-w-[290px] sm:max-w-[340px] lg:max-w-[377px]">
+                <CelestialSphereDiagram />
+              </div>
+            </div>
           </div>
 
           {/* Quadro sintético do escopo científico */}
-          <div className="mt-8 grid gap-px border border-[#e2ddd3] bg-[#e2ddd3] sm:grid-cols-3">
-            <div className="bg-[#fbf9f5] p-4">
-              <div className="text-xs font-semibold text-[#57534e]">
+          <div className="mt-[34px] grid gap-px border border-[#D8D0C0] bg-[#D8D0C0] sm:grid-cols-3">
+            <div className="bg-[#FFFEFA] p-[21px]">
+              <div className="text-xs font-medium text-[#52616A]">
                 Base filosófica e documental
               </div>
-              <div className="mt-1 font-serif text-2xl font-semibold text-[#1c1917] tabular-nums">
+              <div className="mt-[5px] font-serif text-[26px] font-semibold text-[#192E40] tabular-nums leading-tight">
                 6 livros · 101 tópicos
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#57534e]">
+              <p className="mt-[8px] text-xs leading-relaxed text-[#52616A]">
                 Separação rigorosa entre texto original de Lucrécio, contexto histórico, interpretação epistemológica, aplicação metodológica e formalização matemática.
               </p>
             </div>
 
-            <div className="bg-[#fbf9f5] p-4">
-              <div className="text-xs font-semibold text-[#57534e]">
+            <div className="bg-[#FFFEFA] p-[21px]">
+              <div className="text-xs font-medium text-[#52616A]">
                 Instrumentos de cálculo e verificação
               </div>
-              <div className="mt-1 font-serif text-2xl font-semibold text-[#1c1917] tabular-nums">
+              <div className="mt-[5px] font-serif text-[26px] font-semibold text-[#192E40] tabular-nums leading-tight">
                 11 laboratórios analíticos
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#57534e]">
+              <p className="mt-[8px] text-xs leading-relaxed text-[#52616A]">
                 Diagramas causais, paradoxo de Simpson, modelos alternativos, curva de confusão, detecção de observações atípicas, entropia, efeito causal, avaliação econômica e PICS.
               </p>
             </div>
 
-            <div className="bg-[#fbf9f5] p-4">
-              <div className="text-xs font-semibold text-[#57534e]">
+            <div className="bg-[#FFFEFA] p-[21px]">
+              <div className="text-xs font-medium text-[#52616A]">
                 Critério de prudência científica
               </div>
-              <div className="mt-1 font-serif text-xl font-semibold text-[#8c3b19]">
+              <div className="mt-[5px] font-serif text-[26px] font-semibold text-[#8A4935] leading-tight">
                 Análise incompleta
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-[#57534e]">
+              <p className="mt-[8px] text-xs leading-relaxed text-[#52616A]">
                 Não concluir sem evidências suficientes: hipóteses ainda não testadas e fontes pendentes permanecem explicitamente declaradas para revisão humana.
               </p>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => navigateToHash('#cap-0')}
-              className="border border-[#8c3b19] bg-[#8c3b19] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#733014] whitespace-nowrap shrink-0"
-            >
-              Iniciar leitura em Fundamentos
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToHash('#labs')}
-              className="border border-[#d6d0c4] bg-white px-3.5 py-2 text-xs font-medium text-[#1c1917] transition-colors hover:border-[#1e3a5f] hover:text-[#1e3a5f] whitespace-nowrap shrink-0"
-            >
-              Abrir laboratórios
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToHash('#clinamen')}
-              className="border border-[#8c3b19] bg-white px-3.5 py-2 text-xs font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
-            >
-              Terapêutica do confundimento
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToHash('#estudo-pics')}
-              className="border border-[#8c3b19] bg-[#faf4ec] px-3.5 py-2 text-xs font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
-            >
-              Estudo de caso das PICS
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToHash('#pramana')}
-              className="border border-[#1e3a5f] bg-[#1e3a5f] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#162d4b] whitespace-nowrap shrink-0"
-            >
-              Formalização matemática e estatística
-            </button>
-            <button
-              type="button"
-              onClick={() => navigateToHash('#auditoria')}
-              className="border border-[#d6d0c4] bg-white px-3.5 py-2 text-xs font-medium text-[#1c1917] transition-colors hover:border-[#8c3b19] whitespace-nowrap shrink-0"
-            >
-              Evidências e validação científica
-            </button>
-          </div>
-
           {/* Barra compacta móvel (< lg) apenas para acompanhamento do percurso de leitura */}
-          <div className="mt-6 border border-[#e2ddd3] bg-white p-3 lg:hidden">
-            <div className="flex items-center justify-between gap-2 text-xs text-[#1c1917]">
-              <span className="font-medium">Percurso de leitura</span>
-              <span className="text-[#57534e] tabular-nums">
+          <div className="mt-[21px] border border-[#D8D0C0] bg-[#FFFEFA] p-[13px] lg:hidden">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#252A2D]">
+              <span className="font-medium text-[#192E40]">Percurso de leitura</span>
+              <span className="text-[#52616A] tabular-nums">
                 {visitedIds.length} de {READING_TRAIL.length} seções consultadas ({progressPct}%)
               </span>
             </div>
-            <div className="mt-2 h-1.5 w-full bg-[#e2ddd3]" aria-hidden="true">
+            <div className="mt-[8px] h-[5px] w-full bg-[#E9E3D5]" aria-hidden="true">
               <div
-                className="h-full bg-[#8c3b19] transition-all"
+                className="h-full bg-[#192E40] transition-all duration-200"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
@@ -441,15 +462,15 @@ export default function App() {
         </div>
       </section>
 
-      {/* Corpo Principal: Sumário Lateral + Conteúdo Científico */}
-      <div className="mx-auto flex max-w-[1440px] items-start gap-10 px-4 py-10 sm:px-6 lg:px-8">
+      {/* Corpo Principal: Galeria Metodológica + Espaço Central de Investigação */}
+      <div className="mx-auto flex max-w-[1440px] items-start gap-[34px] px-[16px] py-[34px] sm:px-[21px] lg:px-[34px] lg:py-[55px]">
         <SidebarIndex
           activeHash={activeHash}
           visitedIds={visitedIds}
           onNavigateHash={(hash) => navigateToHash(hash)}
         />
 
-        <main className="min-w-0 flex-1 space-y-14">
+        <main className="min-w-0 flex-1 space-y-[55px]">
           {cap0 ? (
             <ChapterRenderer
               chapter={cap0}
@@ -561,17 +582,27 @@ export default function App() {
         </main>
       </div>
 
-      <footer className="border-t border-[#e2ddd3] bg-[#f3efe7] py-8 text-xs text-[#57534e]">
-        <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-4 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
-          <div>
-            <p className="font-serif text-sm font-semibold text-[#1c1917]">
-              CLINAMEN — Terapêutica epistemológica do confundimento
-            </p>
-            <p className="mt-1">
-              Estudo metodológico e formal sobre inferência causal na avaliação de políticas públicas e sociais.
-            </p>
+      {/* Encerramento institucional com friso de meandro helênico (§12–§13, §18) */}
+      <footer className="border-t border-[#D8D0C0] bg-[#E9E3D5] text-xs text-[#52616A]">
+        <div className="border-b border-[#A38A55]/45 bg-[#F6F3EB]">
+          <div className="mx-auto max-w-[1440px] px-[16px] sm:px-[21px] lg:px-[34px]">
+            <HellenicMeanderFrieze tiles={68} className="opacity-80" />
           </div>
-          <div className="text-xs font-medium text-[#8c3b19]">
+        </div>
+        <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-[21px] px-[16px] py-[34px] sm:px-[21px] md:flex-row md:items-center lg:px-[34px]">
+          <div className="flex items-start gap-[13px]">
+            <ClinamenEmblem size={34} className="mt-0.5 shrink-0" />
+            <div>
+              <p className="font-serif text-[17px] font-semibold tracking-[0.14em] text-[#192E40]">
+                CLINAMEN
+              </p>
+              <p className="mt-[3px] text-[#252A2D]">
+                Terapêutica epistemológica do confundimento — estudo metodológico e formal sobre
+                inferência causal na avaliação de políticas públicas e sociais.
+              </p>
+            </div>
+          </div>
+          <div className="text-xs font-medium text-[#80521E]">
             Situação atual: Análise incompleta · Revisão humana indispensável
           </div>
         </div>

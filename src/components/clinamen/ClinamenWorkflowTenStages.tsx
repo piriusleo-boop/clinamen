@@ -121,13 +121,13 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
   return (
     <div className="space-y-6">
       {/* Cabeçalho e controles */}
-      <div className="space-y-3 border border-[#e2ddd3] bg-white p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
+      <div className="space-y-3 border border-[#D8D0C0] bg-[#FFFEFA] p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-3">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#8A4935]">
               Protocolo reversível em 20 etapas com interrupção localizada
             </span>
-            <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
+            <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#192E40]">
               Execução versionada, revisão seletiva por dependência e reversão de versões
             </h3>
           </div>
@@ -135,7 +135,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
             <button
               type="button"
               onClick={handleSimulateLocalizedBlock}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#8c3b19]/50 bg-[#fef2f2] px-3 py-1.5 text-xs font-medium text-[#8c3b19] hover:border-[#8c3b19]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#8A4935]/50 bg-[#FBF3F2] px-3 py-1.5 text-xs font-medium text-[#8A4935] hover:border-[#8A4935]"
             >
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Simular conflito de unidades na Etapa 5</span>
@@ -143,7 +143,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#d6d0c4] bg-[#faf7f1] px-3 py-1.5 text-xs font-medium text-[#1c1917] hover:border-[#8c3b19]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#D8D0C0] bg-[#F6F3EB] px-3 py-1.5 text-xs font-medium text-[#252A2D] hover:border-[#8A4935]"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Restaurar estado inicial</span>
@@ -151,12 +151,12 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#e2ddd3] bg-[#faf7f1] px-3.5 py-2 text-xs tabular-nums">
-          <div className="flex items-center gap-2 text-[#1c1917]">
-            <Save className="h-3.5 w-3.5 shrink-0 text-[#1e3a5f]" aria-hidden="true" />
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-[#D8D0C0] bg-[#F6F3EB] px-3.5 py-2 text-xs tabular-nums">
+          <div className="flex items-center gap-2 text-[#252A2D]">
+            <Save className="h-3.5 w-3.5 shrink-0 text-[#192E40]" aria-hidden="true" />
             <span>{saveNotice}</span>
           </div>
-          <span className="font-medium text-[#57534e]">
+          <span className="font-medium text-[#52616A]">
             Concluídas: {completedCount}/20 · Bloqueadas ou a revisar: {blockedOrInvalidCount} · Versão atual:{' '}
             {workflow.workflowVersion}
           </span>
@@ -165,42 +165,42 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
 
       {/* Lista das 20 etapas + Painel detalhado */}
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-2 border border-[#e2ddd3] bg-white p-4 lg:col-span-5">
-          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#57534e]">
+        <div className="min-w-0 space-y-2 border border-[#D8D0C0] bg-[#FFFEFA] p-4 lg:col-span-5">
+          <h4 className="text-xs font-semibold uppercase tracking-wider text-[#52616A]">
             Etapas 1 a 20 (selecione para editar, revisar ou inspecionar)
           </h4>
-          <ul className="max-h-[680px] divide-y divide-[#e2ddd3] overflow-y-auto border border-[#e2ddd3]">
+          <ul className="max-h-[680px] divide-y divide-[#D8D0C0] overflow-y-auto border border-[#D8D0C0]">
             {workflow.stages.map((st) => {
               const selected = st.stageNumber === selectedStageNum;
               const statusColor =
                 st.workflowStatus === 'CONCLUIDA'
-                  ? 'text-[#166534]'
+                  ? 'text-[#365B49]'
                   : st.workflowStatus === 'INVALIDADA_MONTANTE' || st.workflowStatus === 'BLOQUEADA'
-                    ? 'text-[#b91c1c]'
-                    : 'text-[#92400e]';
+                    ? 'text-[#913E35]'
+                    : 'text-[#80521E]';
               return (
                 <li key={st.id}>
                   <button
                     type="button"
                     onClick={() => setSelectedStageNum(st.stageNumber)}
                     className={`w-full px-3 py-2 text-left text-xs transition-colors ${
-                      selected ? 'bg-[#f3efe7]' : 'bg-white hover:bg-[#fbf9f5]'
+                      selected ? 'bg-[#E9E3D5]' : 'bg-[#FFFEFA] hover:bg-[#F6F3EB]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-semibold text-[#1c1917]">{st.title}</span>
+                      <span className="font-semibold text-[#252A2D]">{st.title}</span>
                       <span className={`whitespace-nowrap text-[11px] font-semibold ${statusColor}`}>
                         {formatEpistemicLabel(st.workflowStatus)}
                       </span>
                     </div>
-                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#78716c]">
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#52616A]">
                       <span>{formatEpistemicLabel(st.epistemicState)}</span>
                       <span>·</span>
                       <span>{formatEpistemicLabel(st.operationalStatus)}</span>
                       {st.humanReviewed ? (
                         <>
                           <span>·</span>
-                          <span className="font-medium text-[#166534]">Revisada por pessoa qualificada</span>
+                          <span className="font-medium text-[#365B49]">Revisada por pessoa qualificada</span>
                         </>
                       ) : null}
                     </div>
@@ -211,44 +211,44 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
           </ul>
         </div>
 
-        <div className="min-w-0 space-y-4 border border-[#e2ddd3] bg-white p-5 text-xs lg:col-span-7">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e2ddd3] pb-3">
-            <h4 className="font-serif text-xl font-semibold text-[#1c1917]">{activeStage.title}</h4>
-            <span className="text-xs font-semibold text-[#8c3b19]">
+        <div className="min-w-0 space-y-4 border border-[#D8D0C0] bg-[#FFFEFA] p-5 text-xs lg:col-span-7">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D8D0C0] pb-3">
+            <h4 className="font-serif text-xl font-semibold text-[#192E40]">{activeStage.title}</h4>
+            <span className="text-xs font-semibold text-[#8A4935]">
               {formatEpistemicLabel(activeStage.workflowStatus)} · {formatEpistemicLabel(activeStage.epistemicState)}
             </span>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <div className="text-[11px] font-semibold uppercase text-[#57534e]">Operação e objetivo</div>
-              <p className="mt-1 text-[#292524]">{activeStage.operationAndNexus}</p>
+              <div className="text-[11px] font-semibold uppercase text-[#52616A]">Operação e objetivo</div>
+              <p className="mt-1 text-[#252A2D]">{activeStage.operationAndNexus}</p>
             </div>
             <div>
-              <div className="text-[11px] font-semibold uppercase text-[#1e3a5f]">Fundamento lógico</div>
-              <p className="mt-1 text-[#292524]">{activeStage.logicalNexus}</p>
+              <div className="text-[11px] font-semibold uppercase text-[#192E40]">Fundamento lógico</div>
+              <p className="mt-1 text-[#252A2D]">{activeStage.logicalNexus}</p>
             </div>
-            <div className="border border-[#e2ddd3] bg-[#fef2f2]/50 p-2.5">
-              <div className="text-[11px] font-semibold uppercase text-[#b91c1c]">Condição de interrupção</div>
-              <p className="mt-0.5 text-[#292524]">{activeStage.blockCondition}</p>
+            <div className="border border-[#D8D0C0] bg-[#FBF3F2]/50 p-2.5">
+              <div className="text-[11px] font-semibold uppercase text-[#913E35]">Condição de interrupção</div>
+              <p className="mt-0.5 text-[#252A2D]">{activeStage.blockCondition}</p>
             </div>
-            <div className="border border-[#e2ddd3] bg-[#f0fdf4]/50 p-2.5">
-              <div className="text-[11px] font-semibold uppercase text-[#166534]">Condição de retomada</div>
-              <p className="mt-0.5 text-[#292524]">{activeStage.resumeCondition}</p>
+            <div className="border border-[#D8D0C0] bg-[#EFF5F2]/50 p-2.5">
+              <div className="text-[11px] font-semibold uppercase text-[#365B49]">Condição de retomada</div>
+              <p className="mt-0.5 text-[#252A2D]">{activeStage.resumeCondition}</p>
             </div>
           </div>
 
-          <div className="text-xs text-[#57534e]">
+          <div className="text-xs text-[#52616A]">
             <strong>Dependências anteriores:</strong>{' '}
             {activeStage.dependsOn.length === 0
               ? 'Nenhuma (etapa inicial)'
               : activeStage.dependsOn.map((d) => `Etapa ${d}`).join(', ')}
             {activeStage.invalidationReason ? (
-              <span className="mt-1 block font-semibold text-[#b91c1c]">{activeStage.invalidationReason}</span>
+              <span className="mt-1 block font-semibold text-[#913E35]">{activeStage.invalidationReason}</span>
             ) : null}
           </div>
 
-          <label className="block font-medium text-[#1c1917]">
+          <label className="block font-medium text-[#252A2D]">
             Registro das evidências desta etapa (alterações criam nova versão reversível e invalidam apenas etapas dependentes)
             <textarea
               rows={2}
@@ -260,12 +260,12 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
                   'Atualização do registro de evidências'
                 )
               }
-              className="mt-1 w-full border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1.5 text-xs"
+              className="mt-1 w-full border border-[#D8D0C0] bg-[#F6F3EB] px-2.5 py-1.5 text-xs"
             />
           </label>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Situação da etapa
               <select
                 value={activeStage.workflowStatus}
@@ -276,7 +276,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
                     `Situação alterada para ${formatEpistemicLabel(e.target.value)}`
                   )
                 }
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 text-xs"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1.5 text-xs"
               >
                 <option value="PENDENTE">Etapa pendente</option>
                 <option value="CONCLUIDA">Etapa concluída</option>
@@ -285,7 +285,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
               </select>
             </label>
 
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Estado operacional
               <select
                 value={activeStage.operationalStatus}
@@ -296,7 +296,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
                     `Estado operacional: ${formatEpistemicLabel(e.target.value)}`
                   )
                 }
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 text-xs"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1.5 text-xs"
               >
                 <option value="PROCESSADO">Análise realizada</option>
                 <option value="NÃO_PROCESSADO">Análise ainda não realizada</option>
@@ -305,7 +305,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
               </select>
             </label>
 
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Classificação epistêmica
               <select
                 value={activeStage.epistemicState}
@@ -316,7 +316,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
                     `Classificação epistêmica: ${formatEpistemicLabel(e.target.value)}`
                   )
                 }
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 text-xs"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1.5 text-xs"
               >
                 <option value="OBSERVADO">Informação observada</option>
                 <option value="CALCULADO">Resultado calculado</option>
@@ -328,7 +328,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
             </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e2ddd3] pt-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#D8D0C0] pt-3">
             <button
               type="button"
               onClick={() =>
@@ -340,8 +340,8 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
               }
               className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-xs font-medium ${
                 activeStage.humanReviewed
-                  ? 'border-[#166534] bg-[#f0fdf4] text-[#166534]'
-                  : 'border-[#d6d0c4] bg-[#faf7f1] text-[#1c1917] hover:border-[#1e3a5f]'
+                  ? 'border-[#365B49] bg-[#EFF5F2] text-[#365B49]'
+                  : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#192E40]'
               }`}
             >
               <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -366,7 +366,7 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
                   'Interrupção localizada e marcação das etapas dependentes para revisão'
                 )
               }
-              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#b91c1c]/50 bg-white px-3 py-1.5 text-xs font-medium text-[#991b1b] hover:bg-[#fef2f2]"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border border-[#913E35]/50 bg-[#FFFEFA] px-3 py-1.5 text-xs font-medium text-[#913E35] hover:bg-[#FBF3F2]"
             >
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Interromper etapa e revisar dependentes</span>
@@ -374,21 +374,21 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
           </div>
 
           {/* Histórico de Versões Reversível */}
-          <div className="space-y-2 border-t border-[#e2ddd3] pt-3">
-            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase text-[#1e3a5f]">
+          <div className="space-y-2 border-t border-[#D8D0C0] pt-3">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase text-[#192E40]">
               <History className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Histórico reversível de versões ({workflow.snapshots.length} versões registradas)</span>
             </div>
-            <ul className="max-h-40 divide-y divide-[#e2ddd3] overflow-y-auto border border-[#e2ddd3] bg-[#fbf9f5]">
+            <ul className="max-h-40 divide-y divide-[#D8D0C0] overflow-y-auto border border-[#D8D0C0] bg-[#F6F3EB]">
               {[...workflow.snapshots].reverse().map((snap) => (
                 <li key={snap.version} className="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5">
-                  <div className="text-xs text-[#292524]">
+                  <div className="text-xs text-[#252A2D]">
                     <strong>{snap.label}</strong>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleRevertVersion(snap.version)}
-                    className="shrink-0 whitespace-nowrap border border-[#1e3a5f]/50 bg-white px-2.5 py-0.5 text-[11px] font-medium text-[#1e3a5f] hover:bg-[#1e3a5f] hover:text-white"
+                    className="shrink-0 whitespace-nowrap border border-[#192E40]/50 bg-[#FFFEFA] px-2.5 py-0.5 text-[11px] font-medium text-[#192E40] hover:bg-[#192E40] hover:text-[#FFFEFA]"
                   >
                     Restaurar versão {snap.version}
                   </button>
@@ -400,38 +400,38 @@ export function ClinamenWorkflowTenStages({ onNavigateHash }: ClinamenWorkflowTe
       </div>
 
       {/* Correspondência explícita entre sequências do estudo */}
-      <section className="space-y-3 border border-[#e2ddd3] bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-          <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
+      <section className="space-y-3 border border-[#D8D0C0] bg-[#FFFEFA] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D0C0] pb-2">
+          <h4 className="font-serif text-xl font-semibold text-[#192E40]">
             Correspondência entre as etapas da análise em todo o ambiente
           </h4>
           <div className="flex flex-wrap gap-3 text-xs font-medium">
-            <button type="button" onClick={() => onNavigateHash('#cap-7')} className="text-[#1e3a5f] underline">
+            <button type="button" onClick={() => onNavigateHash('#cap-7')} className="text-[#192E40] underline">
               Ver capítulo das 20 etapas
             </button>
-            <button type="button" onClick={() => onNavigateHash('#pramana-workflow')} className="text-[#8c3b19] underline">
+            <button type="button" onClick={() => onNavigateHash('#pramana-workflow')} className="text-[#8A4935] underline">
               Ver percurso das relações de dependência
             </button>
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-[#e2ddd3]">
+        <div className="overflow-x-auto border border-[#D8D0C0]">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
+              <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold uppercase text-[#252A2D]">
                 <th className="px-3 py-2">Método preliminar (10 etapas)</th>
                 <th className="px-3 py-2">Protocolo detalhado (20 etapas)</th>
                 <th className="px-3 py-2">Percurso de dependências</th>
                 <th className="px-3 py-2">Nota metodológica</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e2ddd3]">
+            <tbody className="divide-y divide-[#D8D0C0]">
               {WORKFLOW_CORRESPONDENCE_TABLE.map((row) => (
-                <tr key={row.clinamenStage} className="hover:bg-[#fbf9f5]">
-                  <td className="px-3 py-2 font-semibold text-[#1c1917]">{row.clinamenName}</td>
-                  <td className="px-3 py-2 font-medium text-[#1e3a5f]">{row.cap7Stages20}</td>
-                  <td className="px-3 py-2 font-medium text-[#8c3b19]">{row.pramanaStage10}</td>
-                  <td className="px-3 py-2 text-[#44403c]">{row.distinctionNote}</td>
+                <tr key={row.clinamenStage} className="hover:bg-[#F6F3EB]">
+                  <td className="px-3 py-2 font-semibold text-[#252A2D]">{row.clinamenName}</td>
+                  <td className="px-3 py-2 font-medium text-[#192E40]">{row.cap7Stages20}</td>
+                  <td className="px-3 py-2 font-medium text-[#8A4935]">{row.pramanaStage10}</td>
+                  <td className="px-3 py-2 text-[#252A2D]">{row.distinctionNote}</td>
                 </tr>
               ))}
             </tbody>

@@ -16,6 +16,7 @@ import { PicsCausalMetamatrixAndAudit } from './PicsCausalMetamatrixAndAudit';
 import type { EpistemicState } from '../../math/causalDagAndGate';
 import type { PicsEpistemicStatus } from '../../math/picsCaseStudyMath';
 import { formatEpistemicLabel, sanitizeScientificProse } from '../../utils/scientificPresentation';
+import { HellenicMeanderFrieze } from '../HellenicGeometry';
 
 function mapPicsToEpistemicState(status: PicsEpistemicStatus): EpistemicState {
   if (status === 'OBSERVADO') return 'OBSERVADO';
@@ -115,22 +116,24 @@ export function PicsCaseStudySection({
     <section
       id="estudo-pics"
       aria-labelledby="estudo-pics-heading"
-      className="scroll-mt-24 border-t-2 border-[#8c3b19] pt-8 space-y-6 min-w-0"
+      className="scroll-mt-24 pt-[8px] space-y-[21px] min-w-0"
     >
+      <HellenicMeanderFrieze className="mb-[8px]" />
+
       {/* Cabeçalho principal do Estudo de Caso PICS */}
-      <div className="border border-[#e2ddd3] bg-[#f6f2ea] p-6 space-y-4">
+      <div className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[21px] sm:p-[34px] space-y-[16px]">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-4xl space-y-2 min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#8c3b19]">
+          <div className="max-w-4xl space-y-[8px] min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#29465B]">
               Estudo de caso aplicado · Análise metodológica em 24 módulos e síntese final
             </p>
             <h2
               id="estudo-pics-heading"
-              className="font-serif text-3xl font-semibold leading-tight text-[#1c1917] sm:text-4xl"
+              className="font-serif text-3xl font-semibold leading-tight text-[#192E40] sm:text-4xl"
             >
               Estudo de caso das PICS: a terapêutica do confundimento na análise de políticas públicas
             </h2>
-            <p className="text-sm leading-relaxed text-[#44403c]">
+            <p className="text-sm leading-relaxed text-[#252A2D]">
               Exame epistemológico, matemático e causal da variação administrativa de aproximadamente 70,27% nos
               procedimentos registrados de Práticas Integrativas e Complementares em Saúde (PICS) no Sistema Único de
               Saúde entre 2022 e 2024 (de 4.203.243 para 7.156.703 registros). Os cálculos empregam aritmética inteira
@@ -146,8 +149,8 @@ export function PicsCaseStudySection({
               onClick={onMarkVisited}
               className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors ${
                 isVisited
-                  ? 'border-[#166534] bg-[#f0fdf4] text-[#166534]'
-                  : 'border-[#d6d0c4] bg-white text-[#1c1917] hover:border-[#8c3b19]'
+                  ? 'border-[#365B49] bg-[#EFF5F2] text-[#365B49]'
+                  : 'border-[#D8D0C0] bg-[#FFFEFA] text-[#252A2D] hover:border-[#8A4935]'
               }`}
             >
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -166,16 +169,16 @@ export function PicsCaseStudySection({
         {invalidatedCount > 0 ? (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-3 border border-[#8c3b19] bg-[#fdf3ee] px-4 py-2.5 text-xs"
+            className="flex flex-wrap items-center justify-between gap-3 border border-[#8A4935] bg-[#FBF3F2] px-4 py-2.5 text-xs"
           >
-            <span className="text-[#7c2d12]">
+            <span className="text-[#8A4935]">
               Atualização de dependências: {invalidatedCount} bloco(s) derivado(s) aguarda(m) novo cálculo após
               alteração nos parâmetros da análise (revisão #{dependencyLedger.revision}).
             </span>
             <button
               type="button"
               onClick={handleRecomputeDependencies}
-              className="inline-flex items-center gap-1.5 border border-[#8c3b19] bg-[#8c3b19] px-3 py-1 text-xs font-medium text-white hover:bg-[#733014]"
+              className="inline-flex items-center gap-1.5 border border-[#192E40] bg-[#192E40] px-3 py-1 text-xs font-medium text-[#FFFEFA] hover:bg-[#8A4935]"
             >
               <RefreshCw className="h-3 w-3" aria-hidden="true" />
               <span>Recalcular resultados dependentes</span>
@@ -184,7 +187,7 @@ export function PicsCaseStudySection({
         ) : null}
 
         {/* Sub-navegação interna do Estudo de Caso das PICS */}
-        <nav aria-label="Etapas do Estudo de Caso das PICS" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3 pt-2">
+        <nav aria-label="Etapas do Estudo de Caso das PICS" className="grid gap-[8px] sm:grid-cols-2 lg:grid-cols-3 pt-2">
           {SUBTABS.map((tab) => {
             const active = activeTab === tab.key;
             return (
@@ -193,14 +196,14 @@ export function PicsCaseStudySection({
                 type="button"
                 onClick={() => onSelectTab(tab.key)}
                 aria-pressed={active}
-                className={`border px-3.5 py-2.5 text-left transition-colors ${
+                className={`border px-[13px] py-[10px] text-left transition-colors ${
                   active
-                    ? 'border-[#8c3b19] bg-[#8c3b19] text-white'
-                    : 'border-[#d6d0c4] bg-white text-[#1c1917] hover:border-[#8c3b19]'
+                    ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]'
+                    : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#29465B]'
                 }`}
               >
                 <div className="text-xs font-semibold leading-snug">{tab.label}</div>
-                <div className={`mt-0.5 text-[11px] ${active ? 'text-[#fde8dd]' : 'text-[#57534e]'}`}>
+                <div className={`mt-0.5 text-[11px] ${active ? 'text-[#E9E3D5]' : 'text-[#52616A]'}`}>
                   {tab.shortDesc}
                 </div>
               </button>
@@ -212,9 +215,9 @@ export function PicsCaseStudySection({
       {/* Aba 1: Caracterização dos dados e 25 módulos analíticos */}
       {activeTab === 'modulos' ? (
         <div className="grid gap-6 lg:grid-cols-12 items-start min-w-0">
-          <div className="lg:col-span-4 border border-[#e2ddd3] bg-white p-4 space-y-3 min-w-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1c1917]">
+          <div className="lg:col-span-4 border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D0C0] pb-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-[#252A2D]">
                 Sequência modular ({filteredModules.length} de 25)
               </h3>
               <div className="flex gap-1">
@@ -229,8 +232,8 @@ export function PicsCaseStudySection({
                     onClick={() => setModuleFilter(flt.id as typeof moduleFilter)}
                     className={`border px-2 py-0.5 text-[11px] font-medium ${
                       moduleFilter === flt.id
-                        ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
-                        : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c]'
+                        ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]'
+                        : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D]'
                     }`}
                   >
                     {flt.label}
@@ -249,14 +252,14 @@ export function PicsCaseStudySection({
                     onClick={() => setSelectedModuleId(mod.id)}
                     className={`flex w-full items-start justify-between gap-2 border px-2.5 py-2 text-left text-xs transition-colors ${
                       isSelected
-                        ? 'border-[#8c3b19] bg-[#faf4ec] font-semibold text-[#8c3b19]'
-                        : 'border-[#e2ddd3] bg-white text-[#292524] hover:bg-[#faf7f1]'
+                        ? 'border-[#8A4935] bg-[#E9E3D5] font-semibold text-[#8A4935]'
+                        : 'border-[#D8D0C0] bg-[#FFFEFA] text-[#252A2D] hover:bg-[#F6F3EB]'
                     }`}
                   >
                     <span className="leading-snug min-w-0">{sanitizeScientificProse(mod.title)}</span>
                     <span
                       className={`text-[10px] font-medium shrink-0 ${
-                        mod.hasDocumentaryGap ? 'text-[#8c3b19]' : 'text-[#166534]'
+                        mod.hasDocumentaryGap ? 'text-[#8A4935]' : 'text-[#365B49]'
                       }`}
                     >
                       {mod.hasDocumentaryGap
@@ -273,13 +276,13 @@ export function PicsCaseStudySection({
             </div>
           </div>
 
-          <article className="lg:col-span-8 border border-[#e2ddd3] bg-white p-5 space-y-4 min-w-0">
-            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
+          <article className="lg:col-span-8 border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-4 min-w-0">
+            <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-3">
               <div className="min-w-0">
-                <span className="text-xs font-semibold uppercase tracking-wide text-[#8c3b19]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-[#8A4935]">
                   Módulo {activeModule.order} de 25 · Estrutura analítica em 18 campos
                 </span>
-                <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
+                <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#192E40]">
                   {sanitizeScientificProse(activeModule.title)}
                 </h3>
               </div>
@@ -293,7 +296,7 @@ export function PicsCaseStudySection({
                   <button
                     type="button"
                     onClick={() => onSelectTab(activeModule.targetSubTab)}
-                    className="border border-[#1e3a5f] bg-[#1e3a5f] px-3 py-1 text-xs font-medium text-white hover:bg-[#162d4b]"
+                    className="border border-[#192E40] bg-[#192E40] px-3 py-1 text-xs font-medium text-[#FFFEFA] hover:bg-[#29465B]"
                   >
                     Abrir laboratório correspondente
                   </button>
@@ -302,7 +305,7 @@ export function PicsCaseStudySection({
             </div>
 
             {activeModule.hasDocumentaryGap ? (
-              <div className="border border-[#8c3b19] bg-[#fdf3ee] p-3.5 text-xs text-[#7c2d12]">
+              <div className="border border-[#8A4935] bg-[#FBF3F2] p-3.5 text-xs text-[#8A4935]">
                 <strong>Lacuna documental declarada:</strong> A fonte documental específica correspondente a{' '}
                 <strong>{activeModule.title}</strong> não está disponível na documentação consultada. Para evitar
                 conclusões sem evidências suficientes, nenhum dado foi preenchido por estimativa e as operações
@@ -332,11 +335,11 @@ export function PicsCaseStudySection({
                 ['17. Estado epistemológico', formatEpistemicLabel(activeModule.estadoEpistemologico)],
                 ['18. Laboratório interativo vinculado', activeModule.laboratorioInterativo],
               ].map(([label, content]) => (
-                <div key={label} className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#57534e]">
+                <div key={label} className="border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                  <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#52616A]">
                     {label}
                   </dt>
-                  <dd className="mt-1 leading-relaxed text-[#292524]">{sanitizeScientificProse(content)}</dd>
+                  <dd className="mt-1 leading-relaxed text-[#252A2D]">{sanitizeScientificProse(content)}</dd>
                 </div>
               ))}
             </dl>

@@ -51,13 +51,13 @@ export function PicsPhenomenologicalAndStations() {
   return (
     <div className="space-y-8 min-w-0">
       {/* Cadeias fenomenológicas duplas */}
-      <section className="border border-[#e2ddd3] bg-white p-5 space-y-5 min-w-0">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
+      <section className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-5 min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-4">
           <div className="min-w-0">
-            <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
+            <h3 className="font-serif text-2xl font-semibold text-[#192E40]">
               Cadeias fenomenológicas duplas (Cadeia A e Cadeia B)
             </h3>
-            <p className="mt-1 text-sm text-[#44403c]">
+            <p className="mt-1 text-sm text-[#252A2D]">
               Separação estrutural entre o fenômeno assistencial (Cadeia A, 12 etapas) e o processo institucional de
               produção do indicador (Cadeia B, 12 etapas). Selecione qualquer etapa para examinar seus dez campos
               analíticos.
@@ -67,9 +67,9 @@ export function PicsPhenomenologicalAndStations() {
         </div>
 
         {/* Demonstração didática de independência parcial A vs B */}
-        <div className="border border-[#e2ddd3] bg-[#faf7f1] p-4 space-y-3">
+        <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-[#8c3b19]">
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#8A4935]">
               Demonstração didática: a Cadeia A e a Cadeia B podem variar de modo independente
             </span>
             <div className="flex flex-wrap gap-1.5 max-w-full">
@@ -84,8 +84,8 @@ export function PicsPhenomenologicalAndStations() {
                   onClick={() => setDemoMode(btn.key as typeof demoMode)}
                   className={`border px-2.5 py-1 text-xs font-medium transition-colors ${
                     demoMode === btn.key
-                      ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
-                      : 'border-[#d6d0c4] bg-white text-[#1c1917] hover:border-[#1e3a5f]'
+                      ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]'
+                      : 'border-[#D8D0C0] bg-[#FFFEFA] text-[#252A2D] hover:border-[#192E40]'
                   }`}
                 >
                   {btn.label}
@@ -95,26 +95,26 @@ export function PicsPhenomenologicalAndStations() {
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3 text-xs">
-            <div className="border border-[#e2ddd3] bg-white p-3">
-              <div className="text-[11px] font-medium text-[#57534e]">Cadeia A (Realidade assistencial)</div>
-              <div className="mt-1 font-medium text-[#1c1917]">{demoMetrics.realEvents}</div>
+            <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+              <div className="text-[11px] font-medium text-[#52616A]">Cadeia A (Realidade assistencial)</div>
+              <div className="mt-1 font-medium text-[#252A2D]">{demoMetrics.realEvents}</div>
             </div>
-            <div className="border border-[#e2ddd3] bg-white p-3">
-              <div className="text-[11px] font-medium text-[#57534e]">Cadeia B (Canal de captura)</div>
-              <div className="mt-1 font-medium text-[#1e3a5f]">{demoMetrics.capture}</div>
+            <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+              <div className="text-[11px] font-medium text-[#52616A]">Cadeia B (Canal de captura)</div>
+              <div className="mt-1 font-medium text-[#192E40]">{demoMetrics.capture}</div>
             </div>
-            <div className="border border-[#e2ddd3] bg-white p-3">
-              <div className="text-[11px] font-medium text-[#57534e]">Indicador divulgado (R)</div>
-              <div className="mt-1 font-semibold text-[#8c3b19]">{demoMetrics.observedR}</div>
+            <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+              <div className="text-[11px] font-medium text-[#52616A]">Indicador divulgado (R)</div>
+              <div className="mt-1 font-semibold text-[#8A4935]">{demoMetrics.observedR}</div>
             </div>
           </div>
-          <p className="text-xs text-[#44403c]">{demoMetrics.lesson}</p>
+          <p className="text-xs text-[#252A2D]">{demoMetrics.lesson}</p>
         </div>
 
         {/* Grades de seleção das Cadeias A e B */}
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="space-y-2 min-w-0">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-[#1e3a5f]">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-[#192E40]">
               Cadeia A — Fenômeno assistencial (A01–A12)
             </h4>
             <div className="grid gap-1.5 sm:grid-cols-2">
@@ -127,8 +127,8 @@ export function PicsPhenomenologicalAndStations() {
                     onClick={() => setSelectedNodeId(node.id)}
                     className={`border px-3 py-2 text-left text-xs transition-colors ${
                       active
-                        ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
-                        : 'border-[#e2ddd3] bg-[#fbf9f5] text-[#1c1917] hover:border-[#1e3a5f]'
+                        ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]'
+                        : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#192E40]'
                     }`}
                   >
                     <span className="text-[11px] font-semibold opacity-80">{node.id}</span>
@@ -140,7 +140,7 @@ export function PicsPhenomenologicalAndStations() {
           </div>
 
           <div className="space-y-2 min-w-0">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-[#8c3b19]">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-[#8A4935]">
               Cadeia B — Produção do indicador (B01–B12)
             </h4>
             <div className="grid gap-1.5 sm:grid-cols-2">
@@ -153,8 +153,8 @@ export function PicsPhenomenologicalAndStations() {
                     onClick={() => setSelectedNodeId(node.id)}
                     className={`border px-3 py-2 text-left text-xs transition-colors ${
                       active
-                        ? 'border-[#8c3b19] bg-[#8c3b19] text-white'
-                        : 'border-[#e2ddd3] bg-[#fbf9f5] text-[#1c1917] hover:border-[#8c3b19]'
+                        ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]'
+                        : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#8A4935]'
                     }`}
                   >
                     <span className="text-[11px] font-semibold opacity-80">{node.id}</span>
@@ -167,12 +167,12 @@ export function PicsPhenomenologicalAndStations() {
         </div>
 
         {/* Painel de detalhe com os 10 campos analíticos */}
-        <div className="border border-[#1c1917]/20 bg-[#fbf9f5] p-5 space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-            <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
+        <div className="border border-[#252A2D]/20 bg-[#F6F3EB] p-5 space-y-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D8D0C0] pb-2">
+            <h4 className="font-serif text-lg font-semibold text-[#192E40]">
               Etapa {selectedNode.id} (Cadeia {selectedNode.chain}) — {selectedNode.title}
             </h4>
-            <span className="text-xs text-[#57534e]">10 campos analíticos</span>
+            <span className="text-xs text-[#52616A]">10 campos analíticos</span>
           </div>
           <dl className="grid gap-3 sm:grid-cols-2 text-xs">
             {[
@@ -187,11 +187,11 @@ export function PicsPhenomenologicalAndStations() {
               ['9. Hipóteses de alteração', selectedNode.hipotesesAlteracao],
               ['10. Correspondência lucreciana', selectedNode.correspondenciaLucreciana],
             ].map(([label, text]) => (
-              <div key={label} className="border border-[#e2ddd3] bg-white p-3">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#57534e]">
+              <div key={label} className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+                <dt className="text-[11px] font-semibold uppercase tracking-wide text-[#52616A]">
                   {label}
                 </dt>
-                <dd className="mt-1 leading-relaxed text-[#292524]">{text}</dd>
+                <dd className="mt-1 leading-relaxed text-[#252A2D]">{text}</dd>
               </div>
             ))}
           </dl>
@@ -199,13 +199,13 @@ export function PicsPhenomenologicalAndStations() {
       </section>
 
       {/* Reconstrução em 8 estações de produção da informação no SUS */}
-      <section className="border border-[#e2ddd3] bg-white p-5 space-y-4 min-w-0">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
+      <section className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-4 min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-4">
           <div className="min-w-0">
-            <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
+            <h3 className="font-serif text-2xl font-semibold text-[#192E40]">
               Reconstrução em 8 estações de produção da informação no SUS
             </h3>
-            <p className="mt-1 text-sm text-[#44403c]">
+            <p className="mt-1 text-sm text-[#252A2D]">
               Rastreia cada etapa técnica desde as condições de realização assistencial até a divulgação pública
               (SISAB, SIA, BPA, CNES, SIGTAP, FP, FAI, FAC e PEC), distinguindo expressamente o indicador da Atenção
               Primária por 1.000 cadastrados do percentual nacional agregado APS+MAC.
@@ -216,20 +216,20 @@ export function PicsPhenomenologicalAndStations() {
 
         <div className="grid gap-3 md:grid-cols-2">
           {INDICATOR_PRODUCTION_STATIONS_8.map((st) => (
-            <article key={st.id} className="border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2">
+            <article key={st.id} className="border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-2">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h4 className="font-serif text-base font-semibold text-[#1c1917]">
+                <h4 className="font-serif text-base font-semibold text-[#192E40]">
                   Estação {st.step} ({st.id}) — {st.title}
                 </h4>
-                <span className="text-[11px] font-medium text-[#1e3a5f]">
+                <span className="text-[11px] font-medium text-[#192E40]">
                   {st.systemsInvolved.join(' · ')}
                 </span>
               </div>
-              <p className="text-xs leading-relaxed text-[#292524]">{st.operation}</p>
-              <p className="text-xs text-[#1e3a5f]">
+              <p className="text-xs leading-relaxed text-[#252A2D]">{st.operation}</p>
+              <p className="text-xs text-[#192E40]">
                 <strong>Distinção essencial:</strong> {st.keyDistinction}
               </p>
-              <p className="text-xs text-[#8c3b19]">
+              <p className="text-xs text-[#8A4935]">
                 <strong>Risco de confundimento:</strong> {st.auditRisk}
               </p>
             </article>

@@ -1,31 +1,97 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
+@theme {
+  --font-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
 @layer base {
   :root {
-    --font-display: "Cormorant Garamond", Georgia, serif;
-    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    /* Tipografia clássica e científica (§11) */
+    --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+    /* Paleta unificada: Mármore, Calcário, Azul Celeste, Bronze e Terracota (§10) */
+    --bg-marble: #F6F3EB;
+    --bg-limestone: #E9E3D5;
+    --bg-mineral: #FFFEFA;
+    --border-stone: #D8D0C0;
+
+    --navy-deep: #192E40;
+    --navy-astro: #29465B;
+    --slate-mineral: #52616A;
+
+    --bronze-aged: #A38A55;
+    --bronze-dark: #80683C;
+    --terracotta: #8A4935;
+
+    --ink-graphite: #252A2D;
+    --ink-secondary: #52616A;
+
+    /* Estados funcionais sempre acompanhados de texto (§10) */
+    --state-ok: #365B49;
+    --state-warn: #80521E;
+    --state-err: #913E35;
+
+    /* Escala proporcional inspirada em Fibonacci (§6) */
+    --fib-3: 3px;
+    --fib-5: 5px;
+    --fib-8: 8px;
+    --fib-13: 13px;
+    --fib-21: 21px;
+    --fib-34: 34px;
+    --fib-55: 55px;
+    --fib-89: 89px;
+    --fib-144: 144px;
+
+    /* Constante de razão áurea (referência geométrica aproximada) */
+    --phi: 1.61803398875;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: #fbf9f5;
-    color: #1c1917;
+    background-color: var(--bg-marble);
+    color: var(--ink-graphite);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--bg-marble);
+    color: var(--ink-graphite);
+    overflow-x: clip;
   }
 
   h1,
   h2,
-  .font-display {
+  .font-display,
+  .font-serif {
     font-family: var(--font-display);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   code,
   pre,
   .font-mono {
     font-family: var(--font-mono);
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--navy-deep);
+    outline-offset: 2px;
   }
 }
 
@@ -37,15 +103,21 @@
   max-width: 72ch;
 }
 
+/* Fórmulas matemáticas limpas em KaTeX (§22) */
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding-top: 0.5rem;
-  padding-bottom: 0.5rem;
-  margin-top: 0.75rem;
-  margin-bottom: 0.75rem;
+  padding-top: var(--fib-8);
+  padding-bottom: var(--fib-8);
+  margin-top: var(--fib-8);
+  margin-bottom: var(--fib-8);
 }
 
+.katex {
+  color: var(--ink-graphite);
+}
+
+/* Redução de movimento obrigatória (§31–§32) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

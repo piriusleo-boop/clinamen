@@ -12,6 +12,7 @@ import {
   LabChecklistAndGate,
 } from './labs/PolicyAndAuditLabsPart3';
 import { EpistemicMeta } from './EpistemicMeta';
+import { HellenicMeanderFrieze } from './HellenicGeometry';
 
 export type LabKey = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k';
 
@@ -46,17 +47,24 @@ export function LabsWorkspace({
     <article
       id="labs"
       aria-labelledby="labs-title"
-      className="scroll-mt-24 border-b border-[#e2ddd3] pb-14 pt-2"
+      className="scroll-mt-24 border-b border-[#D8D0C0] pb-[55px] pt-[8px]"
     >
-      <header className="mb-6 space-y-3 border-b border-[#e2ddd3] pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-semibold tracking-wide text-[#8c3b19] uppercase">
-            Laboratórios analíticos (a–k)
-          </span>
+      <div className="mb-[21px]">
+        <HellenicMeanderFrieze tiles={52} className="opacity-65" />
+      </div>
+
+      <header className="mb-[26px] space-y-[13px] border-b border-[#D8D0C0] pb-[21px]">
+        <div className="flex flex-wrap items-center justify-between gap-[13px]">
+          <div className="flex items-center gap-[8px]">
+            <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
+            <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
+              Laboratórios analíticos (a–k)
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => onMarkVisited('labs')}
-            className="text-xs font-medium text-[#57534e] underline decoration-[#d6d0c4] underline-offset-4 transition-colors hover:text-[#1c1917]"
+            className="text-xs font-medium text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
           >
             {isVisited ? 'Consultado neste percurso' : 'Marcar como consultado'}
           </button>
@@ -64,11 +72,11 @@ export function LabsWorkspace({
 
         <h2
           id="labs-title"
-          className="font-serif text-3xl font-semibold tracking-tight text-[#1c1917] sm:text-4xl"
+          className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
         >
           Laboratórios de análise do confundimento, mensuração e inferência causal
         </h2>
-        <p className="text-base text-[#57534e]">
+        <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
           Cada laboratório verifica rigorosamente as condições matemáticas de domínio e de
           denominadores antes de produzir resultados, explicitando o modelo matemático, a
           substituição numérica, a unidade de medida, a origem dos dados e as limitações de
@@ -81,8 +89,8 @@ export function LabsWorkspace({
       </header>
 
       {/* Seletor dos 11 laboratórios */}
-      <nav aria-label="Seleção de laboratório" className="mb-8">
-        <div className="flex flex-wrap gap-1.5" role="tablist">
+      <nav aria-label="Seleção de laboratório" className="mb-[26px]">
+        <div className="flex flex-wrap gap-[6px]" role="tablist">
           {LAB_DEFINITIONS.map((lab) => {
             const active = lab.key === activeLab;
             return (
@@ -93,10 +101,10 @@ export function LabsWorkspace({
                 aria-selected={active}
                 title={lab.shortTitle}
                 onClick={() => onSelectLab(lab.key)}
-                className={`border px-3 py-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
+                className={`border px-[13px] py-[7px] text-xs transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-[#8c3b19] bg-[#8c3b19] font-semibold text-white'
-                    : 'border-[#d6d0c4] bg-white text-[#292524] hover:border-[#8c3b19]'
+                    ? 'border-[#192E40] bg-[#192E40] font-semibold text-[#FFFEFA]'
+                    : 'border-[#D8D0C0] bg-[#FFFEFA] text-[#252A2D] hover:border-[#192E40] hover:bg-[#E9E3D5]'
                 }`}
               >
                 {lab.label}
@@ -107,7 +115,7 @@ export function LabsWorkspace({
       </nav>
 
       {/* Laboratório ativo */}
-      <div className="border border-[#e2ddd3] bg-[#fcfaf6] p-4 sm:p-6">
+      <div className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[16px] sm:p-[24px]">
         {activeLab === 'a' ? <LabDag /> : null}
         {activeLab === 'b' ? <LabSimpson /> : null}
         {activeLab === 'c' ? <LabCountermodels /> : null}

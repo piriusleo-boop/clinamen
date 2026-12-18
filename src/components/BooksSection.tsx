@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { BOOKS_OVERVIEW, METAMATRIX_101, type BookOverview } from '../data/booksData';
 import { searchCorpusIndex, type SearchableEntry } from '../math/causalDagAndGate';
 import { EpistemicMeta } from './EpistemicMeta';
+import { FibonacciSpiralDivider } from './HellenicGeometry';
 
 interface BooksSectionProps {
   activeBook?: BookOverview['id'];
@@ -63,17 +64,20 @@ export function BooksSection({
     <article
       id="cap-1"
       aria-labelledby="cap-1-title"
-      className="scroll-mt-24 border-b border-[#e2ddd3] pb-14 pt-2"
+      className="scroll-mt-24 border-b border-[#D8D0C0] pb-[55px] pt-[8px]"
     >
-      <header className="mb-8 space-y-3 border-b border-[#e2ddd3] pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-semibold tracking-wide text-[#8c3b19] uppercase">
-            Capítulo 1 · Livros I–VI e quadro integrado dos 101 tópicos
-          </span>
+      <header className="mb-[34px] space-y-[13px] border-b border-[#D8D0C0] pb-[21px]">
+        <div className="flex flex-wrap items-center justify-between gap-[13px]">
+          <div className="flex items-center gap-[8px]">
+            <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
+            <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
+              Capítulo 1 · Livros I–VI e quadro integrado dos 101 tópicos
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => onMarkVisited('cap-1')}
-            className="text-xs font-medium text-[#57534e] underline decoration-[#d6d0c4] underline-offset-4 transition-colors hover:text-[#1c1917]"
+            className="text-xs font-medium text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
           >
             {isVisited ? 'Consultado neste percurso' : 'Marcar como consultado'}
           </button>
@@ -81,11 +85,11 @@ export function BooksSection({
 
         <h2
           id="cap-1-title"
-          className="font-serif text-3xl font-semibold tracking-tight text-[#1c1917] sm:text-4xl"
+          className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
         >
           Os seis livros de <em>De rerum natura</em>
         </h2>
-        <p className="text-base text-[#57534e]">
+        <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
           Separação explícita entre texto original de Lucrécio, contexto histórico e filosófico,
           interpretação epistemológica, aplicação metodológica contemporânea e vínculos de
           formalização matemática.
@@ -97,8 +101,12 @@ export function BooksSection({
         />
       </header>
 
-      {/* Seletor interativo dos Livros I–VI */}
-      <div className="mb-6 flex flex-wrap gap-2" role="tablist" aria-label="Selecionar livro de De rerum natura">
+      {/* Seletor editorial dos Livros I–VI (§21) */}
+      <div
+        className="mb-[21px] flex flex-wrap gap-[8px]"
+        role="tablist"
+        aria-label="Selecionar livro de De rerum natura"
+      >
         {BOOKS_OVERVIEW.map((book) => {
           const active = book.id === activeBook;
           return (
@@ -108,14 +116,18 @@ export function BooksSection({
               role="tab"
               aria-selected={active}
               onClick={() => setActiveBook(book.id)}
-              className={`border px-3.5 py-2 text-left text-sm transition-colors whitespace-nowrap shrink-0 ${
+              className={`border px-[14px] py-[8px] text-left text-sm transition-colors duration-150 whitespace-nowrap shrink-0 ${
                 active
-                  ? 'border-[#8c3b19] bg-[#8c3b19] font-medium text-white'
-                  : 'border-[#d6d0c4] bg-white text-[#292524] hover:border-[#8c3b19]'
+                  ? 'border-[#192E40] bg-[#192E40] font-medium text-[#FFFEFA]'
+                  : 'border-[#D8D0C0] bg-[#FFFEFA] text-[#252A2D] hover:border-[#192E40] hover:bg-[#E9E3D5]'
               }`}
             >
-              <span>{book.roman}</span>
-              <span className={`ml-2 text-xs tabular-nums ${active ? 'text-[#fde8dd]' : 'text-[#78716c]'}`}>
+              <span className="font-serif text-[16px] tracking-wide">{book.roman}</span>
+              <span
+                className={`ml-2 text-xs tabular-nums ${
+                  active ? 'text-[#E9E3D5]' : 'text-[#52616A]'
+                }`}
+              >
                 ({book.subsectionCount})
               </span>
             </button>
@@ -123,80 +135,85 @@ export function BooksSection({
         })}
       </div>
 
-      {/* Painel do Livro Selecionado com separação explícita dos níveis analíticos (§17) */}
+      {/* Edição clássica do Livro Selecionado com distinção rigorosa dos estratos (§21) */}
       <section
         id={`livro-${selectedBook.id}`}
         aria-label={`${selectedBook.roman}: ${selectedBook.title}`}
-        className="mb-12 border border-[#e2ddd3] bg-white p-6"
+        className="mb-[34px] border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[21px] sm:p-[34px]"
       >
-        <div className="border-b border-[#e2ddd3] pb-4">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
+        <div className="border-b border-[#D8D0C0] pb-[21px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-[13px]">
+            <h3 className="font-serif text-[26px] font-semibold leading-tight text-[#192E40]">
               {selectedBook.roman} — {selectedBook.title}
             </h3>
-            <span className="text-xs text-[#57534e] tabular-nums">
+            <span className="text-xs text-[#52616A] tabular-nums">
               Edição de referência: {selectedBook.pdfRange} · {selectedBook.subsectionCount} subseções
             </span>
           </div>
-          <blockquote className="mt-3 bg-[#faf7f1] px-4 py-3 font-serif text-base italic text-[#1c1917]">
-            “{selectedBook.latinAnchor}”
-            <footer className="mt-1 text-xs not-italic text-[#57534e]">
+
+          <blockquote className="mt-[21px] border-t border-b border-[#A38A55]/55 bg-[#F6F3EB] px-[21px] py-[16px]">
+            <p className="prose-measure font-serif text-[19px] italic leading-relaxed text-[#192E40]" lang="la">
+              “{selectedBook.latinAnchor}”
+            </p>
+            <footer className="mt-[8px] text-xs not-italic text-[#52616A]">
               Passagem original em latim · Referência: {selectedBook.latinLocator}
             </footer>
           </blockquote>
         </div>
 
-        <div className="mt-5 grid gap-6 md:grid-cols-2">
-          <div>
-            <h4 className="mb-1.5 text-xs font-semibold tracking-wide text-[#1e3a5f] uppercase">
+        <div className="mt-[21px] grid gap-[21px] md:grid-cols-2">
+          <div className="border-b border-[#D8D0C0]/60 pb-[13px] md:border-b-0 md:pb-0">
+            <h4 className="mb-[6px] text-xs font-semibold tracking-[0.04em] text-[#192E40]">
               1. Texto original de Lucrécio
             </h4>
-            <p className="text-sm leading-relaxed text-[#292524]">{selectedBook.stratumAncient}</p>
+            <p className="text-sm leading-[1.7] text-[#252A2D]">{selectedBook.stratumAncient}</p>
           </div>
-          <div>
-            <h4 className="mb-1.5 text-xs font-semibold tracking-wide text-[#57534e] uppercase">
+          <div className="border-b border-[#D8D0C0]/60 pb-[13px] md:border-b-0 md:pb-0">
+            <h4 className="mb-[6px] text-xs font-semibold tracking-[0.04em] text-[#29465B]">
               2. Contexto histórico e filosófico
             </h4>
-            <p className="text-sm leading-relaxed text-[#292524]">{selectedBook.stratumHistoricalSemantic}</p>
+            <p className="text-sm leading-[1.7] text-[#252A2D]">{selectedBook.stratumHistoricalSemantic}</p>
           </div>
-          <div>
-            <h4 className="mb-1.5 text-xs font-semibold tracking-wide text-[#57534e] uppercase">
+          <div className="border-b border-[#D8D0C0]/60 pb-[13px] md:border-b-0 md:pb-0">
+            <h4 className="mb-[6px] text-xs font-semibold tracking-[0.04em] text-[#52616A]">
               3. Interpretação epistemológica
             </h4>
-            <p className="text-sm leading-relaxed text-[#292524]">{selectedBook.stratumAcademicComment}</p>
+            <p className="text-sm leading-[1.7] text-[#252A2D]">{selectedBook.stratumAcademicComment}</p>
           </div>
           <div>
-            <h4 className="mb-1.5 text-xs font-semibold tracking-wide text-[#8c3b19] uppercase">
+            <h4 className="mb-[6px] text-xs font-semibold tracking-[0.04em] text-[#8A4935]">
               4. Aplicação metodológica contemporânea e formalização
             </h4>
-            <p className="text-sm leading-relaxed text-[#292524]">{selectedBook.stratumContemporaryAdaptation}</p>
-            <p className="mt-2 text-xs leading-relaxed text-[#57534e]">
-              <strong>Limite de transposição:</strong> {selectedBook.scopeLimit}
+            <p className="text-sm leading-[1.7] text-[#252A2D]">{selectedBook.stratumContemporaryAdaptation}</p>
+            <p className="mt-[8px] text-xs leading-relaxed text-[#52616A]">
+              <strong className="text-[#8A4935]">Limite de transposição:</strong> {selectedBook.scopeLimit}
             </p>
           </div>
         </div>
       </section>
 
+      <FibonacciSpiralDivider className="my-[21px]" />
+
       {/* Quadro Integrado dos 101 Tópicos */}
       <section aria-labelledby="metamatriz-title">
-        <div className="mb-4 flex flex-col justify-between gap-4 border-b border-[#e2ddd3] pb-4 lg:flex-row lg:items-end">
+        <div className="mb-[16px] flex flex-col justify-between gap-[13px] border-b border-[#D8D0C0] pb-[13px] lg:flex-row lg:items-end">
           <div>
-            <h3 id="metamatriz-title" className="font-serif text-2xl font-semibold text-[#1c1917]">
+            <h3 id="metamatriz-title" className="font-serif text-[24px] font-semibold text-[#192E40]">
               Quadro integrado dos 101 tópicos temáticos (I.01–VI.19)
             </h3>
-            <p className="mt-1 text-sm text-[#57534e]">
+            <p className="prose-measure mt-[5px] text-sm text-[#52616A]">
               Cada tópico apresenta a referência textual observada na edição crítica, sua eventual
               aplicação metodológica contemporânea e o limite de validade, sinalizando quando não há
               transposição direta.
             </p>
           </div>
-          <div className="text-xs text-[#57534e] tabular-nums">
+          <div className="text-xs text-[#52616A] tabular-nums">
             Exibindo {filteredMatrix.length} de {METAMATRIX_101.length} tópicos
           </div>
         </div>
 
         {/* Controles do quadro */}
-        <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="mb-[16px] flex flex-wrap items-center gap-[13px]">
           <label className="sr-only" htmlFor="metamatrix-search">
             Filtrar quadro de tópicos por palavra-chave
           </label>
@@ -206,19 +223,19 @@ export function BooksSection({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filtrar 101 tópicos (ex.: clinamen, torres, VI.11, peste)..."
-            className="w-full border border-[#d6d0c4] bg-white px-3 py-1.5 text-sm text-[#1c1917] placeholder:text-[#a8a29e] focus:border-[#1e3a5f] focus:outline-none sm:w-80"
+            className="w-full border border-[#D8D0C0] bg-[#FFFEFA] px-[13px] py-[8px] text-sm text-[#252A2D] placeholder:text-[#52616A] focus:border-[#192E40] focus:outline-none sm:w-80"
           />
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-[5px]">
             {(['ALL', 'I', 'II', 'III', 'IV', 'V', 'VI'] as const).map((bk) => (
               <button
                 key={bk}
                 type="button"
                 onClick={() => setMatrixFilterBook(bk)}
-                className={`border px-2.5 py-1 text-xs font-medium transition-colors ${
+                className={`border px-[10px] py-[6px] text-xs font-medium transition-colors duration-150 ${
                   matrixFilterBook === bk
-                    ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
-                    : 'border-[#d6d0c4] bg-white text-[#44403c] hover:border-[#1e3a5f]'
+                    ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]'
+                    : 'border-[#D8D0C0] bg-[#FFFEFA] text-[#252A2D] hover:border-[#192E40] hover:bg-[#E9E3D5]'
                 }`}
               >
                 {bk === 'ALL' ? 'Todos (101)' : `Livro ${bk}`}
@@ -226,52 +243,52 @@ export function BooksSection({
             ))}
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#44403c]">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#252A2D]">
             <input
               type="checkbox"
               checked={onlyDirectApp}
               onChange={(e) => setOnlyDirectApp(e.target.checked)}
-              className="h-4 w-4 accent-[#8c3b19]"
+              className="h-4 w-4 accent-[#192E40]"
             />
             <span>Mostrar apenas tópicos com aplicação metodológica direta</span>
           </label>
         </div>
 
-        <div className="max-h-[560px] overflow-auto border border-[#e2ddd3] bg-white">
+        <div className="max-h-[560px] overflow-auto border border-[#D8D0C0] bg-[#FFFEFA]">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs">
-            <thead className="sticky top-0 z-10 border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold text-[#1c1917]">
+            <thead className="sticky top-0 z-10 border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold text-[#192E40]">
               <tr>
-                <th scope="col" className="px-3 py-2.5">Referência bibliográfica</th>
-                <th scope="col" className="px-3 py-2.5">Texto original de Lucrécio</th>
-                <th scope="col" className="px-3 py-2.5">Aplicação metodológica contemporânea</th>
-                <th scope="col" className="px-3 py-2.5">Interpretação, limite e formalização</th>
+                <th scope="col" className="px-[13px] py-[10px]">Referência bibliográfica</th>
+                <th scope="col" className="px-[13px] py-[10px]">Texto original de Lucrécio</th>
+                <th scope="col" className="px-[13px] py-[10px]">Aplicação metodológica contemporânea</th>
+                <th scope="col" className="px-[13px] py-[10px]">Interpretação, limite e formalização</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e2ddd3]">
+            <tbody className="divide-y divide-[#D8D0C0]">
               {filteredMatrix.map((item) => (
-                <tr key={item.id} className="hover:bg-[#fbf9f5]">
-                  <td className="px-3 py-2.5 align-top whitespace-nowrap tabular-nums">
-                    <div className="font-semibold text-[#1c1917]">{item.id}</div>
-                    <div className="text-[11px] text-[#78716c]">{item.pdfRange}</div>
+                <tr key={item.id} className="hover:bg-[#F6F3EB]/65">
+                  <td className="px-[13px] py-[10px] align-top whitespace-nowrap tabular-nums">
+                    <div className="font-semibold text-[#192E40]">{item.id}</div>
+                    <div className="text-[11px] text-[#52616A]">{item.pdfRange}</div>
                   </td>
-                  <td className="px-3 py-2.5 align-top">
-                    <div className="font-medium text-[#1c1917]">{item.title}</div>
-                    <p className="mt-0.5 text-[#44403c]">{item.textSummary}</p>
+                  <td className="px-[13px] py-[10px] align-top">
+                    <div className="font-medium text-[#192E40]">{item.title}</div>
+                    <p className="mt-0.5 text-[#252A2D]">{item.textSummary}</p>
                   </td>
-                  <td className="px-3 py-2.5 align-top text-[#292524]">
-                    <div className={item.hasDirectApplication ? 'font-medium text-[#1e3a5f]' : 'font-medium text-[#92400e]'}>
+                  <td className="px-[13px] py-[10px] align-top text-[#252A2D]">
+                    <div className={item.hasDirectApplication ? 'font-medium text-[#192E40]' : 'font-medium text-[#80521E]'}>
                       {item.contemporaryApplication}
                     </div>
                   </td>
-                  <td className="px-3 py-2.5 align-top text-[#44403c]">
+                  <td className="px-[13px] py-[10px] align-top text-[#252A2D]">
                     <div>{item.nexusAndLimit}</div>
-                    <div className="mt-1 text-[11px] text-[#78716c]">Correspondência formal: {item.route}</div>
+                    <div className="mt-1 text-[11px] text-[#52616A]">Correspondência formal: {item.route}</div>
                   </td>
                 </tr>
               ))}
               {filteredMatrix.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-4 py-8 text-center text-sm text-[#78716c]">
+                  <td colSpan={4} className="px-[16px] py-[34px] text-center text-sm text-[#52616A]">
                     Nenhum tópico corresponde ao filtro aplicado.
                   </td>
                 </tr>

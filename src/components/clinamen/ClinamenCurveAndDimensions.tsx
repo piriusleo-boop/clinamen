@@ -247,26 +247,26 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
   return (
     <div className="space-y-6">
       {/* F05A — Detecção Multivariada (Mahalanobis) & Sequencial (CUSUM Unilateral) */}
-      <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
+      <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-3">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#192E40]">
               F05 · Formalização §5 · Detecção Multivariada e Sequencial
             </span>
-            <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
+            <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#192E40]">
               Distância de Mahalanobis (Σ⁻¹ / Ridge) &amp; CUSUM Unilateral (G_t &gt; h)
             </h3>
           </div>
-          <span className="border border-[#8c3b19]/30 bg-[#faf7f1] px-2.5 py-1 font-mono text-[11px] text-[#8c3b19]">
+          <span className="border border-[#8A4935]/30 bg-[#F6F3EB] px-2.5 py-1 text-[11px] text-[#8A4935]">
             Isolation Forest, LOF e modelos de estado: apenas candidatos (não certificados)
           </span>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2 text-xs">
           {/* Mahalanobis */}
-          <div className="min-w-0 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-3">
+          <div className="min-w-0 border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-mono font-semibold text-[#1c1917]">Distância de Mahalanobis 2D</div>
+              <div className="font-mono font-semibold text-[#252A2D]">Distância de Mahalanobis 2D</div>
               <div className="flex flex-wrap gap-1.5">
                 <button
                   type="button"
@@ -276,7 +276,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                     setS11(1.5);
                     setRidgeLambda(0);
                   }}
-                  className="border border-[#d6d0c4] bg-white px-2 py-0.5 font-mono text-[11px]"
+                  className="border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-0.5 font-mono text-[11px]"
                 >
                   Σ Invertível
                 </button>
@@ -288,7 +288,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                     setS11(1);
                     setRidgeLambda(0);
                   }}
-                  className="border border-[#8c3b19]/50 bg-white px-2 py-0.5 font-mono text-[11px] text-[#8c3b19]"
+                  className="border border-[#8A4935]/50 bg-[#FFFEFA] px-2 py-0.5 font-mono text-[11px] text-[#8A4935]"
                 >
                   Σ Singular (λ=0)
                 </button>
@@ -300,7 +300,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                     setS11(1);
                     setRidgeLambda(0.1);
                   }}
-                  className="border border-[#1e3a5f]/50 bg-white px-2 py-0.5 font-mono text-[11px] text-[#1e3a5f]"
+                  className="border border-[#192E40]/50 bg-[#FFFEFA] px-2 py-0.5 font-mono text-[11px] text-[#192E40]"
                 >
                   Σ Singular + Ridge λ=0,1
                 </button>
@@ -310,32 +310,32 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
             <MathFormula latex={String.raw`D^2 = (x - \mu)' (\Sigma + \lambda I)^{-1} (x - \mu)`} />
 
             <div className="grid grid-cols-2 gap-2">
-              <label className="font-mono text-[11px]">
+              <label className="text-[11px]">
                 Vetor x
-                <input type="text" value={mahalXStr} onChange={(e) => setMahalXStr(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                <input type="text" value={mahalXStr} onChange={(e) => setMahalXStr(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
               </label>
-              <label className="font-mono text-[11px]">
+              <label className="text-[11px]">
                 Média μ
-                <input type="text" value={mahalMuStr} onChange={(e) => setMahalMuStr(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                <input type="text" value={mahalMuStr} onChange={(e) => setMahalMuStr(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
               </label>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
-              <label>Σ₁₁ <input type="number" step={0.1} value={s00} onChange={(e) => setS00(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></label>
-              <label>Σ₁₂=Σ₂₁ <input type="number" step={0.1} value={s01} onChange={(e) => setS01(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></label>
-              <label>Σ₂₂ <input type="number" step={0.1} value={s11} onChange={(e) => setS11(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></label>
-              <label>Ridge λ ≥ 0 <input type="number" min={0} step={0.05} value={ridgeLambda} onChange={(e) => setRidgeLambda(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></label>
+              <label>Σ₁₁ <input type="number" step={0.1} value={s00} onChange={(e) => setS00(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></label>
+              <label>Σ₁₂=Σ₂₁ <input type="number" step={0.1} value={s01} onChange={(e) => setS01(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></label>
+              <label>Σ₂₂ <input type="number" step={0.1} value={s11} onChange={(e) => setS11(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></label>
+              <label>Ridge λ ≥ 0 <input type="number" min={0} step={0.05} value={ridgeLambda} onChange={(e) => setRidgeLambda(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></label>
             </div>
 
             {!mahalEval.ok ? (
-              <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-[#b91c1c]">
+              <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-3 text-[#913E35]">
                 <strong>{mahalEval.code}:</strong> {mahalEval.reason}
               </div>
             ) : (
-              <div className="border border-[#e2ddd3] bg-white p-3 font-mono tabular-nums space-y-1">
-                <div className="text-sm font-semibold text-[#1e3a5f]">
+              <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3 font-mono tabular-nums space-y-1">
+                <div className="text-sm font-semibold text-[#192E40]">
                   D² = {mahalEval.value.distanceSquared.toFixed(6)} · D = {mahalEval.value.distance.toFixed(6)}
                 </div>
-                <div className="text-[11px] text-[#57534e]">
+                <div className="text-[11px] text-[#52616A]">
                   {mahalEval.value.regularized ? `Com regularização explícita λ = ${mahalEval.value.ridgeLambda}` : 'Cholesky exato sem regularização'} · Anomalia ≠ causa.
                 </div>
               </div>
@@ -343,9 +343,9 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
           </div>
 
           {/* CUSUM Unilateral */}
-          <div className="min-w-0 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-3">
+          <div className="min-w-0 border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-mono font-semibold text-[#1c1917]">CUSUM Unilateral (G_t &gt; h estrito)</div>
+              <div className="font-mono font-semibold text-[#252A2D]">CUSUM Unilateral (G_t &gt; h estrito)</div>
               <button
                 type="button"
                 onClick={() => {
@@ -354,7 +354,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                   setCusumH(2.0);
                   setCusumAutoReset(false);
                 }}
-                className="border border-[#d6d0c4] bg-white px-2 py-0.5 font-mono text-[11px]"
+                className="border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-0.5 font-mono text-[11px]"
               >
                 Testar Fronteira G_t = h (sem sinal)
               </button>
@@ -365,43 +365,43 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
               <label className="col-span-2">
                 Série r_t
-                <input type="text" value={cusumSeriesStr} onChange={(e) => setCusumSeriesStr(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                <input type="text" value={cusumSeriesStr} onChange={(e) => setCusumSeriesStr(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
               </label>
               <label>
                 Referência k
-                <input type="number" step={0.1} value={cusumK} onChange={(e) => setCusumK(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                <input type="number" step={0.1} value={cusumK} onChange={(e) => setCusumK(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
               </label>
               <label>
                 Limiar h &gt; 0
-                <input type="number" step={0.1} min={0.01} value={cusumH} onChange={(e) => setCusumH(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                <input type="number" step={0.1} min={0.01} value={cusumH} onChange={(e) => setCusumH(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
               </label>
             </div>
 
-            <label className="inline-flex items-center gap-2 font-mono text-[11px]">
+            <label className="inline-flex items-center gap-2 text-[11px]">
               <input type="checkbox" checked={cusumAutoReset} onChange={(e) => setCusumAutoReset(e.target.checked)} />
               <span>Reiniciar G_t = 0 após emissão de sinal</span>
             </label>
 
             {!cusumEval.ok ? (
-              <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-[#b91c1c]">{cusumEval.reason}</div>
+              <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-3 text-[#913E35]">{cusumEval.reason}</div>
             ) : (
-              <div className="overflow-x-auto border border-[#e2ddd3] bg-white">
+              <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
                 <table className="w-full border-collapse text-right font-mono text-[11px] tabular-nums">
                   <thead>
-                    <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[#57534e]">
+                    <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[#52616A]">
                       <th className="px-2 py-1 text-left">t</th>
                       <th className="px-2 py-1">r_t</th>
                       <th className="px-2 py-1">G_t</th>
                       <th className="px-2 py-1">Sinal (G_t &gt; h)</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#e2ddd3]">
+                  <tbody className="divide-y divide-[#D8D0C0]">
                     {cusumEval.value.steps.map((st) => (
-                      <tr key={st.t} className={st.signal ? 'bg-[#fef2f2]' : ''}>
+                      <tr key={st.t} className={st.signal ? 'bg-[#FBF3F2]' : ''}>
                         <td className="px-2 py-1 text-left">t={st.t}</td>
                         <td className="px-2 py-1">{st.r.toFixed(2)}</td>
                         <td className="px-2 py-1 font-semibold">{st.g.toFixed(3)}</td>
-                        <td className={`px-2 py-1 font-semibold ${st.signal ? 'text-[#8c3b19]' : 'text-[#57534e]'}`}>
+                        <td className={`px-2 py-1 font-semibold ${st.signal ? 'text-[#8A4935]' : 'text-[#52616A]'}`}>
                           {st.signal ? 'SINAL' : st.g === cusumEval.value.h ? 'G_t = h (NÃO SINALIZA)' : '—'}
                         </td>
                       </tr>
@@ -415,17 +415,17 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
       </div>
 
       {/* Seletor dos 3 modos de Curva da Confusão (F05 & F06) */}
-      <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
+      <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-3">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#8A4935]">
               F05–F06 · Formalização §§5–6 · Curva C(τ) Empírica vs Matriz Fixa vs Demonstração Quadrática
             </span>
-            <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
+            <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#192E40]">
               Avaliador Empírico, Matriz com Classe Única e Risco Generalizado R(τ)
             </h3>
           </div>
-          <div className="flex flex-wrap border border-[#d6d0c4]">
+          <div className="flex flex-wrap border border-[#D8D0C0]">
             {[
               { key: 'empirical' as const, label: '1. Curva Empírica C(τ)' },
               { key: 'fixed_matrix' as const, label: '2. Matriz Única (Ponto Fixo)' },
@@ -437,8 +437,8 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                 onClick={() => setMode(m.key)}
                 className={`px-3 py-1.5 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
                   mode === m.key
-                    ? 'bg-[#1e3a5f] text-white'
-                    : 'bg-white text-[#44403c] hover:bg-[#faf7f1]'
+                    ? 'bg-[#192E40] text-[#FFFEFA]'
+                    : 'bg-[#FFFEFA] text-[#252A2D] hover:bg-[#F6F3EB]'
                 }`}
               >
                 {m.label}
@@ -447,7 +447,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
           </div>
         </div>
 
-        <div className="min-w-0 overflow-x-auto bg-[#fbf9f5] border border-[#e2ddd3] px-4 py-3 text-xs text-[#44403c]">
+        <div className="min-w-0 overflow-x-auto bg-[#F6F3EB] border border-[#D8D0C0] px-4 py-3 text-xs text-[#252A2D]">
           <MathFormula
             latex={String.raw`C(\tau) = P(\hat{Y}_\tau \neq Y) = (1-\pi)\operatorname{FPR}(\tau) + \pi\operatorname{FNR}(\tau) = \frac{FP(\tau)+FN(\tau)}{N}`}
             display={false}
@@ -460,28 +460,28 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
           <div className="grid gap-5 lg:grid-cols-12">
             <div className="min-w-0 lg:col-span-5 space-y-3 text-xs">
               <div>
-                <label className="block font-mono font-semibold text-[#57534e]">
+                <label className="block font-semibold text-[#52616A]">
                   Definição da Referência Y (obrigatória)
                 </label>
                 <input
                   type="text"
                   value={referenceDef}
                   onChange={(e) => setReferenceDef(e.target.value)}
-                  className="mt-1 w-full border border-[#d6d0c4] bg-white px-2.5 py-1.5 text-xs text-[#1c1917]"
+                  className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2.5 py-1.5 text-xs text-[#252A2D]"
                 />
               </div>
               <div>
-                <label className="block font-mono font-semibold text-[#57534e]">
+                <label className="block font-semibold text-[#52616A]">
                   Escopo e População (obrigatório)
                 </label>
                 <input
                   type="text"
                   value={populationScope}
                   onChange={(e) => setPopulationScope(e.target.value)}
-                  className="mt-1 w-full border border-[#d6d0c4] bg-white px-2.5 py-1.5 text-xs text-[#1c1917]"
+                  className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2.5 py-1.5 text-xs text-[#252A2D]"
                 />
               </div>
-              <label className="inline-flex items-center gap-2 font-mono text-[11px] text-[#1e3a5f]">
+              <label className="inline-flex items-center gap-2 text-[11px] text-[#192E40]">
                 <input
                   type="checkbox"
                   checked={useAllDistinctTaus}
@@ -492,43 +492,43 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
               {!useAllDistinctTaus ? (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-mono font-semibold text-[#57534e]">Regra do Limiar τ</label>
+                    <label className="block font-semibold text-[#52616A]">Regra do Limiar τ</label>
                     <select
                       value={rule}
                       onChange={(e) => setRule(e.target.value as '>=' | '>')}
-                      className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-xs"
+                      className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1.5 font-mono text-xs"
                     >
                       <option value=">=">escore &gt;= τ</option>
                       <option value=">">escore &gt; τ</option>
                     </select>
                   </div>
                   <div>
-                    <label className="block font-mono font-semibold text-[#57534e]">Grade τ</label>
+                    <label className="block font-semibold text-[#52616A]">Grade τ</label>
                     <input
                       type="text"
                       value={thresholdsStr}
                       onChange={(e) => setThresholdsStr(e.target.value)}
-                      className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-xs"
+                      className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1.5 font-mono text-xs"
                     />
                   </div>
                 </div>
               ) : null}
               <div>
-                <label className="block font-mono font-semibold text-[#57534e]">
+                <label className="block font-semibold text-[#52616A]">
                   Pares (escore, rótulo ∈ &#123;0, 1, false, true&#125;)
                 </label>
                 <textarea
                   rows={6}
                   value={recordsText}
                   onChange={(e) => setRecordsText(e.target.value)}
-                  className="mt-1 w-full border border-[#d6d0c4] bg-white p-2 font-mono text-xs text-[#1c1917]"
+                  className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] p-2 font-mono text-xs text-[#252A2D]"
                 />
               </div>
             </div>
 
             <div className="min-w-0 lg:col-span-7 space-y-4">
               {!empiricalEval.ok ? (
-                <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-4 text-xs text-[#b91c1c] flex items-start gap-2">
+                <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-4 text-xs text-[#913E35] flex items-start gap-2">
                   <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                   <div>
                     <div className="font-mono font-semibold">Cálculo bloqueado ({empiricalEval.code})</div>
@@ -538,15 +538,15 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
               ) : (
                 <>
                   <div className="grid gap-2 sm:grid-cols-3 text-xs tabular-nums">
-                    <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                      <div className="font-mono text-[10px] uppercase text-[#57534e]">N / Prevalência</div>
-                      <div className="font-mono text-base font-semibold text-[#1c1917]">
+                    <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                      <div className="font-mono text-[10px] uppercase text-[#52616A]">N / Prevalência</div>
+                      <div className="font-mono text-base font-semibold text-[#252A2D]">
                         {empiricalEval.value.n} obs · {(empiricalEval.value.prevalence * 100).toFixed(1)}% pos.
                       </div>
                     </div>
-                    <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                      <div className="font-mono text-[10px] uppercase text-[#57534e]">Mínimo Empírico C(τ)</div>
-                      <div className="font-mono text-base font-semibold text-[#8c3b19]">
+                    <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                      <div className="font-mono text-[10px] uppercase text-[#52616A]">Mínimo Empírico C(τ)</div>
+                      <div className="font-mono text-base font-semibold text-[#8A4935]">
                         {(() => {
                           const best = [...empiricalEval.value.points].sort(
                             (a, b) => ('confusionC' in a ? a.confusionC : a.totalError) - ('confusionC' in b ? b.confusionC : b.totalError)
@@ -556,18 +556,18 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                         })()}
                       </div>
                     </div>
-                    <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                      <div className="font-mono text-[10px] uppercase text-[#57534e]">Pontos Avaliados</div>
-                      <div className="font-mono text-base font-semibold text-[#1e3a5f]">
+                    <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                      <div className="font-mono text-[10px] uppercase text-[#52616A]">Pontos Avaliados</div>
+                      <div className="font-mono text-base font-semibold text-[#192E40]">
                         {empiricalEval.value.points.length} limiares
                       </div>
                     </div>
                   </div>
 
-                  <div className="overflow-x-auto border border-[#e2ddd3]">
+                  <div className="overflow-x-auto border border-[#D8D0C0]">
                     <table className="w-full min-w-[560px] border-collapse text-left text-xs tabular-nums">
                       <thead>
-                        <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[11px] uppercase">
+                        <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-mono text-[11px] uppercase">
                           <th className="px-2.5 py-2">τ</th>
                           <th className="px-2.5 py-2 text-right">VP/FP/VN/FN</th>
                           <th className="px-2.5 py-2 text-right">C(τ)</th>
@@ -577,7 +577,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                           <th className="px-2.5 py-2 text-right">Recall</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#e2ddd3] bg-white">
+                      <tbody className="divide-y divide-[#D8D0C0] bg-[#FFFEFA]">
                         {empiricalEval.value.points.map((pt) => {
                           const vpVal = 'vp' in pt ? pt.vp : pt.tp;
                           const vnVal = 'vn' in pt ? pt.vn : pt.tn;
@@ -588,7 +588,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                               <td className="px-2.5 py-1.5 text-right font-mono">
                                 {vpVal}/{pt.fp}/{vnVal}/{pt.fn}
                               </td>
-                              <td className="px-2.5 py-1.5 text-right font-mono font-semibold text-[#8c3b19]">
+                              <td className="px-2.5 py-1.5 text-right font-mono font-semibold text-[#8A4935]">
                                 {(cVal * 100).toFixed(2)}%
                               </td>
                               <td className="px-2.5 py-1.5 text-right font-mono">
@@ -618,7 +618,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
         {/* MODO 2: MATRIZ ÚNICA (DENOMINADOR PARCIAL) */}
         {mode === 'fixed_matrix' ? (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#8c3b19]/30 bg-[#fef2f2]/60 px-4 py-3 text-xs text-[#8c3b19]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border border-[#8A4935]/30 bg-[#FBF3F2]/60 px-4 py-3 text-xs text-[#8A4935]">
               <div>
                 <strong>Denominadores nulos mantidos como indefinidos (§5):</strong> Uma matriz única gera um ponto fixo. Quando VN = FP = 0, erro total e FNR são calculados enquanto FPR, especificidade e erro balanceado permanecem indefinidos.
               </div>
@@ -630,7 +630,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                   setTn(0);
                   setFp(0);
                 }}
-                className="border border-[#8c3b19] bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#8c3b19] whitespace-nowrap"
+                className="border border-[#8A4935] bg-[#FFFEFA] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#8A4935] whitespace-nowrap"
               >
                 Caso VP=10, FN=5, VN=FP=0
               </button>
@@ -642,64 +642,64 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                 { label: 'VN (Verdadeiro Negativo)', val: tn, set: setTn },
                 { label: 'FN (Falso Negativo)', val: fn, set: setFn },
               ].map((cell) => (
-                <label key={cell.label} className="block border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                  <span className="font-mono text-[11px] font-semibold text-[#57534e]">{cell.label}</span>
+                <label key={cell.label} className="block border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                  <span className="text-[11px] font-semibold text-[#52616A]">{cell.label}</span>
                   <input
                     type="number"
                     min={0}
                     value={cell.val}
                     onChange={(e) => cell.set(Number(e.target.value))}
-                    className="mt-1.5 w-full border border-[#d6d0c4] bg-white px-2.5 py-1.5 font-mono text-sm text-[#1c1917]"
+                    className="mt-1.5 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2.5 py-1.5 font-mono text-sm text-[#252A2D]"
                   />
                 </label>
               ))}
             </div>
             {!fixedMatrixResult.ok ? (
-              <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-xs text-[#b91c1c]">
+              <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-3 text-xs text-[#913E35]">
                 {fixedMatrixResult.reason}
               </div>
             ) : (
               <>
                 <div className="grid gap-3 sm:grid-cols-6 text-xs tabular-nums">
-                  <div className="border border-[#e2ddd3] bg-white p-3">
-                    <div className="font-mono text-[10px] text-[#57534e]">ERRO TOTAL C = (FP+FN)/N</div>
-                    <div className="mt-1 font-mono text-lg font-semibold text-[#8c3b19]">
+                  <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+                    <div className="font-mono text-[10px] text-[#52616A]">ERRO TOTAL C = (FP+FN)/N</div>
+                    <div className="mt-1 font-mono text-lg font-semibold text-[#8A4935]">
                       {(fixedMatrixResult.value.totalError * 100).toFixed(2)}%
                     </div>
                   </div>
-                  <div className="border border-[#e2ddd3] bg-white p-3">
-                    <div className="font-mono text-[10px] text-[#57534e]">FPR = FP/(FP+VN)</div>
-                    <div className="mt-1 font-mono text-base font-semibold text-[#1e3a5f]">
+                  <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+                    <div className="font-mono text-[10px] text-[#52616A]">FPR = FP/(FP+VN)</div>
+                    <div className="mt-1 font-mono text-base font-semibold text-[#192E40]">
                       {fixedMatrixResult.value.fpr === null ? 'Indefinido' : `${(fixedMatrixResult.value.fpr * 100).toFixed(2)}%`}
                     </div>
                   </div>
-                  <div className="border border-[#e2ddd3] bg-white p-3">
-                    <div className="font-mono text-[10px] text-[#57534e]">FNR = FN/(FN+VP)</div>
-                    <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
+                  <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+                    <div className="font-mono text-[10px] text-[#52616A]">FNR = FN/(FN+VP)</div>
+                    <div className="mt-1 font-mono text-base font-semibold text-[#252A2D]">
                       {fixedMatrixResult.value.fnr === null ? 'Indefinido' : `${(fixedMatrixResult.value.fnr * 100).toFixed(2)}%`}
                     </div>
                   </div>
-                  <div className="border border-[#e2ddd3] bg-white p-3">
-                    <div className="font-mono text-[10px] text-[#57534e]">SENSIBILIDADE</div>
-                    <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
+                  <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+                    <div className="font-mono text-[10px] text-[#52616A]">SENSIBILIDADE</div>
+                    <div className="mt-1 font-mono text-base font-semibold text-[#252A2D]">
                       {fixedMatrixResult.value.recall === null ? 'Indefinido' : `${(fixedMatrixResult.value.recall * 100).toFixed(2)}%`}
                     </div>
                   </div>
-                  <div className="border border-[#e2ddd3] bg-white p-3">
-                    <div className="font-mono text-[10px] text-[#57534e]">ESPECIFICIDADE</div>
-                    <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
+                  <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+                    <div className="font-mono text-[10px] text-[#52616A]">ESPECIFICIDADE</div>
+                    <div className="mt-1 font-mono text-base font-semibold text-[#252A2D]">
                       {fixedMatrixResult.value.specificity === null ? 'Indefinido' : `${(fixedMatrixResult.value.specificity * 100).toFixed(2)}%`}
                     </div>
                   </div>
-                  <div className="border border-[#e2ddd3] bg-white p-3">
-                    <div className="font-mono text-[10px] text-[#57534e]">ERRO BALANCEADO</div>
-                    <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
+                  <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3">
+                    <div className="font-mono text-[10px] text-[#52616A]">ERRO BALANCEADO</div>
+                    <div className="mt-1 font-mono text-base font-semibold text-[#252A2D]">
                       {fixedMatrixResult.value.balancedError === null ? 'Indefinido' : `${(fixedMatrixResult.value.balancedError * 100).toFixed(2)}%`}
                     </div>
                   </div>
                 </div>
                 {fixedMatrixResult.value.undefinedMetrics.length > 0 ? (
-                  <p className="font-mono text-[11px] text-[#8c3b19]">
+                  <p className="text-[11px] text-[#8A4935]">
                     Métricas indefinidas por denominador nulo: {fixedMatrixResult.value.undefinedMetrics.join(', ')}.
                   </p>
                 ) : null}
@@ -713,7 +713,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
           <div className="space-y-4">
             <div className="grid gap-5 lg:grid-cols-12">
               <div className="min-w-0 lg:col-span-6 space-y-3 text-xs">
-                <div className="border border-[#8c3b19]/40 bg-[#fef2f2] px-3 py-2 text-[#8c3b19]">
+                <div className="border border-[#8A4935]/40 bg-[#FBF3F2] px-3 py-2 text-[#8A4935]">
                   <strong>Modelo didático ilustrativo (§6):</strong>{' '}
                   Não é ajuste empírico. Regra de Bayes{' '}
                   <code className="font-mono">p ≥ w_FP / (w_FP + w_FN)</code> aplica-se a posteriores calibradas e não deve ser confundida com <code className="font-mono">τ*</code> do modelo didático.
@@ -726,20 +726,20 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
 \end{aligned}`}
                 />
 
-                <div className="grid grid-cols-2 gap-2 border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                  <label className="block font-mono">
+                <div className="grid grid-cols-2 gap-2 border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                  <label className="block">
                     Limiar τ ∈ [0,1] ({synT.toFixed(2)})
-                    <input type="range" min={0} max={1} step={0.01} value={synT} onChange={(e) => setSynT(Number(e.target.value))} className="mt-1.5 w-full accent-[#8c3b19]" />
+                    <input type="range" min={0} max={1} step={0.01} value={synT} onChange={(e) => setSynT(Number(e.target.value))} className="mt-1.5 w-full accent-[#8A4935]" />
                   </label>
-                  <label className="block font-mono">
+                  <label className="block">
                     Prevalência π ∈ [0,1]
-                    <input type="number" min={0} max={1} step={0.01} value={synPi} onChange={(e) => setSynPi(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                    <input type="number" min={0} max={1} step={0.01} value={synPi} onChange={(e) => setSynPi(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
                   </label>
                 </div>
 
-                <div className="border border-[#e2ddd3] bg-white p-3 space-y-2">
+                <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3 space-y-2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-semibold uppercase text-[#1e3a5f]">
+                    <span className="text-[11px] font-semibold uppercase text-[#192E40]">
                       Risco Generalizado: R(τ) = a(1−τ)² + bτ²
                     </span>
                     <button
@@ -748,19 +748,19 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                         setWFp(0);
                         setWFn(0);
                       }}
-                      className="border border-[#8c3b19]/50 bg-[#fbf9f5] px-2 py-0.5 font-mono text-[11px] text-[#8c3b19]"
+                      className="border border-[#8A4935]/50 bg-[#F6F3EB] px-2 py-0.5 font-mono text-[11px] text-[#8A4935]"
                     >
                       Testar Custos Zero (w=0)
                     </button>
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="block">
-                      <span className="font-mono text-[11px] text-[#57534e]">Peso w_FP ≥ 0</span>
-                      <input type="number" min={0} step={0.1} value={wFp} onChange={(e) => setWFp(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono text-xs" />
+                      <span className="text-[11px] text-[#52616A]">Peso w_FP ≥ 0</span>
+                      <input type="number" min={0} step={0.1} value={wFp} onChange={(e) => setWFp(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 font-mono text-xs" />
                     </label>
                     <label className="block">
-                      <span className="font-mono text-[11px] text-[#57534e]">Peso w_FN ≥ 0</span>
-                      <input type="number" min={0} step={0.1} value={wFn} onChange={(e) => setWFn(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono text-xs" />
+                      <span className="text-[11px] text-[#52616A]">Peso w_FN ≥ 0</span>
+                      <input type="number" min={0} step={0.1} value={wFn} onChange={(e) => setWFn(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 font-mono text-xs" />
                     </label>
                   </div>
                 </div>
@@ -768,41 +768,41 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
 
               <div className="min-w-0 lg:col-span-6 space-y-3 text-xs tabular-nums">
                 {!quadraticEval.ok ? (
-                  <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-[#b91c1c]">{quadraticEval.reason}</div>
+                  <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-3 text-[#913E35]">{quadraticEval.reason}</div>
                 ) : (
                   <>
                     <div className="grid gap-2 sm:grid-cols-2">
-                      <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                        <div className="font-mono text-[10px] text-[#57534e]">C(τ), C&apos;(τ) e C&apos;&apos;(τ)</div>
-                        <div className="font-mono text-lg font-semibold text-[#8c3b19]">
+                      <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                        <div className="font-mono text-[10px] text-[#52616A]">C(τ), C&apos;(τ) e C&apos;&apos;(τ)</div>
+                        <div className="font-mono text-lg font-semibold text-[#8A4935]">
                           C = {(quadraticEval.value.syntheticC * 100).toFixed(2)}% ({quadraticEval.value.syntheticC.toFixed(4)})
                         </div>
-                        <div className="font-mono text-[11px] text-[#57534e]">
+                        <div className="font-mono text-[11px] text-[#52616A]">
                           C&apos; = {quadraticEval.value.syntheticDerivativeCPrime.toFixed(4)} · C&apos;&apos; = {quadraticEval.value.syntheticSecondDeriv}
                         </div>
                       </div>
-                      <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                        <div className="font-mono text-[10px] text-[#57534e]">Risco Generalizado R(τ) &amp; Bayes</div>
-                        <div className="font-mono text-base font-semibold text-[#1e3a5f]">
+                      <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+                        <div className="font-mono text-[10px] text-[#52616A]">Risco Generalizado R(τ) &amp; Bayes</div>
+                        <div className="font-mono text-base font-semibold text-[#192E40]">
                           R(τ) = {quadraticEval.value.weightedRiskR.toFixed(4)} · R* = {quadraticEval.value.minRiskRStar.toFixed(4)}
                         </div>
-                        <div className="font-mono text-[11px] text-[#1c1917]">
+                        <div className="font-mono text-[11px] text-[#252A2D]">
                           {quadraticEval.value.optimumNote}
                         </div>
-                        <div className="font-mono text-[11px] text-[#57534e]">
+                        <div className="font-mono text-[11px] text-[#52616A]">
                           Limiar de Bayes p*: {quadraticEval.value.bayesPosteriorThreshold === null ? 'Indefinido (custos iguais a zero)' : quadraticEval.value.bayesPosteriorThreshold.toFixed(4)}
                         </div>
                       </div>
                     </div>
 
                     {/* Tabela completa dos 7 pontos de referência (§6) */}
-                    <div className="overflow-x-auto border border-[#e2ddd3]">
+                    <div className="overflow-x-auto border border-[#D8D0C0]">
                       <table className="w-full border-collapse text-right font-mono text-[11px] tabular-nums">
-                        <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-2.5 py-1.5 text-left font-semibold text-[#1c1917]">
+                        <caption className="border-b border-[#D8D0C0] bg-[#E9E3D5] px-2.5 py-1.5 text-left font-semibold text-[#252A2D]">
                           Tabela Referência Quadrática (§6 — 7 pontos com precisão interna)
                         </caption>
                         <thead>
-                          <tr className="border-b border-[#e2ddd3] text-[#57534e]">
+                          <tr className="border-b border-[#D8D0C0] text-[#52616A]">
                             <th className="px-2 py-1 text-left">τ</th>
                             <th className="px-2 py-1">FP/N = (1−π)(1−τ)²</th>
                             <th className="px-2 py-1">FN/N = πτ²</th>
@@ -810,14 +810,14 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                             <th className="px-2 py-1">R(τ)</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#e2ddd3] bg-white">
+                        <tbody className="divide-y divide-[#D8D0C0] bg-[#FFFEFA]">
                           {quadraticEval.value.referenceTable.map((row) => (
-                            <tr key={row.tau} className={row.tau === 0.42 ? 'bg-[#faf7f1] font-semibold' : ''}>
+                            <tr key={row.tau} className={row.tau === 0.42 ? 'bg-[#F6F3EB] font-semibold' : ''}>
                               <td className="px-2 py-1 text-left">{row.tau}</td>
                               <td className="px-2 py-1">{row.fpOverN.toFixed(4)}</td>
                               <td className="px-2 py-1">{row.fnOverN.toFixed(4)}</td>
-                              <td className="px-2 py-1 text-[#8c3b19]">{row.cTotal.toFixed(4)}</td>
-                              <td className="px-2 py-1 text-[#1e3a5f]">{row.weightedRiskR.toFixed(4)}</td>
+                              <td className="px-2 py-1 text-[#8A4935]">{row.cTotal.toFixed(4)}</td>
+                              <td className="px-2 py-1 text-[#192E40]">{row.weightedRiskR.toFixed(4)}</td>
                             </tr>
                           ))}
                         </tbody>
@@ -832,20 +832,20 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
       </div>
 
       {/* F07 — Estratificação C_q(τ), Superfície λ e Abstenção Seletiva por Contagens */}
-      <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
+      <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-3">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#192E40]">
               F07 · Formalização §7 · Estratificação C_q(τ), Sensibilidade λ e Abstenção Seletiva
             </span>
-            <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
+            <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#192E40]">
               Padronização de Confusão, Minimax (λ = 1 → 9/22) &amp; Cobertura vs. Erro Seletivo
             </h4>
           </div>
           <button
             type="button"
             onClick={() => onNavigateHash('#lab-e')}
-            className="inline-flex items-center gap-1 border border-[#1e3a5f] bg-[#1e3a5f] px-2.5 py-1 font-mono text-xs text-white"
+            className="inline-flex items-center gap-1 border border-[#192E40] bg-[#192E40] px-2.5 py-1 font-mono text-xs text-[#FFFEFA]"
           >
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
             <span>Abrir Lab (e)</span>
@@ -854,61 +854,61 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
 
         <div className="grid gap-4 lg:grid-cols-3 text-xs">
           {/* C_q(τ) estratificado */}
-          <div className="min-w-0 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2.5">
-            <div className="font-mono font-semibold text-[#1e3a5f]">Estratificação C_q(τ) = Σ q(z) C(τ|z)</div>
+          <div className="min-w-0 border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-2.5">
+            <div className="font-mono font-semibold text-[#192E40]">Estratificação C_q(τ) = Σ q(z) C(τ|z)</div>
             <div className="space-y-2">
               {strataCq.map((s, idx) => (
-                <div key={s.name} className="grid grid-cols-3 gap-1.5 bg-white border border-[#e2ddd3] p-2 font-mono text-[11px]">
-                  <div className="col-span-3 font-semibold text-[#1c1917]">{s.name}</div>
-                  <label>q(z) <input type="number" step={0.05} value={s.qWeight} onChange={(e) => setStrataCq((p) => p.map((r, i) => (i === idx ? { ...r, qWeight: Number(e.target.value) } : r)))} className="w-full border border-[#d6d0c4] px-1 py-0.5" /></label>
-                  <label>C₀ <input type="number" step={0.01} value={s.c0} onChange={(e) => setStrataCq((p) => p.map((r, i) => (i === idx ? { ...r, c0: Number(e.target.value) } : r)))} className="w-full border border-[#d6d0c4] px-1 py-0.5" /></label>
-                  <label>C₁ <input type="number" step={0.01} value={s.c1} onChange={(e) => setStrataCq((p) => p.map((r, i) => (i === idx ? { ...r, c1: Number(e.target.value) } : r)))} className="w-full border border-[#d6d0c4] px-1 py-0.5" /></label>
+                <div key={s.name} className="grid grid-cols-3 gap-1.5 bg-[#FFFEFA] border border-[#D8D0C0] p-2 font-mono text-[11px]">
+                  <div className="col-span-3 font-semibold text-[#252A2D]">{s.name}</div>
+                  <label>q(z) <input type="number" step={0.05} value={s.qWeight} onChange={(e) => setStrataCq((p) => p.map((r, i) => (i === idx ? { ...r, qWeight: Number(e.target.value) } : r)))} className="w-full border border-[#D8D0C0] px-1 py-0.5" /></label>
+                  <label>C₀ <input type="number" step={0.01} value={s.c0} onChange={(e) => setStrataCq((p) => p.map((r, i) => (i === idx ? { ...r, c0: Number(e.target.value) } : r)))} className="w-full border border-[#D8D0C0] px-1 py-0.5" /></label>
+                  <label>C₁ <input type="number" step={0.01} value={s.c1} onChange={(e) => setStrataCq((p) => p.map((r, i) => (i === idx ? { ...r, c1: Number(e.target.value) } : r)))} className="w-full border border-[#D8D0C0] px-1 py-0.5" /></label>
                 </div>
               ))}
             </div>
             {!cqEval.ok ? (
-              <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[#b91c1c]">{cqEval.reason}</div>
+              <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-2.5 text-[#913E35]">{cqEval.reason}</div>
             ) : (
-              <div className="border border-[#e2ddd3] bg-white p-2.5 font-mono tabular-nums space-y-1">
+              <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-2.5 font-mono tabular-nums space-y-1">
                 <div>C_q(0) = {(cqEval.value.cq0 * 100).toFixed(2)}% · C_q(1) = {(cqEval.value.cq1 * 100).toFixed(2)}%</div>
-                <div className="font-semibold text-[#8c3b19]">ΔC = C₀ − C₁ = {cqEval.value.deltaC.toFixed(4)}</div>
-                <p className="font-sans text-[11px] text-[#57534e]">{cqEval.value.causalWarning}</p>
+                <div className="font-semibold text-[#8A4935]">ΔC = C₀ − C₁ = {cqEval.value.deltaC.toFixed(4)}</div>
+                <p className="font-sans text-[11px] text-[#52616A]">{cqEval.value.causalWarning}</p>
               </div>
             )}
           </div>
 
           {/* Superfície sintética λ */}
-          <div className="min-w-0 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2.5">
-            <div className="font-mono font-semibold text-[#8c3b19]">Superfície C(τ,λ) &amp; Minimax (λ=1 ⇒ 9/22)</div>
+          <div className="min-w-0 border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-2.5">
+            <div className="font-mono font-semibold text-[#8A4935]">Superfície C(τ,λ) &amp; Minimax (λ=1 ⇒ 9/22)</div>
             <MathFormula latex={String.raw`C(\tau,\lambda)=0{,}42(1-\tau)^2+0{,}58\tau^2+0{,}12\lambda\tau(1-\tau)`} />
             <div className="grid grid-cols-2 gap-2 font-mono text-[11px]">
               <label>
                 τ ∈ [0,1]
-                <input type="number" step={0.01} min={0} max={1} value={Number(sensTau.toFixed(4))} onChange={(e) => setSensTau(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                <input type="number" step={0.01} min={0} max={1} value={Number(sensTau.toFixed(4))} onChange={(e) => setSensTau(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
               </label>
               <label>
                 λ ∈ [0,1]
-                <input type="number" step={0.05} min={0} max={1} value={sensLambda} onChange={(e) => setSensLambda(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
+                <input type="number" step={0.05} min={0} max={1} value={sensLambda} onChange={(e) => setSensLambda(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" />
               </label>
             </div>
             {sensEval.ok ? (
-              <div className="border border-[#e2ddd3] bg-white p-2.5 font-mono tabular-nums space-y-1 text-[11px]">
+              <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-2.5 font-mono tabular-nums space-y-1 text-[11px]">
                 <div>C(τ,λ) = <strong>{sensEval.value.surfaceValue.toFixed(6)}</strong></div>
                 <div>Ótimo p/ λ atual: τ* = <strong>{sensEval.value.optimalTauForLambda.toFixed(6)}</strong></div>
-                <div className="text-[#1e3a5f] font-semibold">
+                <div className="text-[#192E40] font-semibold">
                   Minimax (λ=1): τ_minimax = {sensEval.value.minimaxTau.toFixed(6)} (= 9/22)
                 </div>
-                <p className="font-sans text-[#57534e]">λ é parâmetro de sensibilidade sintético, não confundimento estimado.</p>
+                <p className="font-sans text-[#52616A]">λ é parâmetro de sensibilidade sintético, não confundimento estimado.</p>
               </div>
             ) : (
-              <div className="text-[#b91c1c]">{sensEval.reason}</div>
+              <div className="text-[#913E35]">{sensEval.reason}</div>
             )}
           </div>
 
           {/* Abstenção Seletiva por Contagens */}
-          <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2.5">
+          <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-1">
-              <span className="font-mono font-semibold text-[#1c1917]">Abstenção Seletiva (Q vs Erro)</span>
+              <span className="font-semibold text-[#252A2D]">Abstenção Seletiva (Q vs Erro)</span>
               <button
                 type="button"
                 onClick={() => {
@@ -916,25 +916,25 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                   setAbsClassified(0);
                   setAbsAbstained(25);
                 }}
-                className="border border-[#8c3b19]/50 bg-white px-2 py-0.5 font-mono text-[10px] text-[#8c3b19]"
+                className="border border-[#8A4935]/50 bg-[#FFFEFA] px-2 py-0.5 font-mono text-[10px] text-[#8A4935]"
               >
                 Testar Cobertura Q = 0
               </button>
             </div>
             <div className="grid grid-cols-3 gap-1.5 font-mono text-[11px]">
-              <label>Erros <input type="number" min={0} value={absErrors} onChange={(e) => setAbsErrors(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-1.5 py-1" /></label>
-              <label>Classif. <input type="number" min={0} value={absClassified} onChange={(e) => setAbsClassified(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-1.5 py-1" /></label>
-              <label>Abstenç. <input type="number" min={0} value={absAbstained} onChange={(e) => setAbsAbstained(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-1.5 py-1" /></label>
+              <label>Erros <input type="number" min={0} value={absErrors} onChange={(e) => setAbsErrors(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-1.5 py-1" /></label>
+              <label>Classif. <input type="number" min={0} value={absClassified} onChange={(e) => setAbsClassified(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-1.5 py-1" /></label>
+              <label>Abstenç. <input type="number" min={0} value={absAbstained} onChange={(e) => setAbsAbstained(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-1.5 py-1" /></label>
             </div>
             {!abstentionEval.ok ? (
-              <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[#b91c1c]">{abstentionEval.reason}</div>
+              <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-2.5 text-[#913E35]">{abstentionEval.reason}</div>
             ) : (
-              <div className="border border-[#e2ddd3] bg-white p-2.5 font-mono tabular-nums space-y-1 text-[11px]">
+              <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-2.5 font-mono tabular-nums space-y-1 text-[11px]">
                 <div>Cobertura Q = <strong>{(abstentionEval.value.coverageQ * 100).toFixed(2)}%</strong></div>
-                <div className="font-semibold text-[#8c3b19]">
+                <div className="font-semibold text-[#8A4935]">
                   Erro seletivo = {abstentionEval.value.selectiveError === null ? 'Indefinido' : `${(abstentionEval.value.selectiveError * 100).toFixed(2)}%`}
                 </div>
-                <p className="font-sans text-[#57534e]">{abstentionEval.value.statusNote}</p>
+                <p className="font-sans text-[#52616A]">{abstentionEval.value.statusNote}</p>
               </div>
             )}
           </div>
@@ -942,13 +942,13 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
       </div>
 
       {/* Vetor das 8 Dimensões da Confusão */}
-      <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
+      <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#D8D0C0] pb-3">
           <div>
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#192E40]">
               Vetor multidimensional das oito dimensões da confusão
             </span>
-            <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
+            <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#192E40]">
               Preservação das oito dimensões sem preencher valores ausentes por zero nem somar unidades incompatíveis
             </h4>
           </div>
@@ -964,10 +964,10 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
           </div>
         </div>
 
-        <div className="overflow-x-auto border border-[#e2ddd3]">
+        <div className="overflow-x-auto border border-[#D8D0C0]">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
+              <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold uppercase text-[#252A2D]">
                 <th className="px-3 py-2">Dimensão</th>
                 <th className="px-3 py-2">Medida (vazio = ausente)</th>
                 <th className="px-3 py-2">Peso</th>
@@ -976,10 +976,10 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                 <th className="px-3 py-2">Limitação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e2ddd3] bg-white">
+            <tbody className="divide-y divide-[#D8D0C0] bg-[#FFFEFA]">
               {dimensions.map((d) => (
                 <tr key={d.id}>
-                  <td className="px-3 py-2 align-top font-semibold text-[#1c1917] whitespace-nowrap">{d.name}</td>
+                  <td className="px-3 py-2 align-top font-semibold text-[#252A2D] whitespace-nowrap">{d.name}</td>
                   <td className="px-3 py-2 align-top">
                     <input
                       type="number"
@@ -987,7 +987,7 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                       placeholder="Ausente"
                       value={d.measure === null ? '' : String(d.measure)}
                       onChange={(e) => updateDimensionMeasure(d.id, e.target.value)}
-                      className="w-36 border border-[#d6d0c4] bg-[#fbf9f5] px-2 py-1 text-xs tabular-nums"
+                      className="w-36 border border-[#D8D0C0] bg-[#F6F3EB] px-2 py-1 text-xs tabular-nums"
                     />
                   </td>
                   <td className="px-3 py-2 align-top">
@@ -998,27 +998,27 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                       max={1}
                       value={weights[d.id]}
                       onChange={(e) => setWeights((prev) => ({ ...prev, [d.id]: Number(e.target.value) }))}
-                      className="w-20 border border-[#d6d0c4] bg-white px-2 py-1 text-xs tabular-nums"
+                      className="w-20 border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1 text-xs tabular-nums"
                     />
                   </td>
-                  <td className="px-3 py-2 align-top text-[#292524]">
-                    <div className="text-[11px] font-medium text-[#57534e]">{d.unit}</div>
+                  <td className="px-3 py-2 align-top text-[#252A2D]">
+                    <div className="text-[11px] font-medium text-[#52616A]">{d.unit}</div>
                     <div className="mt-0.5">{d.evidence}</div>
                   </td>
                   <td className="px-3 py-2 align-top text-[11px] whitespace-nowrap">
                     <span
                       className={
                         d.epistemicState === 'CALCULADO'
-                          ? 'text-[#166534] font-semibold'
+                          ? 'text-[#365B49] font-semibold'
                           : d.epistemicState === 'OBSERVADO'
-                            ? 'text-[#1e3a5f] font-semibold'
-                            : 'text-[#8c3b19] font-semibold'
+                            ? 'text-[#192E40] font-semibold'
+                            : 'text-[#8A4935] font-semibold'
                       }
                     >
                       {formatEpistemicLabel(d.epistemicState)}
                     </span>
                   </td>
-                  <td className="px-3 py-2 align-top text-[#57534e]">{d.limitation}</td>
+                  <td className="px-3 py-2 align-top text-[#52616A]">{d.limitation}</td>
                 </tr>
               ))}
             </tbody>
@@ -1026,22 +1026,22 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
         </div>
 
         {!vector8Eval.ok ? (
-          <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-xs text-[#b91c1c]">
+          <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-3 text-xs text-[#913E35]">
             {formatScientificErrorMessage(vector8Eval.reason)}
           </div>
         ) : (
           <div
             className={`border p-4 text-xs flex flex-wrap items-center justify-between gap-3 ${
               vector8Eval.value.aggregationStatus === 'AGREGADO_SOB_CONTRATO'
-                ? 'border-[#166534]/40 bg-[#f0fdf4] text-[#166534]'
-                : 'border-[#8c3b19]/30 bg-[#fbf9f5] text-[#1c1917]'
+                ? 'border-[#365B49]/40 bg-[#EFF5F2] text-[#365B49]'
+                : 'border-[#8A4935]/30 bg-[#F6F3EB] text-[#252A2D]'
             }`}
           >
             <div className="flex items-start gap-2 max-w-3xl">
               {vector8Eval.value.aggregationStatus === 'AGREGADO_SOB_CONTRATO' ? (
                 <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               ) : (
-                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#8c3b19]" aria-hidden="true" />
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#8A4935]" aria-hidden="true" />
               )}
               <div>
                 <div className="font-semibold">
@@ -1064,20 +1064,20 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
       </div>
 
       {/* Comparador S0 vs S1 & Curvas Comparativas Sintéticas de 11 Pontos (Parte II §7.4 & §8) */}
-      <div className="border border-[#e2ddd3] bg-white p-5 space-y-5">
-        <div className="border-b border-[#e2ddd3] pb-3">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+      <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-5">
+        <div className="border-b border-[#D8D0C0] pb-3">
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#8A4935]">
             Parte II §7.4 &amp; §8 · Comparador S₀ vs S₁ &amp; Curvas Comparativas Sintéticas (11 Pontos)
           </span>
-          <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
+          <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#192E40]">
             Trava de Comparabilidade ΔS = S₀ − S₁ e Ilustração Sintética C₀ (Convencional) vs. C₁ (Ajustado)
           </h4>
         </div>
 
         {/* S0 vs S1 */}
-        <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-3 text-xs">
+        <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-4 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono font-semibold text-[#1e3a5f]">
+            <span className="font-semibold text-[#192E40]">
               Comparador S₀ (antes) vs S₁ (após ajuste)
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -1089,7 +1089,7 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                   setSampleSig0('amostra_2024_N4');
                   setSampleSig1('amostra_2024_N4');
                 }}
-                className="border border-[#d6d0c4] bg-white px-2.5 py-1 font-mono text-[11px] hover:border-[#1e3a5f]"
+                className="border border-[#D8D0C0] bg-[#FFFEFA] px-2.5 py-1 font-mono text-[11px] hover:border-[#192E40]"
               >
                 Escalas/Amostras Comparáveis
               </button>
@@ -1099,7 +1099,7 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                   setScale0('z-MAD');
                   setScale1('percentil_bruto');
                 }}
-                className="border border-[#8c3b19]/50 bg-white px-2.5 py-1 font-mono text-[11px] text-[#8c3b19]"
+                className="border border-[#8A4935]/50 bg-[#FFFEFA] px-2.5 py-1 font-mono text-[11px] text-[#8A4935]"
               >
                 Simular Escalas Incompatíveis (Bloqueia ΔS)
               </button>
@@ -1108,30 +1108,30 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
 
           <div className="grid gap-3 md:grid-cols-2 font-mono text-[11px]">
             <div className="grid gap-2 sm:grid-cols-2">
-              <label className="min-w-0">S₀ escores <input type="text" value={s0Str} onChange={(e) => setS0Str(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></label>
-              <label className="min-w-0">S₁ escores <input type="text" value={s1Str} onChange={(e) => setS1Str(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></label>
+              <label className="min-w-0">S₀ escores <input type="text" value={s0Str} onChange={(e) => setS0Str(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></label>
+              <label className="min-w-0">S₁ escores <input type="text" value={s1Str} onChange={(e) => setS1Str(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></label>
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
-              <label className="min-w-0">Escala S₀ / S₁ <div className="mt-1 grid grid-cols-2 gap-1.5"><input type="text" value={scale0} onChange={(e) => setScale0(e.target.value)} className="min-w-0 w-full border border-[#d6d0c4] bg-white px-2 py-1" /><input type="text" value={scale1} onChange={(e) => setScale1(e.target.value)} className="min-w-0 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></div></label>
-              <label className="min-w-0">Amostra S₀ / S₁ <div className="mt-1 grid grid-cols-2 gap-1.5"><input type="text" value={sampleSig0} onChange={(e) => setSampleSig0(e.target.value)} className="min-w-0 w-full border border-[#d6d0c4] bg-white px-2 py-1" /><input type="text" value={sampleSig1} onChange={(e) => setSampleSig1(e.target.value)} className="min-w-0 w-full border border-[#d6d0c4] bg-white px-2 py-1" /></div></label>
+              <label className="min-w-0">Escala S₀ / S₁ <div className="mt-1 grid grid-cols-2 gap-1.5"><input type="text" value={scale0} onChange={(e) => setScale0(e.target.value)} className="min-w-0 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /><input type="text" value={scale1} onChange={(e) => setScale1(e.target.value)} className="min-w-0 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></div></label>
+              <label className="min-w-0">Amostra S₀ / S₁ <div className="mt-1 grid grid-cols-2 gap-1.5"><input type="text" value={sampleSig0} onChange={(e) => setSampleSig0(e.target.value)} className="min-w-0 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /><input type="text" value={sampleSig1} onChange={(e) => setSampleSig1(e.target.value)} className="min-w-0 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1" /></div></label>
             </div>
           </div>
 
           {!s0s1Eval.ok ? (
-            <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-[#b91c1c]">{s0s1Eval.reason}</div>
+            <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-3 text-[#913E35]">{s0s1Eval.reason}</div>
           ) : (
-            <div className="border border-[#e2ddd3] bg-white p-3 space-y-2 font-mono text-[11px] tabular-nums">
+            <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-3 space-y-2 font-mono text-[11px] tabular-nums">
               {s0s1Eval.value.deltaSBlocked ? (
-                <div className="text-[#b91c1c] font-semibold">{s0s1Eval.value.blockReason}</div>
+                <div className="text-[#913E35] font-semibold">{s0s1Eval.value.blockReason}</div>
               ) : (
-                <div className="text-[#166534] font-semibold">
+                <div className="text-[#365B49] font-semibold">
                   ΔS = S₀ − S₁ calculado: [{s0s1Eval.value.deltaS?.map((v) => v.toFixed(2)).join(', ')}] · Média |ΔS| = {s0s1Eval.value.meanAbsDeltaS?.toFixed(3)}
                 </div>
               )}
-              <div className="text-[#44403c]">
+              <div className="text-[#252A2D]">
                 S₀ preservado: [{s0s1Eval.value.s0Scores.join(', ')}] · S₁ preservado: [{s0s1Eval.value.s1Scores.join(', ')}]
               </div>
-              <p className="font-sans text-[#8c3b19]">{s0s1Eval.value.warning}</p>
+              <p className="font-sans text-[#8A4935]">{s0s1Eval.value.warning}</p>
             </div>
           )}
         </div>
@@ -1139,50 +1139,70 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
         {/* Curvas Comparativas 11 pontos (SVG + Tabela) */}
         {curve11Eval.ok ? (
           <div className="grid gap-4 lg:grid-cols-12 text-xs">
-            <div className="min-w-0 lg:col-span-6 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2">
+            <div className="min-w-0 lg:col-span-6 border border-[#D8D0C0] bg-[#FFFEFA] p-[16px] space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-semibold text-[#1c1917]">Gráfico comparativo (modelo didático de 11 pontos)</span>
-                <span className="border border-[#8c3b19] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#8c3b19]">
+                <span className="font-semibold text-[#192E40]">Gráfico comparativo (modelo didático de 11 pontos)</span>
+                <span className="border border-[#80521E]/40 bg-[#FAF5EB] px-2 py-0.5 text-[11px] font-semibold text-[#80521E]">
                   {formatProvenanceLabel('SINTÉTICO')}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-4 text-xs">
-                <span className="text-[#8c3b19] font-semibold">― Curva convencional C₀ (mínimo 24,4%)</span>
-                <span className="text-[#1e3a5f] font-semibold">-- Curva ajustada C₁ (mínimo 13,0%)</span>
+                <span className="text-[#8A4935] font-semibold">― Curva convencional C₀ (mínimo 24,4%)</span>
+                <span className="text-[#192E40] font-semibold">-- Curva ajustada C₁ (mínimo 13,0%)</span>
+                <span className="text-[#80683C] font-semibold">│ Limiar mínimo τ* = 0,4</span>
               </div>
               <svg
                 viewBox="0 0 440 215"
                 role="img"
-                aria-label="Curvas comparativas didáticas de 11 pontos: convencional C0 versus ajustada C1"
-                className="w-full border border-[#e2ddd3] bg-white"
+                aria-label="Curvas comparativas didáticas de 11 pontos: convencional C0 versus ajustada C1 com marcação do limiar mínimo τ*"
+                className="w-full border border-[#D8D0C0] bg-[#FFFEFA]"
               >
-                <line x1="54" y1="20" x2="54" y2="180" stroke="#d6d0c4" strokeWidth="1" />
-                <line x1="54" y1="180" x2="415" y2="180" stroke="#d6d0c4" strokeWidth="1" />
-                <text x="16" y="102" textAnchor="middle" transform="rotate(-90 16 102)" fontSize="9" fill="#57534e">
+                <line x1="54" y1="20" x2="54" y2="180" stroke="#252A2D" strokeWidth="1" />
+                <line x1="54" y1="180" x2="415" y2="180" stroke="#252A2D" strokeWidth="1" />
+                <text x="16" y="102" textAnchor="middle" transform="rotate(-90 16 102)" fontSize="9" fill="#52616A">
                   Taxa de confusão C(τ) (%)
                 </text>
                 {[0, 20, 40, 60].map((pct) => {
                   const yPos = 180 - (pct / 65) * 155;
                   return (
                     <g key={pct}>
-                      <line x1="50" y1={yPos} x2="415" y2={yPos} stroke="#f3efe7" strokeWidth="1" />
-                      <text x="46" y={yPos + 4} textAnchor="end" fontSize="9" fill="#57534e">
+                      <line x1="54" y1={yPos} x2="415" y2={yPos} stroke="#D8D0C0" strokeWidth="0.75" />
+                      <text x="46" y={yPos + 4} textAnchor="end" fontSize="9" fill="#52616A">
                         {pct}%
                       </text>
                     </g>
                   );
                 })}
+                {/* Linha vertical discreta em bronze escuro (#80683C) marcando o mínimo ótimo τ* = 0,4 (§25) */}
+                <line
+                  x1={54 + 0.4 * 348}
+                  y1="20"
+                  x2={54 + 0.4 * 348}
+                  y2="180"
+                  stroke="#80683C"
+                  strokeWidth="1.4"
+                  strokeDasharray="4 2"
+                />
+                <text
+                  x={54 + 0.4 * 348 + 5}
+                  y="32"
+                  fontSize="9"
+                  fontWeight="600"
+                  fill="#80683C"
+                >
+                  τ* = 0,4
+                </text>
                 <polyline
                   fill="none"
-                  stroke="#8c3b19"
-                  strokeWidth="2.5"
+                  stroke="#8A4935"
+                  strokeWidth="2.4"
                   points={curve11Eval.value.points
                     .map((p) => `${54 + p.tau * 348},${180 - (p.c0ConventionalPct / 65) * 155}`)
                     .join(' ')}
                 />
                 <polyline
                   fill="none"
-                  stroke="#1e3a5f"
+                  stroke="#192E40"
                   strokeWidth="2.5"
                   strokeDasharray="5 3"
                   points={curve11Eval.value.points
@@ -1191,35 +1211,35 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                 />
                 {curve11Eval.value.points.map((p) => (
                   <g key={p.tau}>
-                    <circle cx={54 + p.tau * 348} cy={180 - (p.c0ConventionalPct / 65) * 155} r="3" fill="#8c3b19" />
-                    <circle cx={54 + p.tau * 348} cy={180 - (p.c1AdjustedPct / 65) * 155} r="3" fill="#1e3a5f" />
+                    <circle cx={54 + p.tau * 348} cy={180 - (p.c0ConventionalPct / 65) * 155} r="3" fill="#8A4935" />
+                    <circle cx={54 + p.tau * 348} cy={180 - (p.c1AdjustedPct / 65) * 155} r="3" fill="#192E40" />
                   </g>
                 ))}
-                <text x="235" y="202" textAnchor="middle" fontSize="10" fill="#57534e">Limiar de decisão τ ∈ [0,0 ; 1,0]</text>
+                <text x="235" y="202" textAnchor="middle" fontSize="10" fill="#52616A">Limiar de decisão τ ∈ [0,0 ; 1,0]</text>
               </svg>
-              <p className="text-[11px] text-[#8c3b19]">{curve11Eval.value.causalDisclaimer}</p>
+              <p className="text-[11px] text-[#8A4935]">{curve11Eval.value.causalDisclaimer}</p>
             </div>
 
-            <div className="min-w-0 lg:col-span-6 overflow-x-auto border border-[#e2ddd3]">
+            <div className="min-w-0 lg:col-span-6 overflow-x-auto border border-[#D8D0C0]">
               <table className="w-full border-collapse text-right font-mono text-[11px] tabular-nums">
-                <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left text-xs font-semibold text-[#1c1917]">
+                <caption className="border-b border-[#D8D0C0] bg-[#E9E3D5] px-3 py-2 text-left text-xs font-semibold text-[#252A2D]">
                   Tabela de 11 pontos (modelo didático: τ = 0,0 a 1,0)
                 </caption>
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] text-[#57534e]">
+                  <tr className="border-b border-[#D8D0C0] text-[#52616A]">
                     <th className="px-2.5 py-1 text-left">τ</th>
                     <th className="px-2.5 py-1">C₀ (%)</th>
                     <th className="px-2.5 py-1">C₁ (%)</th>
                     <th className="px-2.5 py-1">ΔC = C₀ − C₁ (%)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e2ddd3] bg-white">
+                <tbody className="divide-y divide-[#D8D0C0] bg-[#FFFEFA]">
                   {curve11Eval.value.points.map((pt) => (
-                    <tr key={pt.tau} className={pt.tau === 0.4 ? 'bg-[#faf7f1] font-semibold' : ''}>
+                    <tr key={pt.tau} className={pt.tau === 0.4 ? 'bg-[#F6F3EB] font-semibold' : ''}>
                       <td className="px-2.5 py-1 text-left">{pt.tau.toFixed(1)}</td>
-                      <td className="px-2.5 py-1 text-[#8c3b19]">{pt.c0ConventionalPct.toFixed(1)}</td>
-                      <td className="px-2.5 py-1 text-[#1e3a5f]">{pt.c1AdjustedPct.toFixed(1)}</td>
-                      <td className="px-2.5 py-1 font-semibold text-[#166534]">
+                      <td className="px-2.5 py-1 text-[#8A4935]">{pt.c0ConventionalPct.toFixed(1)}</td>
+                      <td className="px-2.5 py-1 text-[#192E40]">{pt.c1AdjustedPct.toFixed(1)}</td>
+                      <td className="px-2.5 py-1 font-semibold text-[#365B49]">
                         {pt.deltaCPct >= 0 ? '+' : ''}{pt.deltaCPct.toFixed(1)}
                       </td>
                     </tr>

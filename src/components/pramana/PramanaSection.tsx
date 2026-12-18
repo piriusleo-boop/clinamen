@@ -5,6 +5,7 @@ import { PramanaMetamatrixTable } from './PramanaMetamatrixTable';
 import { PramanaModulesWorkbench, type PramanaModuleKey } from './PramanaModulesWorkbench';
 import { PramanaWorkflowPanel } from './PramanaWorkflowPanel';
 import { PramanaAppendicesAndCoverage } from './PramanaAppendicesAndCoverage';
+import { HellenicMeanderFrieze } from '../HellenicGeometry';
 
 export type PramanaTabKey = 'report' | 'metamatrix' | 'modules' | 'workflow' | 'appendices';
 
@@ -109,19 +110,21 @@ export function PramanaSection({
     <section
       id="pramana"
       aria-labelledby="pramana-heading"
-      className="scroll-mt-24 space-y-6 border-t-2 border-[#1e3a5f] pt-8"
+      className="scroll-mt-24 space-y-[21px] pt-[8px]"
     >
+      <HellenicMeanderFrieze className="mb-[8px]" />
+
       {/* Cabeçalho da seção de Formalização Matemática e Estatística */}
-      <header className="border border-[#e2ddd3] bg-white p-5 sm:p-6 space-y-4">
+      <header className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[21px] sm:p-[34px] space-y-[16px]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#1e3a5f]">
+          <div className="min-w-0 flex-1 space-y-[8px]">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#29465B]">
               Fundamentação formal e verificação matemática · Referência de {PRAMANA_SOURCE_MANIFEST.referenceDate}
             </p>
-            <h2 id="pramana-heading" className="font-serif text-3xl font-semibold text-[#1c1917]">
+            <h2 id="pramana-heading" className="font-serif text-3xl font-semibold text-[#192E40] sm:text-4xl">
               Formalização matemática e estatística
             </h2>
-            <p className="text-sm leading-relaxed text-[#44403c]">
+            <p className="text-sm leading-relaxed text-[#252A2D]">
               Síntese formal dos fundamentos de teoria da informação, lógica, qualidade de dados, combinatória,
               álgebra matricial, estatística, probabilidade condicional, cálculo e decisão sob incerteza aplicados à
               análise do confundimento.
@@ -133,8 +136,8 @@ export function PramanaSection({
             onClick={() => onMarkVisited('pramana')}
             className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
               isVisited
-                ? 'border-[#166534]/40 bg-[#f0fdf4] text-[#166534]'
-                : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c] hover:border-[#8c3b19]'
+                ? 'border-[#365B49]/40 bg-[#EFF5F2] text-[#365B49]'
+                : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#29465B]'
             }`}
           >
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -143,10 +146,10 @@ export function PramanaSection({
         </div>
 
         {/* Nota metodológica de escopo e revisão humana */}
-        <div className="flex items-start gap-2.5 border border-[#8c3b19]/30 bg-[#fef2f2]/60 px-4 py-3 text-xs text-[#1c1917]">
-          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8c3b19]" aria-hidden="true" />
+        <div className="flex items-start gap-2.5 border border-[#8A4935]/30 bg-[#FAF5EB] px-[16px] py-[13px] text-xs text-[#252A2D]">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8A4935]" aria-hidden="true" />
           <div className="leading-relaxed">
-            <strong className="text-[#8c3b19]">Escopo metodológico:</strong> os 17 módulos interativos operam sobre
+            <strong className="text-[#8A4935]">Escopo metodológico:</strong> os 17 módulos interativos operam sobre
             exemplos didáticos e demonstrações determinísticas. A aplicação destes instrumentos a decisões práticas ou
             avaliações de políticas públicas reais exige revisão humana qualificada e dados primários verificados.
           </div>
@@ -155,7 +158,7 @@ export function PramanaSection({
         {/* Sub-navegação interna */}
         <nav
           aria-label="Subseções de formalização matemática e estatística"
-          className="flex flex-wrap gap-1.5 border-t border-[#e2ddd3] pt-3"
+          className="flex flex-wrap gap-[8px] border-t border-[#D8D0C0] pt-[13px]"
         >
           {TABS.map((tab) => {
             const active = activeTab === tab.key;
@@ -167,8 +170,8 @@ export function PramanaSection({
                 onClick={() => onSelectTab(tab.key)}
                 className={`border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-[#8c3b19] bg-[#8c3b19] text-white'
-                    : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#1c1917] hover:border-[#8c3b19]'
+                    ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]'
+                    : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#29465B] hover:text-[#192E40]'
                 }`}
               >
                 {tab.label}

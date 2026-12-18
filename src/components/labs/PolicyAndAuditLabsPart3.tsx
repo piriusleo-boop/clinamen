@@ -97,21 +97,21 @@ export function LabAttAndEValue() {
       />
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
-          <h4 className="font-semibold text-[#57534e]">
+        <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3 text-xs">
+          <h4 className="font-semibold text-[#52616A]">
             Intervalo de identificação parcial (D_obs = ATT + B)
           </h4>
           <div className="grid grid-cols-3 gap-2">
-            <label>D_obs <input type="number" step={0.05} value={dObs} onChange={(e) => setDObs(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-            <label>b_min <input type="number" step={0.05} value={bMin} onChange={(e) => setBMin(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-            <label>b_max <input type="number" step={0.05} value={bMax} onChange={(e) => setBMax(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+            <label>D_obs <input type="number" step={0.05} value={dObs} onChange={(e) => setDObs(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+            <label>b_min <input type="number" step={0.05} value={bMin} onChange={(e) => setBMin(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+            <label>b_max <input type="number" step={0.05} value={bMax} onChange={(e) => setBMax(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
           </div>
           {attCalc.ok ? (
-            <div className="border-t border-[#e2ddd3] pt-3 space-y-1.5">
-              <div className="text-sm font-semibold text-[#1c1917] tabular-nums">
+            <div className="border-t border-[#D8D0C0] pt-3 space-y-1.5">
+              <div className="text-sm font-semibold text-[#252A2D] tabular-nums">
                 ATT ∈ [{attCalc.value.attLower.toFixed(3)}, {attCalc.value.attUpper.toFixed(3)}]
               </div>
-              <div className={`font-medium ${attCalc.value.crossesZero ? 'text-[#b91c1c]' : 'text-[#166534]'}`}>
+              <div className={`font-medium ${attCalc.value.crossesZero ? 'text-[#913E35]' : 'text-[#365B49]'}`}>
                 {attCalc.value.crossesZero
                   ? 'Sinal indeterminado: o intervalo contém o zero, de modo que não é possível descartar efeito nulo ou negativo.'
                   : 'Sinal preservado dentro dos limites informados para o viés B.'}
@@ -120,8 +120,8 @@ export function LabAttAndEValue() {
           ) : null}
         </div>
 
-        <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
-          <h4 className="font-semibold text-[#57534e]">
+        <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3 text-xs">
+          <h4 className="font-semibold text-[#52616A]">
             Sensibilidade a confundimento não observado (valor-E)
           </h4>
           <div className="grid grid-cols-2 gap-2">
@@ -130,7 +130,7 @@ export function LabAttAndEValue() {
               <select
                 value={eValueMetric}
                 onChange={(e) => setEValueMetric(e.target.value as EValueMetricKind)}
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
               >
                 <option value="RR">Razão de risco (RR ≥ 1)</option>
                 <option value="AUC">Área sob a curva (não aplicável)</option>
@@ -143,20 +143,20 @@ export function LabAttAndEValue() {
                 <label htmlFor="eval-rr">Valor de RR (≥ 1)</label>
                 <span className="font-semibold tabular-nums">{rr.toFixed(2)}</span>
               </div>
-              <input id="eval-rr" type="range" min={1} max={5} step={0.1} value={rr} onChange={(e) => setRr(Number(e.target.value))} className="mt-2.5 w-full accent-[#1e3a5f]" />
+              <input id="eval-rr" type="range" min={1} max={5} step={0.1} value={rr} onChange={(e) => setRr(Number(e.target.value))} className="mt-2.5 w-full accent-[#192E40]" />
             </div>
           </div>
           {eValCalc.ok ? (
-            <div className="border-t border-[#e2ddd3] pt-3">
-              <div className="text-sm font-semibold text-[#1e3a5f] tabular-nums">
+            <div className="border-t border-[#D8D0C0] pt-3">
+              <div className="text-sm font-semibold text-[#192E40] tabular-nums">
                 Valor-E = {eValCalc.value.eValue.toFixed(6)}
               </div>
-              <p className="mt-1 leading-relaxed text-[#44403c]">
+              <p className="mt-1 leading-relaxed text-[#252A2D]">
                 Um confundidor não observado precisaria associar-se tanto à intervenção quanto ao desfecho com razão de risco de pelo menos {eValCalc.value.eValue.toFixed(2)} para explicar integralmente a associação observada. Esse número não prova ausência de viés.
               </p>
             </div>
           ) : (
-            <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[11px] text-[#991b1b]">
+            <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-2.5 text-[11px] text-[#913E35]">
               {formatScientificErrorMessage(eValCalc.reason)}
             </div>
           )}
@@ -164,31 +164,31 @@ export function LabAttAndEValue() {
       </div>
 
       {/* Viés por variável omitida e decomposição do erro quadrático médio */}
-      <div className="mt-6 border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-          <h4 className="font-semibold text-[#1c1917]">
+      <div className="mt-6 border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D0C0] pb-2">
+          <h4 className="font-semibold text-[#252A2D]">
             Viés por variável omitida e erro quadrático médio (EQM = Variância + Viés²)
           </h4>
-          <span className="text-[11px] text-[#57534e]">
+          <span className="text-[11px] text-[#52616A]">
             Exemplo sintético: β = 2, γ = 4, Cov/Var = 0,75 → viés = 3 e β̃ = 5
           </span>
         </div>
         <div className="grid gap-3 sm:grid-cols-5">
-          <label>β real <input type="number" step={0.5} value={betaTrue} onChange={(e) => setBetaTrue(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label>γ (efeito de Z) <input type="number" step={0.5} value={gammaZ} onChange={(e) => setGammaZ(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label>Cov(A, Z) <input type="number" step={0.05} value={covAZ} onChange={(e) => setCovAZ(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label>Var(A) &gt; 0 <input type="number" step={0.1} value={varA} onChange={(e) => setVarA(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label>Variância do estimador <input type="number" step={0.05} min={0} value={estVar} onChange={(e) => setEstVar(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+          <label>β real <input type="number" step={0.5} value={betaTrue} onChange={(e) => setBetaTrue(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label>γ (efeito de Z) <input type="number" step={0.5} value={gammaZ} onChange={(e) => setGammaZ(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label>Cov(A, Z) <input type="number" step={0.05} value={covAZ} onChange={(e) => setCovAZ(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label>Var(A) &gt; 0 <input type="number" step={0.1} value={varA} onChange={(e) => setVarA(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label>Variância do estimador <input type="number" step={0.05} min={0} value={estVar} onChange={(e) => setEstVar(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
         </div>
         {ovbCalc.ok ? (
-          <div className="grid gap-3 border-t border-[#e2ddd3] pt-3 sm:grid-cols-4 tabular-nums">
-            <div><span className="block text-[#78716c]">Razão Cov(A,Z)/Var(A)</span><strong>{ovbCalc.value.covRatio.toFixed(4)}</strong></div>
-            <div><span className="block text-[#78716c]">Viés por omissão</span><strong className="text-[#8c3b19]">{ovbCalc.value.omittedBias.toFixed(4)}</strong></div>
-            <div><span className="block text-[#78716c]">Coeficiente aparente (β̃)</span><strong className="text-[#1e3a5f]">{ovbCalc.value.betaApparent.toFixed(4)}</strong></div>
-            <div><span className="block text-[#78716c]">EQM = Var + Viés²</span><strong>{ovbCalc.value.mse?.toFixed(4)}</strong></div>
+          <div className="grid gap-3 border-t border-[#D8D0C0] pt-3 sm:grid-cols-4 tabular-nums">
+            <div><span className="block text-[#52616A]">Razão Cov(A,Z)/Var(A)</span><strong>{ovbCalc.value.covRatio.toFixed(4)}</strong></div>
+            <div><span className="block text-[#52616A]">Viés por omissão</span><strong className="text-[#8A4935]">{ovbCalc.value.omittedBias.toFixed(4)}</strong></div>
+            <div><span className="block text-[#52616A]">Coeficiente aparente (β̃)</span><strong className="text-[#192E40]">{ovbCalc.value.betaApparent.toFixed(4)}</strong></div>
+            <div><span className="block text-[#52616A]">EQM = Var + Viés²</span><strong>{ovbCalc.value.mse?.toFixed(4)}</strong></div>
           </div>
         ) : null}
-        <p className="text-[11px] leading-relaxed text-[#57534e]">
+        <p className="text-[11px] leading-relaxed text-[#52616A]">
           Aumentar o tamanho da amostra reduz a variância do estimador, mas não elimina o viés estrutural causado pela omissão de confundidores.
         </p>
       </div>
@@ -253,7 +253,7 @@ export function LabIcerNmb() {
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <button type="button" onClick={reset} className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs hover:border-[#8c3b19]">
+        <button type="button" onClick={reset} className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs hover:border-[#8A4935]">
           Exemplo ilustrativo (R$ 10 mil real vs. R$ 5 mil aparente)
         </button>
         <button
@@ -262,31 +262,31 @@ export function LabIcerNmb() {
             setDeltaEffectCausal(0);
             setBiasB(100);
           }}
-          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#8c3b19] hover:border-[#8c3b19]"
+          className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs text-[#8A4935] hover:border-[#8A4935]"
         >
           Simular efeito real nulo (denominador zero)
         </button>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="grid grid-cols-2 gap-3 border border-[#e2ddd3] bg-white p-4 text-xs">
-          <label>Custo incremental ΔC (R$) <input type="number" step={50000} value={deltaCost} onChange={(e) => setDeltaCost(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label>Efeito causal real ΔE <input type="number" step={10} value={deltaEffectCausal} onChange={(e) => setDeltaEffectCausal(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label>Viés no efeito (B) <input type="number" step={10} value={biasB} onChange={(e) => setBiasB(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label>Limiar λ (R$/unidade) <input type="number" step={1000} min={0} value={lambdaWtp} onChange={(e) => setLambdaWtp(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-          <label className="col-span-2">Viés de custo B_c (R$) <input type="number" step={10000} value={costBiasBc} onChange={(e) => setCostBiasBc(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+        <div className="grid grid-cols-2 gap-3 border border-[#D8D0C0] bg-[#FFFEFA] p-4 text-xs">
+          <label>Custo incremental ΔC (R$) <input type="number" step={50000} value={deltaCost} onChange={(e) => setDeltaCost(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label>Efeito causal real ΔE <input type="number" step={10} value={deltaEffectCausal} onChange={(e) => setDeltaEffectCausal(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label>Viés no efeito (B) <input type="number" step={10} value={biasB} onChange={(e) => setBiasB(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label>Limiar λ (R$/unidade) <input type="number" step={1000} min={0} value={lambdaWtp} onChange={(e) => setLambdaWtp(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+          <label className="col-span-2">Viés de custo B_c (R$) <input type="number" step={10000} value={costBiasBc} onChange={(e) => setCostBiasBc(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
         </div>
 
-        <div className="border border-[#e2ddd3] bg-white p-4">
+        <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4">
           {calc.ok ? (
             <table className="w-full border-collapse text-left text-xs tabular-nums">
-              <caption className="border-b border-[#e2ddd3] pb-2 text-left font-semibold text-[#1c1917]">
+              <caption className="border-b border-[#D8D0C0] pb-2 text-left font-semibold text-[#252A2D]">
                 Comparação entre avaliação causal real e estimativa contaminada por viés
               </caption>
-              <tbody className="divide-y divide-[#e2ddd3]">
+              <tbody className="divide-y divide-[#D8D0C0]">
                 <tr>
                   <td className="py-1.5">ICER causal real (ΔC / ΔE_causal)</td>
-                  <td className="py-1.5 text-right font-semibold text-[#1e3a5f]">
+                  <td className="py-1.5 text-right font-semibold text-[#192E40]">
                     {calc.value.icerCausal !== null
                       ? `R$ ${calc.value.icerCausal.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`
                       : 'Indefinido'}
@@ -294,7 +294,7 @@ export function LabIcerNmb() {
                 </tr>
                 <tr>
                   <td className="py-1.5">ICER observado aparente</td>
-                  <td className="py-1.5 text-right font-semibold text-[#8c3b19]">
+                  <td className="py-1.5 text-right font-semibold text-[#8A4935]">
                     {calc.value.icerObs !== null
                       ? `R$ ${calc.value.icerObs.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}`
                       : 'Indefinido'}
@@ -312,9 +312,9 @@ export function LabIcerNmb() {
                     R$ {calc.value.nmbObs.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
                   </td>
                 </tr>
-                <tr className="bg-[#faf7f1] font-semibold">
-                  <td className="py-2 text-[#b91c1c]">Distorção monetária introduzida pelo viés</td>
-                  <td className="py-2 text-right text-[#b91c1c]">
+                <tr className="bg-[#F6F3EB] font-semibold">
+                  <td className="py-2 text-[#913E35]">Distorção monetária introduzida pelo viés</td>
+                  <td className="py-2 text-right text-[#913E35]">
                     R$ {calc.value.nmbDistortion.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
                   </td>
                 </tr>
@@ -396,8 +396,8 @@ export function LabPicsSeries() {
       />
 
       {/* Demonstração passo a passo do crescimento percentual (§11) */}
-      <div className="mb-6 border border-[#e2ddd3] bg-white p-4">
-        <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
+      <div className="mb-6 border border-[#D8D0C0] bg-[#FFFEFA] p-4">
+        <h4 className="font-serif text-lg font-semibold text-[#192E40]">
           Desenvolvimento passo a passo do crescimento percentual (2022–2024)
         </h4>
         <MathFormula
@@ -410,19 +410,19 @@ export function LabPicsSeries() {
       <div className="grid min-w-0 gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-7">
           {seriesCalc.ok ? (
-            <div className="overflow-x-auto border border-[#e2ddd3] bg-white p-4">
+            <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA] p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h4 className="text-xs font-semibold text-[#1c1917]">
+                <h4 className="text-xs font-semibold text-[#252A2D]">
                   Evolução anual de procedimentos registrados ({seriesCalc.value.points[0].year}–{seriesCalc.value.points[seriesCalc.value.points.length - 1].year})
                 </h4>
-                <span className="text-xs font-semibold text-[#1e3a5f] tabular-nums">
+                <span className="text-xs font-semibold text-[#192E40] tabular-nums">
                   Crescimento acumulado: +{seriesCalc.value.cumulativeGrowthPct.toFixed(2)}%
                 </span>
               </div>
 
-              <div className="border border-[#ece7dc] bg-[#fbf9f5] p-2">
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
-                  <span className="font-semibold text-[#1c1917]">Procedimentos anuais registrados nas PICS</span>
+              <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-[10px]">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#52616A]">
+                  <span className="font-semibold text-[#192E40]">Procedimentos anuais registrados nas PICS</span>
                   <span>Unidade: número de procedimentos · Origem: {provenance === 'DOCUMENTAL' ? 'série documental' : 'valores editados nesta sessão'}</span>
                 </div>
                 <svg
@@ -431,8 +431,19 @@ export function LabPicsSeries() {
                   aria-label="Gráfico de barras da série anual de procedimentos registrados nas PICS"
                   className="h-auto w-full"
                 >
-                  <line x1="40" y1="20" x2="40" y2="136" stroke="#a8a29e" strokeWidth="1" />
-                  <line x1="40" y1="136" x2="440" y2="136" stroke="#a8a29e" strokeWidth="1" />
+                  {[0.5, 1].map((frac) => (
+                    <line
+                      key={frac}
+                      x1="40"
+                      y1={136 - frac * 100}
+                      x2="440"
+                      y2={136 - frac * 100}
+                      stroke="#D8D0C0"
+                      strokeWidth="0.75"
+                    />
+                  ))}
+                  <line x1="40" y1="20" x2="40" y2="136" stroke="#252A2D" strokeWidth="1" />
+                  <line x1="40" y1="136" x2="440" y2="136" stroke="#252A2D" strokeWidth="1" />
                   {seriesCalc.value.points.map((r, i) => {
                     const barW = Math.min(80, 260 / seriesCalc.value.points.length);
                     const step = 360 / seriesCalc.value.points.length;
@@ -441,17 +452,17 @@ export function LabPicsSeries() {
                     const y = 136 - h;
                     return (
                       <g key={r.year}>
-                        <rect x={x} y={y} width={barW} height={h} fill={provenance === 'DOCUMENTAL' ? '#1e3a5f' : '#8c3b19'} />
-                        <text x={x + barW / 2} y={y - 6} textAnchor="middle" className="text-[10px] font-medium tabular-nums" fill="#1c1917">
+                        <rect x={x} y={y} width={barW} height={h} fill={provenance === 'DOCUMENTAL' ? '#192E40' : '#8A4935'} />
+                        <text x={x + barW / 2} y={y - 6} textAnchor="middle" className="text-[10px] font-medium tabular-nums" fill="#192E40">
                           {r.procedures.toLocaleString('pt-BR')}
                         </text>
-                        <text x={x + barW / 2} y="152" textAnchor="middle" className="text-[11px] font-medium" fill="#44403c">
+                        <text x={x + barW / 2} y="152" textAnchor="middle" className="text-[11px] font-medium" fill="#252A2D">
                           {r.year}
                         </text>
                       </g>
                     );
                   })}
-                  <text x="240" y="170" textAnchor="middle" className="text-[10px]" fill="#57534e">
+                  <text x="240" y="170" textAnchor="middle" className="text-[10px]" fill="#52616A">
                     Ano de referência
                   </text>
                 </svg>
@@ -459,14 +470,14 @@ export function LabPicsSeries() {
 
               <table className="mt-3 w-full border-collapse text-right text-xs tabular-nums">
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold text-[#57534e]">
+                  <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold text-[#52616A]">
                     <th className="px-2.5 py-1.5 text-left">Ano</th>
                     <th className="px-2.5 py-1.5">Procedimentos (editável)</th>
                     <th className="px-2.5 py-1.5">Diferença absoluta</th>
                     <th className="px-2.5 py-1.5">Variação relativa</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e2ddd3]">
+                <tbody className="divide-y divide-[#D8D0C0]">
                   {seriesCalc.value.points.map((r, i) => {
                     const step = i > 0 ? seriesCalc.value.stepChangesPct[i - 1] : null;
                     const absDiff = i > 0 ? r.procedures - seriesCalc.value.points[i - 1].procedures : null;
@@ -481,7 +492,7 @@ export function LabPicsSeries() {
                             aria-label={`Procedimentos em ${r.year}`}
                             value={r.procedures}
                             onChange={(e) => updateRowProcedures(i, e.target.value)}
-                            className="w-32 border border-[#d6d0c4] bg-white px-2 py-0.5 text-right tabular-nums"
+                            className="w-32 border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-0.5 text-right tabular-nums"
                           />
                         </td>
                         <td className="px-2.5 py-1.5">
@@ -493,15 +504,15 @@ export function LabPicsSeries() {
                       </tr>
                     );
                   })}
-                  <tr className="bg-[#faf7f1] font-semibold">
+                  <tr className="bg-[#F6F3EB] font-semibold">
                     <td className="px-2.5 py-1.5 text-left">
                       Acumulado ({seriesCalc.value.points[0].year}–{seriesCalc.value.points[seriesCalc.value.points.length - 1].year})
                     </td>
                     <td className="px-2.5 py-1.5">—</td>
-                    <td className="px-2.5 py-1.5 text-[#1e3a5f]">
+                    <td className="px-2.5 py-1.5 text-[#192E40]">
                       {seriesCalc.value.absoluteChange >= 0 ? '+' : ''}{seriesCalc.value.absoluteChange.toLocaleString('pt-BR')}
                     </td>
-                    <td className="px-2.5 py-1.5 text-[#8c3b19]">
+                    <td className="px-2.5 py-1.5 text-[#8A4935]">
                       {seriesCalc.value.cumulativeGrowthPct >= 0 ? '+' : ''}{seriesCalc.value.cumulativeGrowthPct.toFixed(2)}%
                     </td>
                   </tr>
@@ -512,36 +523,36 @@ export function LabPicsSeries() {
         </div>
 
         <div className="min-w-0 space-y-4 lg:col-span-5">
-          <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
-            <h4 className="font-semibold text-[#8c3b19]">
+          <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3 text-xs">
+            <h4 className="font-semibold text-[#8A4935]">
               Exemplo clínico hipotético de dor (8 → 3)
             </h4>
-            <p className="leading-relaxed text-[#44403c]">
+            <p className="leading-relaxed text-[#252A2D]">
               Demonstra que uma melhora observada em um indivíduo isolado após uma prática integrativa continua compatível com múltiplas explicações alternativas.
             </p>
             <div className="grid grid-cols-3 gap-2">
-              <label>Dor inicial <input type="number" min={0} max={10} value={painBefore} onChange={(e) => setPainBefore(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label>Dor final <input type="number" min={0} max={10} value={painAfter} onChange={(e) => setPainAfter(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label>Queda esperada <input type="number" min={0} max={10} value={expectedDrop} onChange={(e) => setExpectedDrop(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label>Dor inicial <input type="number" min={0} max={10} value={painBefore} onChange={(e) => setPainBefore(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label>Dor final <input type="number" min={0} max={10} value={painAfter} onChange={(e) => setPainAfter(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label>Queda esperada <input type="number" min={0} max={10} value={expectedDrop} onChange={(e) => setExpectedDrop(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             {(() => {
               const painRes = evaluatePainResidualExample(painBefore, painAfter, expectedDrop);
               if (!painRes.ok) {
-                return <p className="text-[#991b1b]">{formatScientificErrorMessage(painRes.reason)}</p>;
+                return <p className="text-[#913E35]">{formatScientificErrorMessage(painRes.reason)}</p>;
               }
               return (
-                <div className="border-t border-[#e2ddd3] pt-3 space-y-1 tabular-nums">
+                <div className="border-t border-[#D8D0C0] pt-3 space-y-1 tabular-nums">
                   <div>Melhora bruta (D₀ − D₁): <strong>{painRes.value.observedImprovement} pontos</strong></div>
-                  <div className="font-semibold text-[#8c3b19]">
+                  <div className="font-semibold text-[#8A4935]">
                     Resíduo na escala de melhora: {painRes.value.residualImprovementScale >= 0 ? '+' : ''}{painRes.value.residualImprovementScale} pontos
                   </div>
-                  <div className="text-[#57534e]">
+                  <div className="text-[#52616A]">
                     Resíduo na escala de dor final (dor esperada = {painRes.value.expectedFinalPain}): {painRes.value.residualFinalPainScale >= 0 ? '+' : ''}{painRes.value.residualFinalPainScale} pontos
                   </div>
                 </div>
               );
             })()}
-            <p className="leading-relaxed text-[#57534e]">
+            <p className="leading-relaxed text-[#52616A]">
               Hipóteses concorrentes (Livro VI de Lucrécio): regressão à média, curso natural da dor, cointervenções, expectativa, seleção, erro de mensuração e efeito real. Sem desenho identificador, o caso isolado não atribui causalidade.
             </p>
           </div>
@@ -812,43 +823,43 @@ export function LabChecklistAndGate() {
         <button
           type="button"
           onClick={() => loadPreset('empirico_bloqueado')}
-          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#8c3b19]"
+          className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs text-[#252A2D] hover:border-[#8A4935]"
         >
           Exemplo 1: Proposição empírica sem fonte consultada nem critério de refutação
         </button>
         <button
           type="button"
           onClick={() => loadPreset('matematico_valido')}
-          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#166534]"
+          className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs text-[#252A2D] hover:border-[#365B49]"
         >
           Exemplo 2: Identidade matemática com demonstração formal
         </button>
         <button
           type="button"
           onClick={() => loadPreset('consequencial_humano')}
-          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#1e3a5f]"
+          className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs text-[#252A2D] hover:border-[#192E40]"
         >
           Exemplo 3: Decisão pública consequencial (exige revisão humana)
         </button>
       </div>
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-12">
-        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 lg:col-span-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-            <h4 className="text-xs font-semibold text-[#1c1917]">
+        <div className="min-w-0 border border-[#D8D0C0] bg-[#FFFEFA] p-4 lg:col-span-5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D0C0] pb-2">
+            <h4 className="text-xs font-semibold text-[#252A2D]">
               Roteiro avaliativo em 12 passos
             </h4>
-            <span className="text-xs font-semibold text-[#8c3b19] tabular-nums">
+            <span className="text-xs font-semibold text-[#8A4935] tabular-nums">
               {checklistEval.completedCount}/12 passos marcados
             </span>
           </div>
-          <p className="mb-2.5 text-[11px] leading-relaxed text-[#57534e]">
+          <p className="mb-2.5 text-[11px] leading-relaxed text-[#52616A]">
             {checklistEval.statusLabel}
           </p>
           <ul className="space-y-1.5 text-xs">
             {PROTOCOL_12_STEPS.map((label, idx) => (
               <li key={idx}>
-                <label className="flex cursor-pointer items-start gap-2 px-1.5 py-1 hover:bg-[#faf7f1]">
+                <label className="flex cursor-pointer items-start gap-2 px-1.5 py-1 hover:bg-[#F6F3EB]">
                   <input
                     type="checkbox"
                     checked={checkedSteps[idx]}
@@ -857,26 +868,26 @@ export function LabChecklistAndGate() {
                       next[idx] = e.target.checked;
                       setCheckedSteps(next);
                     }}
-                    className="mt-0.5 h-3.5 w-3.5 accent-[#1e3a5f]"
+                    className="mt-0.5 h-3.5 w-3.5 accent-[#192E40]"
                   />
-                  <span className={checkedSteps[idx] ? 'text-[#1c1917]' : 'text-[#57534e]'}>{label}</span>
+                  <span className={checkedSteps[idx] ? 'text-[#252A2D]' : 'text-[#52616A]'}>{label}</span>
                 </label>
               </li>
             ))}
           </ul>
-          <div className="mt-3 flex gap-2 border-t border-[#e2ddd3] pt-3">
-            <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => true))} className="border border-[#d6d0c4] px-2.5 py-1 text-[11px] font-medium hover:border-[#1e3a5f]">
+          <div className="mt-3 flex gap-2 border-t border-[#D8D0C0] pt-3">
+            <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => true))} className="border border-[#D8D0C0] px-2.5 py-1 text-[11px] font-medium hover:border-[#192E40]">
               Marcar todos os passos
             </button>
-            <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => false))} className="border border-[#d6d0c4] px-2.5 py-1 text-[11px] font-medium hover:border-[#8c3b19]">
+            <button type="button" onClick={() => setCheckedSteps(PROTOCOL_12_STEPS.map(() => false))} className="border border-[#D8D0C0] px-2.5 py-1 text-[11px] font-medium hover:border-[#8A4935]">
               Desmarcar todos
             </button>
           </div>
         </div>
 
-        <div className="min-w-0 border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-            <h4 className="font-semibold text-[#1c1917]">
+        <div className="min-w-0 border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3 text-xs lg:col-span-7">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D8D0C0] pb-2">
+            <h4 className="font-semibold text-[#252A2D]">
               Avaliação estruturada de proposição e parcimônia condicional
             </h4>
             <EpistemicMeta
@@ -886,12 +897,12 @@ export function LabChecklistAndGate() {
           </div>
 
           <div className="grid gap-2.5 sm:grid-cols-3">
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Natureza da proposição
               <select
                 value={claimCategory}
                 onChange={(e) => setClaimCategory(e.target.value as ClaimCategory)}
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
               >
                 <option value="EMPÍRICO">Empírica</option>
                 <option value="MATEMÁTICO">Matemática</option>
@@ -900,12 +911,12 @@ export function LabChecklistAndGate() {
               </select>
             </label>
 
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Consulta à fonte
               <select
                 value={sourceAccessLevel}
                 onChange={(e) => setSourceAccessLevel(e.target.value as SourceAccessLevel)}
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
               >
                 <option value="NÃO_ACESSADA">Fonte não consultada</option>
                 <option value="LOCALIZADA">Fonte localizada (não lida)</option>
@@ -916,12 +927,12 @@ export function LabChecklistAndGate() {
               </select>
             </label>
 
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Classificação pretendida
               <select
                 value={requestedTargetState}
                 onChange={(e) => setRequestedTargetState(e.target.value as EpistemicState)}
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
               >
                 <option value="OBSERVADO">Informação observada</option>
                 <option value="CALCULADO">Resultado calculado</option>
@@ -933,42 +944,42 @@ export function LabChecklistAndGate() {
             </label>
           </div>
 
-          <label className="block font-medium text-[#1c1917]">
+          <label className="block font-medium text-[#252A2D]">
             Enunciado avaliado
-            <textarea rows={2} value={statement} onChange={(e) => setStatement(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5" />
+            <textarea rows={2} value={statement} onChange={(e) => setStatement(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2.5 py-1.5" />
           </label>
 
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Objeto de referência
-              <input type="text" value={referent} onChange={(e) => setReferent(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+              <input type="text" value={referent} onChange={(e) => setReferent(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
             </label>
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Escopo e período
-              <input type="text" value={scope} onChange={(e) => setScope(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+              <input type="text" value={scope} onChange={(e) => setScope(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
             </label>
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Fonte e edição ou versão
               <div className="mt-1 grid grid-cols-2 gap-1.5">
-                <input type="text" value={sourceId} onChange={(e) => setSourceId(e.target.value)} placeholder="Identificação da fonte" className="border border-[#d6d0c4] px-2 py-1" />
-                <input type="text" value={sourceVersion} onChange={(e) => setSourceVersion(e.target.value)} placeholder="Edição ou versão" className="border border-[#d6d0c4] px-2 py-1" />
+                <input type="text" value={sourceId} onChange={(e) => setSourceId(e.target.value)} placeholder="Identificação da fonte" className="border border-[#D8D0C0] px-2 py-1" />
+                <input type="text" value={sourceVersion} onChange={(e) => setSourceVersion(e.target.value)} placeholder="Edição ou versão" className="border border-[#D8D0C0] px-2 py-1" />
               </div>
             </label>
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Localização bibliográfica (seção, página ou tabela)
-              <input type="text" value={locator} onChange={(e) => setLocator(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+              <input type="text" value={locator} onChange={(e) => setLocator(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
             </label>
           </div>
 
-          <label className="block font-medium text-[#1c1917]">
+          <label className="block font-medium text-[#252A2D]">
             Trecho efetivamente consultado
-            <input type="text" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+            <input type="text" value={excerpt} onChange={(e) => setExcerpt(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
           </label>
 
           {sourceAccessLevel === 'INACESSÍVEL' ? (
-            <div className="grid gap-2 sm:grid-cols-2 border border-[#e2ddd3] bg-[#faf7f1] p-2.5">
+            <div className="grid gap-2 sm:grid-cols-2 border border-[#D8D0C0] bg-[#F6F3EB] p-2.5">
               <label className="flex items-center gap-2">
-                <input type="checkbox" checked={accessAttempted} onChange={(e) => setAccessAttempted(e.target.checked)} className="accent-[#8c3b19]" />
+                <input type="checkbox" checked={accessAttempted} onChange={(e) => setAccessAttempted(e.target.checked)} className="accent-[#8A4935]" />
                 Tentativa de consulta registrada
               </label>
               <input
@@ -976,29 +987,29 @@ export function LabChecklistAndGate() {
                 value={accessFailureReason}
                 onChange={(e) => setAccessFailureReason(e.target.value)}
                 placeholder="Motivo da indisponibilidade"
-                className="border border-[#d6d0c4] bg-white px-2 py-1"
+                className="border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
               />
             </div>
           ) : null}
 
           <div className="grid gap-2.5 sm:grid-cols-2">
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Exigência de corroboração
               <select
                 value={corroborationRequirement}
                 onChange={(e) => setCorroborationRequirement(e.target.value as CorroborationRequirement)}
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
               >
                 <option value="FONTE_ÚNICA_LIMITADA">Fonte única com limitação declarada</option>
                 <option value="MÚLTIPLAS_FONTES_INDEPENDENTES">Múltiplas fontes independentes</option>
               </select>
             </label>
-            <label className="block font-medium text-[#1c1917]">
+            <label className="block font-medium text-[#252A2D]">
               Situação de corroboração disponível
               <select
                 value={corroborationStatus}
                 onChange={(e) => setCorroborationStatus(e.target.value as CorroborationStatus)}
-                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1"
+                className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
               >
                 <option value="FONTE_ÚNICA">Fonte única</option>
                 <option value="MÚLTIPLAS_FONTES_DEPENDENTES">Múltiplas fontes com mesma origem</option>
@@ -1009,25 +1020,25 @@ export function LabChecklistAndGate() {
           </div>
 
           <div className="grid gap-2 sm:grid-cols-2">
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={entailmentVerified} onChange={(e) => setEntailmentVerified(e.target.checked)} className="accent-[#1e3a5f]" /> Sustentação lógica entre trecho e enunciado verificada</label>
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasUnresolvedConflict} onChange={(e) => setHasUnresolvedConflict(e.target.checked)} className="accent-[#b91c1c]" /> Divergência não resolvida entre fontes</label>
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={upstreamBlocked} onChange={(e) => setUpstreamBlocked(e.target.checked)} className="accent-[#8c3b19]" /> Premissa anterior ainda não verificada</label>
-            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={consequentialDecision} onChange={(e) => setConsequentialDecision(e.target.checked)} className="accent-[#8c3b19]" /> Uso em decisão pública consequencial (exige revisão humana)</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={entailmentVerified} onChange={(e) => setEntailmentVerified(e.target.checked)} className="accent-[#192E40]" /> Sustentação lógica entre trecho e enunciado verificada</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasUnresolvedConflict} onChange={(e) => setHasUnresolvedConflict(e.target.checked)} className="accent-[#913E35]" /> Divergência não resolvida entre fontes</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={upstreamBlocked} onChange={(e) => setUpstreamBlocked(e.target.checked)} className="accent-[#8A4935]" /> Premissa anterior ainda não verificada</label>
+            <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={consequentialDecision} onChange={(e) => setConsequentialDecision(e.target.checked)} className="accent-[#8A4935]" /> Uso em decisão pública consequencial (exige revisão humana)</label>
           </div>
 
           {claimCategory === 'EMPÍRICO' ? (
-            <div className="space-y-2 border-t border-[#e2ddd3] pt-2.5">
+            <div className="space-y-2 border-t border-[#D8D0C0] pt-2.5">
               <div className="grid gap-2 sm:grid-cols-2">
-                <label className="block font-medium text-[#1c1917]">
+                <label className="block font-medium text-[#252A2D]">
                   Critério empírico de refutação (falseador)
-                  <input type="text" value={falsifier} onChange={(e) => setFalsifier(e.target.value)} placeholder="Qual evidência refutaria o enunciado?" className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+                  <input type="text" value={falsifier} onChange={(e) => setFalsifier(e.target.value)} placeholder="Qual evidência refutaria o enunciado?" className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
                 </label>
-                <label className="block font-medium text-[#1c1917]">
+                <label className="block font-medium text-[#252A2D]">
                   Situação da tentativa de refutação
                   <select
                     value={falsifierSearchStatus}
                     onChange={(e) => setFalsifierSearchStatus(e.target.value as FalsifierSearchStatus)}
-                    className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1"
+                    className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1"
                   >
                     <option value="NÃO_EXECUTADA">Busca por contraevidências ainda não realizada</option>
                     <option value="EXECUTADA_SEM_REFUTAÇÃO">Busca realizada sem refutação</option>
@@ -1035,65 +1046,65 @@ export function LabChecklistAndGate() {
                   </select>
                 </label>
               </div>
-              <label className="block font-medium text-[#1c1917]">
+              <label className="block font-medium text-[#252A2D]">
                 Hipótese alternativa concorrente
-                <input type="text" value={altHyp} onChange={(e) => setAltHyp(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+                <input type="text" value={altHyp} onChange={(e) => setAltHyp(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
               </label>
             </div>
           ) : claimCategory === 'MATEMÁTICO' ? (
-            <label className="block border-t border-[#e2ddd3] pt-2.5 font-medium text-[#1c1917]">
+            <label className="block border-t border-[#D8D0C0] pt-2.5 font-medium text-[#252A2D]">
               Demonstração formal ou derivação analítica (proposições matemáticas não exigem falseador empírico)
-              <input type="text" value={formalProofOrDerivation} onChange={(e) => setFormalProofOrDerivation(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+              <input type="text" value={formalProofOrDerivation} onChange={(e) => setFormalProofOrDerivation(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
             </label>
           ) : claimCategory === 'HISTÓRICO' ? (
-            <label className="block border-t border-[#e2ddd3] pt-2.5 font-medium text-[#1c1917]">
+            <label className="block border-t border-[#D8D0C0] pt-2.5 font-medium text-[#252A2D]">
               Testemunho textual primário e controle de anacronismo
-              <input type="text" value={philologicalWitness} onChange={(e) => setPhilologicalWitness(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+              <input type="text" value={philologicalWitness} onChange={(e) => setPhilologicalWitness(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
             </label>
           ) : (
-            <label className="block border-t border-[#e2ddd3] pt-2.5 font-medium text-[#1c1917]">
+            <label className="block border-t border-[#D8D0C0] pt-2.5 font-medium text-[#252A2D]">
               Critério normativo ou institucional explícito
-              <input type="text" value={normativeCriterion} onChange={(e) => setNormativeCriterion(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" />
+              <input type="text" value={normativeCriterion} onChange={(e) => setNormativeCriterion(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" />
             </label>
           )}
 
           {/* Parcimônia condicional comparativa */}
-          <div className="space-y-2 border-t border-[#e2ddd3] pt-2.5">
-            <div className="text-[11px] font-semibold text-[#57534e]">
+          <div className="space-y-2 border-t border-[#D8D0C0] pt-2.5">
+            <div className="text-[11px] font-semibold text-[#52616A]">
               Parcimônia condicional comparativa (não simplificar com perda explicativa)
             </div>
             <div className="grid gap-1.5 sm:grid-cols-2">
-              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasSimplerCandidate} onChange={(e) => setHasSimplerCandidate(e.target.checked)} className="accent-[#8c3b19]" /> Existe hipótese concorrente mais simples</label>
-              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={sameScopeAndTarget} onChange={(e) => setSameScopeAndTarget(e.target.checked)} className="accent-[#1e3a5f]" /> Mesmo escopo e objeto de análise</label>
-              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={simplerAdequacy} onChange={(e) => setSimplerAdequacy(e.target.checked)} className="accent-[#1e3a5f]" /> Adequação explicativa equivalente</label>
-              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={simplerPerfEq} onChange={(e) => setSimplerPerfEq(e.target.checked)} className="accent-[#1e3a5f]" /> Desempenho equivalente ou superior</label>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" checked={hasSimplerCandidate} onChange={(e) => setHasSimplerCandidate(e.target.checked)} className="accent-[#8A4935]" /> Existe hipótese concorrente mais simples</label>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={sameScopeAndTarget} onChange={(e) => setSameScopeAndTarget(e.target.checked)} className="accent-[#192E40]" /> Mesmo escopo e objeto de análise</label>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={simplerAdequacy} onChange={(e) => setSimplerAdequacy(e.target.checked)} className="accent-[#192E40]" /> Adequação explicativa equivalente</label>
+              <label className="flex cursor-pointer items-center gap-2"><input type="checkbox" disabled={!hasSimplerCandidate} checked={simplerPerfEq} onChange={(e) => setSimplerPerfEq(e.target.checked)} className="accent-[#192E40]" /> Desempenho equivalente ou superior</label>
             </div>
             {hasSimplerCandidate ? (
               <div className="grid gap-2 sm:grid-cols-2">
-                <input type="text" value={assumptionsRemoved} onChange={(e) => setAssumptionsRemoved(e.target.value)} placeholder="Premissas removidas pela alternativa mais simples" className="border border-[#d6d0c4] px-2 py-1" />
-                <input type="text" value={relevantLosses} onChange={(e) => setRelevantLosses(e.target.value)} placeholder="Perdas relevantes (se houver, não simplificar)" className="border border-[#d6d0c4] px-2 py-1" />
+                <input type="text" value={assumptionsRemoved} onChange={(e) => setAssumptionsRemoved(e.target.value)} placeholder="Premissas removidas pela alternativa mais simples" className="border border-[#D8D0C0] px-2 py-1" />
+                <input type="text" value={relevantLosses} onChange={(e) => setRelevantLosses(e.target.value)} placeholder="Perdas relevantes (se houver, não simplificar)" className="border border-[#D8D0C0] px-2 py-1" />
               </div>
             ) : null}
           </div>
 
-          <div className={`border p-3 space-y-1.5 ${gateVerdict.releaseAllowed ? 'border-[#166534] bg-[#f0fdf4]' : 'border-[#b91c1c] bg-[#fef2f2]'}`}>
+          <div className={`border p-3 space-y-1.5 ${gateVerdict.releaseAllowed ? 'border-[#365B49] bg-[#EFF5F2]' : 'border-[#913E35] bg-[#FBF3F2]'}`}>
             <div className="font-semibold">
               Resultado da verificação: {gateVerdict.releaseAllowed ? 'Condições necessárias atendidas de forma condicional' : 'Não concluir sem evidências suficientes'}
             </div>
-            <p className="text-[#1c1917]">{gateVerdict.stateDerivationNote}</p>
+            <p className="text-[#252A2D]">{gateVerdict.stateDerivationNote}</p>
             {gateVerdict.issueCodes.length > 0 ? (
-              <div className="text-[11px] text-[#78716c]">
+              <div className="text-[11px] text-[#52616A]">
                 Motivos identificados: {gateVerdict.issueCodes.map(formatIssueCodeLabel).join(' · ')}
               </div>
             ) : null}
             {gateVerdict.reasons.length > 0 ? (
-              <ul className="list-disc space-y-0.5 pl-4 text-[#991b1b]">
+              <ul className="list-disc space-y-0.5 pl-4 text-[#913E35]">
                 {gateVerdict.reasons.map((r, i) => (
                   <li key={i}>{r}</li>
                 ))}
               </ul>
             ) : null}
-            <p className="border-t border-[#e2ddd3] pt-1.5 text-[#292524]">
+            <p className="border-t border-[#D8D0C0] pt-1.5 text-[#252A2D]">
               <strong>Avaliação de parcimônia:</strong> {gateVerdict.ockhamParsimonyNote}
             </p>
           </div>

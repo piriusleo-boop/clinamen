@@ -31,31 +31,31 @@ export function SidebarIndex({
   return (
     <aside
       aria-label="Sumário e trilha de leitura"
-      className="hidden lg:sticky lg:top-20 lg:block lg:max-h-[calc(100vh-6rem)] lg:w-72 lg:shrink-0 lg:overflow-y-auto lg:pr-4"
+      className="hidden lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100vh-100px)] lg:w-[276px] lg:shrink-0 lg:overflow-y-auto lg:pr-[8px]"
     >
-      <div className="border border-[#e2ddd3] bg-white p-4">
-        <div className="border-b border-[#e2ddd3] pb-3">
+      <div className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[16px]">
+        <div className="border-b border-[#D8D0C0] pb-[13px]">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="text-xs font-semibold tracking-wide text-[#1c1917]">
-              Percurso de leitura
+            <h2 className="font-serif text-[16px] font-semibold tracking-wide text-[#192E40]">
+              Galeria metodológica
             </h2>
-            <span className="text-xs text-[#57534e] tabular-nums">
+            <span className="text-xs font-medium text-[#52616A] tabular-nums">
               {visitedIds.length}/{READING_TRAIL.length} ({progressPct}%)
             </span>
           </div>
-          <div className="mt-2 h-1.5 w-full bg-[#e2ddd3]" aria-hidden="true">
+          <div className="mt-[8px] h-[5px] w-full bg-[#E9E3D5]" aria-hidden="true">
             <div
-              className="h-full bg-[#8c3b19] transition-all"
+              className="h-full bg-[#192E40] transition-all duration-200"
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <p className="mt-1.5 text-[11px] leading-snug text-[#78716c]">
+          <p className="mt-[8px] text-[11px] leading-snug text-[#52616A]">
             Registro das seções consultadas nesta leitura, distinto da verificação das evidências científicas.
           </p>
         </div>
 
-        <nav aria-label="Sumário dos capítulos" className="mt-3">
-          <ul className="space-y-1">
+        <nav aria-label="Sumário dos capítulos" className="mt-[13px]">
+          <ul className="space-y-[3px]">
             {READING_TRAIL.map((step) => {
               const stepKey = step.targetHash.replace('#', '');
               const isVisited = visitedSet.has(stepKey);
@@ -71,16 +71,16 @@ export function SidebarIndex({
                       e.preventDefault();
                       onNavigateHash(step.targetHash);
                     }}
-                    className={`flex items-start justify-between gap-2 px-2 py-1.5 text-xs transition-colors ${
+                    className={`flex items-start justify-between gap-2 px-[8px] py-[6px] text-xs transition-colors duration-150 ${
                       isCurrent
-                        ? 'bg-[#f3efe7] font-semibold text-[#8c3b19]'
-                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                        ? 'bg-[#E9E3D5] font-semibold text-[#192E40]'
+                        : 'text-[#252A2D] hover:bg-[#F6F3EB] hover:text-[#192E40]'
                     }`}
                   >
                     <span className="leading-snug">{displayLabel}</span>
-                    <span className="flex items-center gap-1 shrink-0 text-[11px] text-[#78716c] tabular-nums">
+                    <span className="flex items-center gap-1 shrink-0 text-[11px] text-[#52616A] tabular-nums">
                       {isVisited ? (
-                        <Check className="h-3.5 w-3.5 text-[#166534]" aria-label="Consultado" />
+                        <Check className="h-3.5 w-3.5 text-[#365B49]" aria-label="Consultado" />
                       ) : (
                         step.minutesEstimate
                       )}
@@ -92,11 +92,11 @@ export function SidebarIndex({
           </ul>
         </nav>
 
-        <div className="mt-4 border-t border-[#e2ddd3] pt-3">
-          <div className="mb-1.5 text-xs font-semibold text-[#8c3b19]">
+        <div className="mt-[13px] border-t border-[#D8D0C0] pt-[13px]">
+          <div className="mb-[5px] font-serif text-[15px] font-semibold text-[#192E40]">
             Terapêutica do confundimento
           </div>
-          <ul className="space-y-0.5 text-xs">
+          <ul className="space-y-[2px] text-xs">
             {[
               { label: 'Síntese metodológica e quadros de análise', hash: '#clinamen' },
               { label: 'Estudo textual e passagens em latim', hash: '#clinamen-terapeutica' },
@@ -117,10 +117,10 @@ export function SidebarIndex({
                       e.preventDefault();
                       onNavigateHash(item.hash);
                     }}
-                    className={`block px-2 py-1 transition-colors ${
+                    className={`block px-[8px] py-[5px] transition-colors duration-150 ${
                       isCurrent
-                        ? 'bg-[#f3efe7] font-semibold text-[#8c3b19]'
-                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                        ? 'bg-[#E9E3D5] font-semibold text-[#192E40]'
+                        : 'text-[#252A2D] hover:bg-[#F6F3EB] hover:text-[#192E40]'
                     }`}
                   >
                     {item.label}
@@ -131,11 +131,11 @@ export function SidebarIndex({
           </ul>
         </div>
 
-        <div className="mt-4 border-t border-[#e2ddd3] pt-3">
-          <div className="mb-1.5 text-xs font-semibold text-[#8c3b19]">
+        <div className="mt-[13px] border-t border-[#D8D0C0] pt-[13px]">
+          <div className="mb-[5px] font-serif text-[15px] font-semibold text-[#192E40]">
             Estudo de caso das PICS
           </div>
-          <ul className="space-y-0.5 text-xs">
+          <ul className="space-y-[2px] text-xs">
             {[
               { label: 'Caracterização dos dados e 24 módulos', hash: '#estudo-pics' },
               { label: 'Evolução quantitativa e versões da série', hash: '#pics-numericos' },
@@ -153,10 +153,10 @@ export function SidebarIndex({
                       e.preventDefault();
                       onNavigateHash(item.hash);
                     }}
-                    className={`block min-w-0 px-2 py-1 transition-colors ${
+                    className={`block min-w-0 px-[8px] py-[5px] transition-colors duration-150 ${
                       isCurrent
-                        ? 'bg-[#f3efe7] font-semibold text-[#8c3b19]'
-                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                        ? 'bg-[#E9E3D5] font-semibold text-[#192E40]'
+                        : 'text-[#252A2D] hover:bg-[#F6F3EB] hover:text-[#192E40]'
                     }`}
                   >
                     {item.label}
@@ -167,11 +167,11 @@ export function SidebarIndex({
           </ul>
         </div>
 
-        <div className="mt-4 border-t border-[#e2ddd3] pt-3">
-          <div className="mb-1.5 text-xs font-semibold text-[#1e3a5f]">
+        <div className="mt-[13px] border-t border-[#D8D0C0] pt-[13px]">
+          <div className="mb-[5px] font-serif text-[15px] font-semibold text-[#29465B]">
             Formalização matemática e estatística
           </div>
-          <ul className="space-y-0.5 text-xs">
+          <ul className="space-y-[2px] text-xs">
             {[
               { label: 'Exposição formal completa', hash: '#pramana' },
               { label: 'Quadro integrado de análise (101 tópicos)', hash: '#pramana-metamatrix' },
@@ -188,10 +188,10 @@ export function SidebarIndex({
                       e.preventDefault();
                       onNavigateHash(item.hash);
                     }}
-                    className={`block px-2 py-1 transition-colors ${
+                    className={`block px-[8px] py-[5px] transition-colors duration-150 ${
                       isCurrent
-                        ? 'bg-[#f3efe7] font-semibold text-[#1e3a5f]'
-                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                        ? 'bg-[#E9E3D5] font-semibold text-[#192E40]'
+                        : 'text-[#252A2D] hover:bg-[#F6F3EB] hover:text-[#192E40]'
                     }`}
                   >
                     {item.label}

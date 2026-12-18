@@ -294,16 +294,16 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
   return (
     <section id="pramana-modules" className="space-y-5">
       {/* Faixa de conferência numérica e seleção dos 17 módulos */}
-      <div className="border border-[#e2ddd3] bg-white p-4 space-y-3">
+      <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#166534]" aria-hidden="true" />
-            <span className="text-xs font-semibold text-[#166534]">
+            <CheckCircle2 className="h-4 w-4 text-[#365B49]" aria-hidden="true" />
+            <span className="text-xs font-semibold text-[#365B49]">
               Conferência matemática de referência:{' '}
               {oracleReport.allMatched ? '15 de 15 módulos concordantes com o cálculo de referência' : 'Divergência identificada'}
             </span>
           </div>
-          <span className="text-xs text-[#8c3b19]">
+          <span className="text-xs text-[#8A4935]">
             Exemplos didáticos e simulações determinísticas
           </span>
         </div>
@@ -324,8 +324,8 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
                 onClick={() => onSelectModule(t.key)}
                 className={`border px-2.5 py-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-[#1e3a5f] bg-[#1e3a5f] font-semibold text-white'
-                    : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#292524] hover:border-[#8c3b19]'
+                    ? 'border-[#192E40] bg-[#192E40] font-semibold text-[#FFFEFA]'
+                    : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#8A4935]'
                 }`}
               >
                 {t.label}
@@ -336,12 +336,12 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
       </div>
 
       {/* Área ativa do módulo selecionado */}
-      <div className="border border-[#e2ddd3] bg-white p-5 space-y-5 text-xs">
-        <div className="border-b border-[#e2ddd3] pb-3">
-          <span className="text-xs font-semibold uppercase tracking-wide text-[#8c3b19]">
+      <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-5 space-y-5 text-xs">
+        <div className="border-b border-[#D8D0C0] pb-3">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[#8A4935]">
             {activeMeta.section} · Demonstração interativa
           </span>
-          <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
+          <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#192E40]">
             {activeMeta.label}
           </h3>
         </div>
@@ -354,23 +354,23 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`I(X;Y)=H(X)-H(X\mid Y)=\sum_{x,y:p(x,y)>0}p(x,y)\log_2\frac{p(x,y)}{p(x)p(y)}`}
             />
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setR01PQ('1/2'); setR01KQQ('1/5'); setR01KRR('1'); }} className="border border-[#d6d0c4] px-2.5 py-1 hover:border-[#1e3a5f]">
+              <button type="button" onClick={() => { setR01PQ('1/2'); setR01KQQ('1/5'); setR01KRR('1'); }} className="border border-[#D8D0C0] px-2.5 py-1 hover:border-[#192E40]">
                 Canal com perda parcial (I ≈ 0,1080)
               </button>
-              <button type="button" onClick={() => { setR01PQ('1/2'); setR01KQQ('1'); setR01KRR('1'); }} className="border border-[#d6d0c4] px-2.5 py-1 hover:border-[#166534]">
+              <button type="button" onClick={() => { setR01PQ('1/2'); setR01KQQ('1'); setR01KRR('1'); }} className="border border-[#D8D0C0] px-2.5 py-1 hover:border-[#365B49]">
                 Canal sem ruído (I = 1)
               </button>
-              <button type="button" onClick={() => { setR01PQ('1/2'); setR01KQQ('0'); setR01KRR('1'); }} className="border border-[#d6d0c4] px-2.5 py-1 hover:border-[#8c3b19]">
+              <button type="button" onClick={() => { setR01PQ('1/2'); setR01KQQ('0'); setR01KRR('1'); }} className="border border-[#D8D0C0] px-2.5 py-1 hover:border-[#8A4935]">
                 Perda total de distinção (I = 0)
               </button>
-              <button type="button" onClick={() => setR01PQ('1.2')} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">
+              <button type="button" onClick={() => setR01PQ('1.2')} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">
                 Testar probabilidade fora do intervalo (P = 1,2)
               </button>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="font-medium">Probabilidade P(X = Q) <input type="text" value={r01PQ} onChange={(e) => setR01PQ(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Canal K(Y = Q | X = Q) <input type="text" value={r01KQQ} onChange={(e) => setR01KQQ(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Canal K(Y = R | X = R) <input type="text" value={r01KRR} onChange={(e) => setR01KRR(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Probabilidade P(X = Q) <input type="text" value={r01PQ} onChange={(e) => setR01PQ(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Canal K(Y = Q | X = Q) <input type="text" value={r01KQQ} onChange={(e) => setR01KQQ(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Canal K(Y = R | X = R) <input type="text" value={r01KRR} onChange={(e) => setR01KRR(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <ResultBlock result={resR01} />
           </div>
@@ -389,7 +389,7 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
                   key={c}
                   type="button"
                   onClick={() => setR02Case(c)}
-                  className={`border px-2.5 py-1 font-medium ${r02Case === c ? 'border-[#8c3b19] bg-[#8c3b19] text-white' : 'border-[#d6d0c4]'}`}
+                  className={`border px-2.5 py-1 font-medium ${r02Case === c ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]' : 'border-[#D8D0C0]'}`}
                 >
                   Caso {c.replace('R02_', '')}
                 </button>
@@ -407,18 +407,18 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`|A \bowtie_k B| = \sum_k a_k b_k, \qquad n_+ \le N_+ \le n_+ + u`}
             />
             <div className="flex flex-wrap gap-3 items-center">
-              <label className="inline-flex items-center gap-2 border border-[#d6d0c4] px-3 py-1.5">
-                <input type="checkbox" checked={r03OneToOne} onChange={(e) => setR03OneToOne(e.target.checked)} className="accent-[#1e3a5f]" />
+              <label className="inline-flex items-center gap-2 border border-[#D8D0C0] px-3 py-1.5">
+                <input type="checkbox" checked={r03OneToOne} onChange={(e) => setR03OneToOne(e.target.checked)} className="accent-[#192E40]" />
                 <span>Admitir correspondência 1:1 entre evento e pessoa em universo fechado</span>
               </label>
-              <label className="inline-flex items-center gap-2 border border-[#b91c1c]/40 bg-[#fef2f2] px-3 py-1.5 text-[#991b1b]">
-                <input type="checkbox" checked={r03ConflictMode} onChange={(e) => setR03ConflictMode(e.target.checked)} className="accent-[#b91c1c]" />
+              <label className="inline-flex items-center gap-2 border border-[#913E35]/40 bg-[#FBF3F2] px-3 py-1.5 text-[#913E35]">
+                <input type="checkbox" checked={r03ConflictMode} onChange={(e) => setR03ConflictMode(e.target.checked)} className="accent-[#913E35]" />
                 <span>Simular registro duplicado com valores conflitantes (q = 2 e q = 9)</span>
               </label>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="font-medium">Chaves da Tabela A (junção) <input type="text" value={r03JoinLeft} onChange={(e) => setR03JoinLeft(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" /></label>
-              <label className="font-medium">Chaves da Tabela B (junção) <input type="text" value={r03JoinRight} onChange={(e) => setR03JoinRight(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1" /></label>
+              <label className="font-medium">Chaves da Tabela A (junção) <input type="text" value={r03JoinLeft} onChange={(e) => setR03JoinLeft(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" /></label>
+              <label className="font-medium">Chaves da Tabela B (junção) <input type="text" value={r03JoinRight} onChange={(e) => setR03JoinRight(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1" /></label>
             </div>
             <ResultBlock result={resR03} />
           </div>
@@ -432,13 +432,13 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`\binom{n}{k}=\frac{n!}{k!(n-k)!}, \qquad \mathcal{A}=\{z\in\{0,1\}^m : K(z)=1\}`}
             />
             <div className="flex flex-wrap items-center gap-3">
-              <label className="font-medium">Número de fatores n (0 a 20) <input type="number" min={0} max={25} value={r04N} onChange={(e) => setR04N(Number(e.target.value))} className="ml-2 w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="inline-flex items-center gap-2 border border-[#d6d0c4] px-3 py-1.5">
-                <input type="checkbox" checked={r04ForbidAC} onChange={(e) => setR04ForbidAC(e.target.checked)} className="accent-[#1e3a5f]" />
+              <label className="font-medium">Número de fatores n (0 a 20) <input type="number" min={0} max={25} value={r04N} onChange={(e) => setR04N(Number(e.target.value))} className="ml-2 w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="inline-flex items-center gap-2 border border-[#D8D0C0] px-3 py-1.5">
+                <input type="checkbox" checked={r04ForbidAC} onChange={(e) => setR04ForbidAC(e.target.checked)} className="accent-[#192E40]" />
                 <span>Aplicar restrição estrutural K(z): excluir combinação A = 1 e C = 1</span>
               </label>
-              <button type="button" onClick={() => setR04N(25)} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">Testar n = 25 (acima do limite)</button>
-              <button type="button" onClick={() => setR04N(20)} className="border border-[#d6d0c4] px-2.5 py-1 inline-flex items-center gap-1"><RotateCcw className="h-3 w-3" />Restaurar n = 20</button>
+              <button type="button" onClick={() => setR04N(25)} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">Testar n = 25 (acima do limite)</button>
+              <button type="button" onClick={() => setR04N(20)} className="border border-[#D8D0C0] px-2.5 py-1 inline-flex items-center gap-1"><RotateCcw className="h-3 w-3" />Restaurar n = 20</button>
             </div>
             <ResultBlock result={resR04} />
           </div>
@@ -452,11 +452,11 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`G = B^\top B, \qquad G^{(b)}_{jk}=\bigvee_i (B_{ij}\land B_{ik}), \qquad \det\begin{pmatrix}2&1\\3&4\end{pmatrix}=5`}
             />
             <div className="flex flex-wrap gap-3">
-              <label className="inline-flex items-center gap-2 border border-[#d6d0c4] px-3 py-1.5">
-                <input type="checkbox" checked={r05MissingMode} onChange={(e) => setR05MissingMode(e.target.checked)} className="accent-[#1e3a5f]" />
+              <label className="inline-flex items-center gap-2 border border-[#D8D0C0] px-3 py-1.5">
+                <input type="checkbox" checked={r05MissingMode} onChange={(e) => setR05MissingMode(e.target.checked)} className="accent-[#192E40]" />
                 <span>Inserir valor ausente em B[2,2] (preserva ausência e recalcula pares válidos)</span>
               </label>
-              <button type="button" onClick={() => setR05AxisRight(r05AxisRight === 'predicado' ? 'municipio' : 'predicado')} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">
+              <button type="button" onClick={() => setR05AxisRight(r05AxisRight === 'predicado' ? 'municipio' : 'predicado')} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">
                 Alternar unidade do eixo direito de AB ({r05AxisRight})
               </button>
             </div>
@@ -472,13 +472,13 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`b = \frac{S_{xy}}{S_{xx}}\;(S_{xx}>0), \qquad a = \bar y - b\bar x, \qquad X = QR`}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="font-medium">Valores de x <input type="text" value={r06Xs} onChange={(e) => setR06Xs(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Valores de y <input type="text" value={r06Ys} onChange={(e) => setR06Ys(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Valores de x <input type="text" value={r06Xs} onChange={(e) => setR06Xs(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Valores de y <input type="text" value={r06Ys} onChange={(e) => setR06Ys(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setR06Xs('1, 2, 3'); setR06Ys('2, 3, 5'); setR06CollinearQr(false); }} className="border border-[#d6d0c4] px-2.5 py-1">Exemplo padrão (x = 1, 2, 3; y = 2, 3, 5)</button>
-              <button type="button" onClick={() => setR06Xs('2, 2, 2')} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">Testar variância nula em x (Sₓₓ = 0)</button>
-              <button type="button" onClick={() => setR06CollinearQr((v) => !v)} className="border border-[#8c3b19]/40 bg-[#faf7f1] px-2.5 py-1 text-[#8c3b19]">
+              <button type="button" onClick={() => { setR06Xs('1, 2, 3'); setR06Ys('2, 3, 5'); setR06CollinearQr(false); }} className="border border-[#D8D0C0] px-2.5 py-1">Exemplo padrão (x = 1, 2, 3; y = 2, 3, 5)</button>
+              <button type="button" onClick={() => setR06Xs('2, 2, 2')} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">Testar variância nula em x (Sₓₓ = 0)</button>
+              <button type="button" onClick={() => setR06CollinearQr((v) => !v)} className="border border-[#8A4935]/40 bg-[#F6F3EB] px-2.5 py-1 text-[#8A4935]">
                 {r06CollinearQr ? 'Desativar' : 'Simular'} colinearidade na decomposição QR
               </button>
             </div>
@@ -491,9 +491,9 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
           <div className="space-y-4">
             <MathFormula display latex={String.raw`s^2 = \frac{1}{n-1}\sum_{i=1}^n (z_i - \bar z)^2`} />
             <div className="flex flex-wrap items-end gap-2">
-              <label className="flex-1 min-w-[220px] font-medium">Série numérica z <input type="text" value={r07Series} onChange={(e) => setR07Series(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <button type="button" onClick={() => setR07Series('1, 2, 3, 4, 10')} className="border border-[#d6d0c4] px-2.5 py-1.5">Exemplo padrão</button>
-              <button type="button" onClick={() => setR07Series('5')} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1.5 text-[#991b1b]">Testar amostra única (n = 1)</button>
+              <label className="flex-1 min-w-[220px] font-medium">Série numérica z <input type="text" value={r07Series} onChange={(e) => setR07Series(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <button type="button" onClick={() => setR07Series('1, 2, 3, 4, 10')} className="border border-[#D8D0C0] px-2.5 py-1.5">Exemplo padrão</button>
+              <button type="button" onClick={() => setR07Series('5')} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1.5 text-[#913E35]">Testar amostra única (n = 1)</button>
             </div>
             <ResultBlock result={resR07} />
           </div>
@@ -507,9 +507,9 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`\mu_a(w_1)=w_1 P(Y=1\mid A=a, Z=1) + (1-w_1)P(Y=1\mid A=a, Z=2)`}
             />
             <div className="flex flex-wrap items-end gap-2">
-              <label className="font-medium">Peso de padronização w₁ ∈ [0, 1] <input type="text" value={r08W1} onChange={(e) => setR08W1(e.target.value)} className="mt-1 w-28 border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <button type="button" onClick={() => setR08W1('1/2')} className="border border-[#d6d0c4] px-2.5 py-1.5">Padrão w₁ = 1/2</button>
-              <button type="button" onClick={() => setR08W1('1.5')} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1.5 text-[#991b1b]">Testar peso fora do domínio (w₁ = 1,5)</button>
+              <label className="font-medium">Peso de padronização w₁ ∈ [0, 1] <input type="text" value={r08W1} onChange={(e) => setR08W1(e.target.value)} className="mt-1 w-28 border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <button type="button" onClick={() => setR08W1('1/2')} className="border border-[#D8D0C0] px-2.5 py-1.5">Padrão w₁ = 1/2</button>
+              <button type="button" onClick={() => setR08W1('1.5')} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1.5 text-[#913E35]">Testar peso fora do domínio (w₁ = 1,5)</button>
             </div>
             <ResultBlock result={resR08} />
           </div>
@@ -523,17 +523,17 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`P(H\mid E)=\frac{P(E\mid H)P(H)}{P(E)}, \qquad E_2 = \text{cópia}(E_1) \implies P(E_1, E_2 \mid H) = P(E_1\mid H)`}
             />
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="font-medium">Probabilidade prévia P(H) <input type="text" value={r09Prior} onChange={(e) => setR09Prior(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Verossimilhança P(E | H) <input type="text" value={r09LikH} onChange={(e) => setR09LikH(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Verossimilhança P(E | ¬H) <input type="text" value={r09LikNotH} onChange={(e) => setR09LikNotH(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Probabilidade prévia P(H) <input type="text" value={r09Prior} onChange={(e) => setR09Prior(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Verossimilhança P(E | H) <input type="text" value={r09LikH} onChange={(e) => setR09LikH(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Verossimilhança P(E | ¬H) <input type="text" value={r09LikNotH} onChange={(e) => setR09LikNotH(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <label className="inline-flex items-center gap-2 border border-[#d6d0c4] px-3 py-1">
-                <input type="checkbox" checked={r09DupCopy} onChange={(e) => setR09DupCopy(e.target.checked)} className="accent-[#1e3a5f]" />
+              <label className="inline-flex items-center gap-2 border border-[#D8D0C0] px-3 py-1">
+                <input type="checkbox" checked={r09DupCopy} onChange={(e) => setR09DupCopy(e.target.checked)} className="accent-[#192E40]" />
                 <span>Evitar dupla contagem de evidência copiada (E₂ = E₁)</span>
               </label>
-              <button type="button" onClick={() => { setR09LikH('0'); setR09LikNotH('0'); }} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">Testar denominador nulo P(E) = 0</button>
-              <button type="button" onClick={() => { setR09Prior('1/10'); setR09LikH('4/5'); setR09LikNotH('1/5'); }} className="border border-[#d6d0c4] px-2.5 py-1">Restaurar exemplo</button>
+              <button type="button" onClick={() => { setR09LikH('0'); setR09LikNotH('0'); }} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">Testar denominador nulo P(E) = 0</button>
+              <button type="button" onClick={() => { setR09Prior('1/10'); setR09LikH('4/5'); setR09LikNotH('1/5'); }} className="border border-[#D8D0C0] px-2.5 py-1">Restaurar exemplo</button>
             </div>
             <ResultBlock result={resR09} />
           </div>
@@ -547,13 +547,13 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`D_0 = \frac{f(t+h)-f(t-h)}{2h}, \quad T_4=\frac{11}{32}, \quad S_4=\frac{1}{3}, \quad y_{\text{Euler}}(1)=\frac{3}{8}`}
             />
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="font-medium">Passo de diferenciação h <input type="text" value={r10HDiff} onChange={(e) => setR10HDiff(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Subintervalos n (par para Simpson) <input type="number" value={r10NQuad} onChange={(e) => setR10NQuad(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Ruído de medição η <input type="text" value={r10Eta} onChange={(e) => setR10Eta(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Passo de diferenciação h <input type="text" value={r10HDiff} onChange={(e) => setR10HDiff(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Subintervalos n (par para Simpson) <input type="number" value={r10NQuad} onChange={(e) => setR10NQuad(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Ruído de medição η <input type="text" value={r10Eta} onChange={(e) => setR10Eta(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setR10HDiff('1/10'); setR10NQuad(4); setR10Eta('0'); }} className="border border-[#d6d0c4] px-2.5 py-1">Restaurar exemplo</button>
-              <button type="button" onClick={() => setR10NQuad(3)} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">Testar n = 3 ímpar (incompatível com Simpson)</button>
+              <button type="button" onClick={() => { setR10HDiff('1/10'); setR10NQuad(4); setR10Eta('0'); }} className="border border-[#D8D0C0] px-2.5 py-1">Restaurar exemplo</button>
+              <button type="button" onClick={() => setR10NQuad(3)} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">Testar n = 3 ímpar (incompatível com Simpson)</button>
             </div>
             <ResultBlock result={resR10} />
           </div>
@@ -567,10 +567,10 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`S_{k+1} = S_k + I_k - O_k, \qquad B_{\text{res}} = S_{\text{rec}} - S_{k+1}`}
             />
             <div className="grid gap-3 sm:grid-cols-4">
-              <label className="font-medium">Estoque inicial S₀ <input type="number" value={r11S0} onChange={(e) => setR11S0(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Entradas I <input type="number" value={r11I} onChange={(e) => setR11I(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Saídas O <input type="number" value={r11O} onChange={(e) => setR11O(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Registrado S₁ <input type="number" value={r11Rec} onChange={(e) => setR11Rec(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Estoque inicial S₀ <input type="number" value={r11S0} onChange={(e) => setR11S0(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Entradas I <input type="number" value={r11I} onChange={(e) => setR11I(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Saídas O <input type="number" value={r11O} onChange={(e) => setR11O(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Registrado S₁ <input type="number" value={r11Rec} onChange={(e) => setR11Rec(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <ResultBlock result={resR11} />
           </div>
@@ -584,14 +584,14 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`a\in[a_L,a_U],\; b\in[b_L,b_U]\;(0\notin[b_L,b_U]) \implies \frac{a}{b}\in\left[\frac{a_L}{b_U},\frac{a_U}{b_L}\right]`}
             />
             <div className="grid gap-3 sm:grid-cols-4">
-              <label className="font-medium">Limite inferior aₗ <input type="text" value={r12AL} onChange={(e) => setR12AL(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Limite superior aᵤ <input type="text" value={r12AU} onChange={(e) => setR12AU(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Limite inferior bₗ <input type="text" value={r12BL} onChange={(e) => setR12BL(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Limite superior bᵤ <input type="text" value={r12BU} onChange={(e) => setR12BU(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Limite inferior aₗ <input type="text" value={r12AL} onChange={(e) => setR12AL(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Limite superior aᵤ <input type="text" value={r12AU} onChange={(e) => setR12AU(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Limite inferior bₗ <input type="text" value={r12BL} onChange={(e) => setR12BL(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Limite superior bᵤ <input type="text" value={r12BU} onChange={(e) => setR12BU(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setR12AL('98'); setR12AU('102'); setR12BL('9'); setR12BU('11'); }} className="border border-[#d6d0c4] px-2.5 py-1">Exemplo padrão ([98, 102] ÷ [9, 11])</button>
-              <button type="button" onClick={() => { setR12BL('-1'); setR12BU('2'); }} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">Testar intervalo que contém zero ([-1, 2])</button>
+              <button type="button" onClick={() => { setR12AL('98'); setR12AU('102'); setR12BL('9'); setR12BU('11'); }} className="border border-[#D8D0C0] px-2.5 py-1">Exemplo padrão ([98, 102] ÷ [9, 11])</button>
+              <button type="button" onClick={() => { setR12BL('-1'); setR12BU('2'); }} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">Testar intervalo que contém zero ([-1, 2])</button>
             </div>
             <ResultBlock result={resR12} />
           </div>
@@ -605,14 +605,14 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`L_+=(1-p)C_{FP},\; L_-=pC_{FN},\; L_A=C_A,\qquad C=pa+(1-p)b,\; R=\frac{pa}{C}`}
             />
             <div className="grid gap-3 sm:grid-cols-3">
-              <label className="font-medium">Probabilidade p = P(H) (empate 9/10 abstém) <input type="text" value={r13P} onChange={(e) => setR13P(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Taxa seletiva a = P(G | S) <input type="text" value={r13SelA} onChange={(e) => setR13SelA(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Taxa seletiva b = P(G | ¬S) <input type="text" value={r13SelB} onChange={(e) => setR13SelB(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Probabilidade p = P(H) (empate 9/10 abstém) <input type="text" value={r13P} onChange={(e) => setR13P(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Taxa seletiva a = P(G | S) <input type="text" value={r13SelA} onChange={(e) => setR13SelA(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Taxa seletiva b = P(G | ¬S) <input type="text" value={r13SelB} onChange={(e) => setR13SelB(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setR13P('9/10'); setR13SelA('1/10'); setR13SelB('4/5'); }} className="border border-[#d6d0c4] px-2.5 py-1">Exemplo padrão (empate p = 0,9)</button>
-              <button type="button" onClick={() => setR13P('19/20')} className="border border-[#d6d0c4] px-2.5 py-1">p = 0,95 (sustenta afirmação)</button>
-              <button type="button" onClick={() => { setR13SelA('0'); setR13SelB('0'); }} className="border border-[#b91c1c]/40 bg-[#fef2f2] px-2.5 py-1 text-[#991b1b]">Testar cobertura nula (C = 0)</button>
+              <button type="button" onClick={() => { setR13P('9/10'); setR13SelA('1/10'); setR13SelB('4/5'); }} className="border border-[#D8D0C0] px-2.5 py-1">Exemplo padrão (empate p = 0,9)</button>
+              <button type="button" onClick={() => setR13P('19/20')} className="border border-[#D8D0C0] px-2.5 py-1">p = 0,95 (sustenta afirmação)</button>
+              <button type="button" onClick={() => { setR13SelA('0'); setR13SelB('0'); }} className="border border-[#913E35]/40 bg-[#FBF3F2] px-2.5 py-1 text-[#913E35]">Testar cobertura nula (C = 0)</button>
             </div>
             <ResultBlock result={resR13} />
           </div>
@@ -626,11 +626,11 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`\text{MAE}=\frac{1}{n}\sum_{i=1}^n |y_i-\widehat y_i|, \qquad t_e^{\text{treino}} \le t_r^{\text{treino}} < t_e^{\text{teste}}`}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="font-medium">Série observada y <input type="text" value={r14Actual} onChange={(e) => setR14Actual(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Série prevista ŷ <input type="text" value={r14Forecast} onChange={(e) => setR14Forecast(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Série observada y <input type="text" value={r14Actual} onChange={(e) => setR14Actual(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Série prevista ŷ <input type="text" value={r14Forecast} onChange={(e) => setR14Forecast(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
-            <label className="inline-flex items-center gap-2 border border-[#b91c1c]/40 bg-[#fef2f2] px-3 py-1.5 text-[#991b1b]">
-              <input type="checkbox" checked={r14LeakMode} onChange={(e) => setR14LeakMode(e.target.checked)} className="accent-[#b91c1c]" />
+            <label className="inline-flex items-center gap-2 border border-[#913E35]/40 bg-[#FBF3F2] px-3 py-1.5 text-[#913E35]">
+              <input type="checkbox" checked={r14LeakMode} onChange={(e) => setR14LeakMode(e.target.checked)} className="accent-[#913E35]" />
               <span>Simular vazamento de informação futura (treino posterior ao teste)</span>
             </label>
             <ResultBlock result={resR14} />
@@ -645,8 +645,8 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`P(0\mid r)=(1-r)^n,\qquad r_U=1-\delta^{1/n},\qquad (1-r_0)^n \le \delta`}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="font-medium">Nível de erro tolerado δ <input type="text" value={r15Delta} onChange={(e) => setR15Delta(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Taxa admissível r₀ <input type="text" value={r15R0} onChange={(e) => setR15R0(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Nível de erro tolerado δ <input type="text" value={r15Delta} onChange={(e) => setR15Delta(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Taxa admissível r₀ <input type="text" value={r15R0} onChange={(e) => setR15R0(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <ResultBlock result={resR15} />
           </div>
@@ -660,21 +660,21 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`Ax=b,\; q=c^\top x\text{ identificado}\iff c\in\operatorname{rowspace}(A) \quad|\quad \text{ATE}=\sum_z(E[Y|1,z]-E[Y|0,z])P(Z=z)`}
             />
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => setIdentPreset('sum_id')} className={`border px-2.5 py-1 ${identPreset === 'sum_id' ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white' : 'border-[#d6d0c4]'}`}>
+              <button type="button" onClick={() => setIdentPreset('sum_id')} className={`border px-2.5 py-1 ${identPreset === 'sum_id' ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]' : 'border-[#D8D0C0]'}`}>
                 x + y = 10, grandeza q = x + y (identificada)
               </button>
-              <button type="button" onClick={() => setIdentPreset('x_unid')} className={`border px-2.5 py-1 ${identPreset === 'x_unid' ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white' : 'border-[#d6d0c4]'}`}>
+              <button type="button" onClick={() => setIdentPreset('x_unid')} className={`border px-2.5 py-1 ${identPreset === 'x_unid' ? 'border-[#192E40] bg-[#192E40] text-[#FFFEFA]' : 'border-[#D8D0C0]'}`}>
                 x + y = 10, grandeza q = x (não identificada)
               </button>
-              <button type="button" onClick={() => setIdentPreset('inconsistent')} className={`border px-2.5 py-1 ${identPreset === 'inconsistent' ? 'border-[#b91c1c] bg-[#b91c1c] text-white' : 'border-[#d6d0c4]'}`}>
+              <button type="button" onClick={() => setIdentPreset('inconsistent')} className={`border px-2.5 py-1 ${identPreset === 'inconsistent' ? 'border-[#913E35] bg-[#913E35] text-[#FFFEFA]' : 'border-[#D8D0C0]'}`}>
                 Sistema inconsistente (x + y = 10 e x + y = 12)
               </button>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2 border-t border-[#e2ddd3] pt-3">
+            <div className="grid gap-3 sm:grid-cols-2 border-t border-[#D8D0C0] pt-3">
               <label className="font-medium">
                 Papel estrutural da covariável Z no ajuste estratificado
-                <select value={ateRole} onChange={(e) => setAteRole(e.target.value as StratumCovariateRole)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1">
+                <select value={ateRole} onChange={(e) => setAteRole(e.target.value as StratumCovariateRole)} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1">
                   <option value="pre_treatment_confounder">Confundidor pré-tratamento (ajuste admissível sob premissas)</option>
                   <option value="mediator">Mediador (ajuste bloqueia o efeito causal)</option>
                   <option value="collider">Colisor (ajuste introduz viés espúrio)</option>
@@ -683,7 +683,7 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               </label>
               <label className="font-medium">
                 Positividade P(A = 1 | Z = 1) (0 ou 1 viola a positividade)
-                <input type="text" value={ateProp1} onChange={(e) => setAteProp1(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" />
+                <input type="text" value={ateProp1} onChange={(e) => setAteProp1(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" />
               </label>
             </div>
 
@@ -699,8 +699,8 @@ export function PramanaModulesWorkbench({ activeModule, onSelectModule }: Praman
               latex={String.raw`|D_0-f'|\le \frac{M_3 h^2}{6} + \frac{\eta}{h}, \qquad |T_n-I|\le \frac{(b-a)h^2 M_2}{12}, \qquad |S_n-I|\le \frac{(b-a)h^4 M_4}{180}`}
             />
             <div className="grid gap-3 sm:grid-cols-2">
-              <label className="font-medium">Passo de discretização h <input type="text" value={numH} onChange={(e) => setNumH(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label className="font-medium">Ruído η por avaliação <input type="text" value={numEta} onChange={(e) => setNumEta(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Passo de discretização h <input type="text" value={numH} onChange={(e) => setNumH(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+              <label className="font-medium">Ruído η por avaliação <input type="text" value={numEta} onChange={(e) => setNumEta(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
             </div>
             <ResultBlock result={resNum} />
           </div>
@@ -719,7 +719,7 @@ function ResultBlock({ result }: { result: unknown }) {
   return (
     <div className="space-y-2">
       {maybeFail ? (
-        <div role="alert" className="flex items-start gap-2 border border-[#b91c1c] bg-[#fef2f2] p-3 text-[#991b1b]">
+        <div role="alert" className="flex items-start gap-2 border border-[#913E35] bg-[#FBF3F2] p-3 text-[#913E35]">
           <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div>
             <div className="text-xs font-semibold">Cálculo não autorizado pelos parâmetros informados</div>
@@ -728,11 +728,11 @@ function ResultBlock({ result }: { result: unknown }) {
         </div>
       ) : null}
 
-      <div className="border border-[#e2ddd3] bg-[#faf7f1] p-3">
-        <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#57534e]">
+      <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-3">
+        <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#52616A]">
           Detalhamento numérico da execução
         </div>
-        <pre className="max-h-96 overflow-auto font-mono text-[11px] leading-relaxed text-[#1c1917] tabular-nums">
+        <pre className="max-h-96 overflow-auto font-mono text-[11px] leading-relaxed text-[#252A2D] tabular-nums">
           {JSON.stringify(
             result,
             (_k, v) => (typeof v === 'bigint' ? v.toString() : v),

@@ -85,8 +85,8 @@ export function LabDag() {
             onClick={() => setPreset(p.id)}
             className={`border px-3 py-1.5 text-xs transition-colors ${
               preset === p.id
-                ? 'border-[#1e3a5f] bg-[#1e3a5f] font-medium text-white'
-                : 'border-[#d6d0c4] bg-white text-[#292524] hover:border-[#1e3a5f]'
+                ? 'border-[#192E40] bg-[#192E40] font-medium text-[#FFFEFA]'
+                : 'border-[#D8D0C0] bg-[#FFFEFA] text-[#252A2D] hover:border-[#192E40]'
             }`}
           >
             {p.label}
@@ -96,9 +96,9 @@ export function LabDag() {
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-7">
-          <div className="border border-[#e2ddd3] bg-white p-4">
+          <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-semibold text-[#57534e]">
+              <span className="text-xs font-semibold text-[#52616A]">
                 Variáveis selecionadas para ajuste (opções inaplicáveis ao cenário permanecem desativadas)
               </span>
               <EpistemicMeta state={result.epistemicState} extra={sanitizeScientificProse(result.identificationLabel)} />
@@ -108,8 +108,8 @@ export function LabDag() {
               <label
                 className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs ${
                   applicable.condZ
-                    ? 'cursor-pointer border-[#d6d0c4] bg-[#faf7f1] text-[#1c1917]'
-                    : 'cursor-not-allowed border-[#ece7dc] bg-[#f5f3ef] text-[#78716c]'
+                    ? 'cursor-pointer border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D]'
+                    : 'cursor-not-allowed border-[#D8D0C0] bg-[#F6F3EB] text-[#52616A]'
                 }`}
                 title={applicable.disabledReasons.condZ}
               >
@@ -118,7 +118,7 @@ export function LabDag() {
                   checked={applicable.condZ ? condZ : false}
                   disabled={!applicable.condZ}
                   onChange={(e) => setCondZ(e.target.checked)}
-                  className="h-4 w-4 accent-[#1e3a5f]"
+                  className="h-4 w-4 accent-[#192E40]"
                 />
                 <span>Ajustar confundidor Z {!applicable.condZ ? '(não presente)' : ''}</span>
               </label>
@@ -126,8 +126,8 @@ export function LabDag() {
               <label
                 className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs ${
                   applicable.condM
-                    ? 'cursor-pointer border-[#d6d0c4] bg-[#faf7f1] text-[#1c1917]'
-                    : 'cursor-not-allowed border-[#ece7dc] bg-[#f5f3ef] text-[#78716c]'
+                    ? 'cursor-pointer border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D]'
+                    : 'cursor-not-allowed border-[#D8D0C0] bg-[#F6F3EB] text-[#52616A]'
                 }`}
                 title={applicable.disabledReasons.condM}
               >
@@ -136,7 +136,7 @@ export function LabDag() {
                   checked={applicable.condM ? condM : false}
                   disabled={!applicable.condM}
                   onChange={(e) => setCondM(e.target.checked)}
-                  className="h-4 w-4 accent-[#8c3b19]"
+                  className="h-4 w-4 accent-[#8A4935]"
                 />
                 <span>Ajustar mediador M {!applicable.condM ? '(não presente)' : '(pós-tratamento)'}</span>
               </label>
@@ -144,8 +144,8 @@ export function LabDag() {
               <label
                 className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs ${
                   applicable.condK
-                    ? 'cursor-pointer border-[#d6d0c4] bg-[#faf7f1] text-[#1c1917]'
-                    : 'cursor-not-allowed border-[#ece7dc] bg-[#f5f3ef] text-[#78716c]'
+                    ? 'cursor-pointer border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D]'
+                    : 'cursor-not-allowed border-[#D8D0C0] bg-[#F6F3EB] text-[#52616A]'
                 }`}
                 title={applicable.disabledReasons.condK}
               >
@@ -154,13 +154,13 @@ export function LabDag() {
                   checked={applicable.condK ? condK : false}
                   disabled={!applicable.condK}
                   onChange={(e) => setCondK(e.target.checked)}
-                  className="h-4 w-4 accent-[#b91c1c]"
+                  className="h-4 w-4 accent-[#913E35]"
                 />
                 <span>Filtrar pelo colisor K {!applicable.condK ? '(não presente)' : ''}</span>
               </label>
 
               <label
-                className="inline-flex cursor-not-allowed items-center gap-2 border border-[#ece7dc] bg-[#f5f3ef] px-3 py-1.5 text-xs text-[#78716c]"
+                className="inline-flex cursor-not-allowed items-center gap-2 border border-[#D8D0C0] bg-[#F6F3EB] px-3 py-1.5 text-xs text-[#52616A]"
                 title={applicable.disabledReasons.condU}
               >
                 <input type="checkbox" checked={false} disabled className="h-4 w-4" />
@@ -168,17 +168,17 @@ export function LabDag() {
               </label>
             </div>
 
-            <p className="mb-4 text-[11px] leading-relaxed text-[#57534e]">
+            <p className="mb-4 text-[11px] leading-relaxed text-[#52616A]">
               <strong>Sobre o fator não observado U:</strong> {applicable.disabledReasons.condU}
             </p>
 
-            {/* Diagrama causal SVG com título e legenda */}
-            <div className="border border-[#ece7dc] bg-[#fbf9f5] p-2">
-              <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#57534e]">
-                <span className="font-semibold text-[#1c1917]">
+            {/* Diagrama causal SVG com título e legenda (§26) */}
+            <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-[10px]">
+              <div className="mb-[6px] flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[#52616A]">
+                <span className="font-semibold text-[#192E40]">
                   Diagrama causal direcionado — {PRESET_LABELS[preset]}
                 </span>
-                <span>Azul: caminho causal · Vermelho: caminho de viés aberto · Tracejado: bloqueado</span>
+                <span>Azul celeste: caminho causal · Vermelho mineral: viés aberto · Tracejado: bloqueado</span>
               </div>
               <svg
                 viewBox="0 0 560 270"
@@ -188,13 +188,13 @@ export function LabDag() {
               >
                 <defs>
                   <marker id="arrow-ink" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L7,3 z" fill="#44403c" />
+                    <path d="M0,0 L0,6 L7,3 z" fill="#52616A" />
                   </marker>
                   <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L7,3 z" fill="#b91c1c" />
+                    <path d="M0,0 L0,6 L7,3 z" fill="#913E35" />
                   </marker>
                   <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
-                    <path d="M0,0 L0,6 L7,3 z" fill="#1e3a5f" />
+                    <path d="M0,0 L0,6 L7,3 z" fill="#192E40" />
                   </marker>
                 </defs>
 
@@ -205,8 +205,8 @@ export function LabDag() {
                       y1="52"
                       x2="132"
                       y2="132"
-                      stroke={condZ ? '#a8a29e' : '#b91c1c'}
-                      strokeWidth={condZ ? 1.5 : 2.4}
+                      stroke={condZ ? '#52616A' : '#913E35'}
+                      strokeWidth={condZ ? 1.4 : 2.3}
                       strokeDasharray={condZ ? '4 4' : undefined}
                       markerEnd={condZ ? 'url(#arrow-ink)' : 'url(#arrow-red)'}
                     />
@@ -215,8 +215,8 @@ export function LabDag() {
                       y1="52"
                       x2="428"
                       y2="132"
-                      stroke={condZ ? '#a8a29e' : '#b91c1c'}
-                      strokeWidth={condZ ? 1.5 : 2.4}
+                      stroke={condZ ? '#52616A' : '#913E35'}
+                      strokeWidth={condZ ? 1.4 : 2.3}
                       strokeDasharray={condZ ? '4 4' : undefined}
                       markerEnd={condZ ? 'url(#arrow-ink)' : 'url(#arrow-red)'}
                     />
@@ -230,8 +230,8 @@ export function LabDag() {
                       y1="58"
                       x2="115"
                       y2="128"
-                      stroke="#b91c1c"
-                      strokeWidth="2.4"
+                      stroke="#913E35"
+                      strokeWidth="2.3"
                       strokeDasharray="5 3"
                       markerEnd="url(#arrow-red)"
                     />
@@ -240,8 +240,8 @@ export function LabDag() {
                       y1="52"
                       x2="422"
                       y2="136"
-                      stroke="#b91c1c"
-                      strokeWidth="2.4"
+                      stroke="#913E35"
+                      strokeWidth="2.3"
                       strokeDasharray="5 3"
                       markerEnd="url(#arrow-red)"
                     />
@@ -253,8 +253,8 @@ export function LabDag() {
                   y1="148"
                   x2="420"
                   y2="148"
-                  stroke="#1e3a5f"
-                  strokeWidth="2.5"
+                  stroke="#192E40"
+                  strokeWidth="2.4"
                   markerEnd="url(#arrow-blue)"
                 />
 
@@ -265,20 +265,20 @@ export function LabDag() {
                       y1="138"
                       x2="255"
                       y2="110"
-                      stroke={condM ? '#a8a29e' : '#1e3a5f'}
-                      strokeWidth="2"
+                      stroke={condM ? '#52616A' : '#192E40'}
+                      strokeWidth="1.9"
                       strokeDasharray={condM ? '4 4' : undefined}
-                      markerEnd="url(#arrow-ink)"
+                      markerEnd={condM ? 'url(#arrow-ink)' : 'url(#arrow-blue)'}
                     />
                     <line
                       x1="305"
                       y1="110"
                       x2="424"
                       y2="138"
-                      stroke={condM ? '#a8a29e' : '#1e3a5f'}
-                      strokeWidth="2"
+                      stroke={condM ? '#52616A' : '#192E40'}
+                      strokeWidth="1.9"
                       strokeDasharray={condM ? '4 4' : undefined}
-                      markerEnd="url(#arrow-ink)"
+                      markerEnd={condM ? 'url(#arrow-ink)' : 'url(#arrow-blue)'}
                     />
                   </>
                 ) : null}
@@ -290,8 +290,8 @@ export function LabDag() {
                       y1="164"
                       x2="256"
                       y2="220"
-                      stroke={condK ? '#b91c1c' : '#78716c'}
-                      strokeWidth={condK ? 2.4 : 1.5}
+                      stroke={condK ? '#913E35' : '#52616A'}
+                      strokeWidth={condK ? 2.3 : 1.4}
                       markerEnd={condK ? 'url(#arrow-red)' : 'url(#arrow-ink)'}
                     />
                     <line
@@ -299,8 +299,8 @@ export function LabDag() {
                       y1="164"
                       x2="304"
                       y2="220"
-                      stroke={condK ? '#b91c1c' : '#78716c'}
-                      strokeWidth={condK ? 2.4 : 1.5}
+                      stroke={condK ? '#913E35' : '#52616A'}
+                      strokeWidth={condK ? 2.3 : 1.4}
                       markerEnd={condK ? 'url(#arrow-red)' : 'url(#arrow-ink)'}
                     />
                   </>
@@ -313,15 +313,15 @@ export function LabDag() {
                       y="-18"
                       width="56"
                       height="36"
-                      fill={condZ ? '#1e3a5f' : '#ffffff'}
-                      stroke="#1c1917"
-                      strokeWidth="1.5"
+                      fill={condZ ? '#192E40' : '#FFFEFA'}
+                      stroke="#192E40"
+                      strokeWidth="1.4"
                     />
                     <text
                       textAnchor="middle"
                       dy="4"
                       className="text-xs font-bold"
-                      fill={condZ ? '#ffffff' : '#1c1917'}
+                      fill={condZ ? '#FFFEFA' : '#192E40'}
                     >
                       Z {condZ ? '(aj.)' : ''}
                     </text>
@@ -330,19 +330,19 @@ export function LabDag() {
 
                 {preset === 'unobserved' ? (
                   <g transform="translate(155,40)">
-                    <circle r="22" fill="#fef2f2" stroke="#b91c1c" strokeWidth="1.8" strokeDasharray="4 2" />
-                    <text textAnchor="middle" dy="4" className="text-[11px] font-bold" fill="#991b1b">
+                    <circle r="22" fill="#FBF3F2" stroke="#913E35" strokeWidth="1.6" strokeDasharray="4 2" />
+                    <text textAnchor="middle" dy="4" className="text-[11px] font-bold" fill="#913E35">
                       U (lat.)
                     </text>
                   </g>
                 ) : null}
 
                 <g transform="translate(110,148)">
-                  <circle r="24" fill="#1e3a5f" />
-                  <text textAnchor="middle" dy="4" className="text-sm font-bold" fill="#ffffff">
+                  <circle r="24" fill="#192E40" />
+                  <text textAnchor="middle" dy="4" className="text-sm font-bold" fill="#FFFEFA">
                     A
                   </text>
-                  <text textAnchor="middle" dy="38" className="text-[11px]" fill="#57534e">
+                  <text textAnchor="middle" dy="38" className="text-[11px]" fill="#52616A">
                     Intervenção
                   </text>
                 </g>
@@ -354,15 +354,15 @@ export function LabDag() {
                       y="-16"
                       width="52"
                       height="32"
-                      fill={condM ? '#8c3b19' : '#ffffff'}
-                      stroke="#44403c"
-                      strokeWidth="1.5"
+                      fill={condM ? '#80683C' : '#FFFEFA'}
+                      stroke="#252A2D"
+                      strokeWidth="1.4"
                     />
                     <text
                       textAnchor="middle"
                       dy="4"
                       className="text-xs font-bold"
-                      fill={condM ? '#ffffff' : '#1c1917'}
+                      fill={condM ? '#FFFEFA' : '#252A2D'}
                     >
                       M {condM ? '(aj.)' : ''}
                     </text>
@@ -370,11 +370,11 @@ export function LabDag() {
                 ) : null}
 
                 <g transform="translate(450,148)">
-                  <circle r="24" fill="#8c3b19" />
-                  <text textAnchor="middle" dy="4" className="text-sm font-bold" fill="#ffffff">
+                  <circle r="24" fill="#8A4935" />
+                  <text textAnchor="middle" dy="4" className="text-sm font-bold" fill="#FFFEFA">
                     Y
                   </text>
-                  <text textAnchor="middle" dy="38" className="text-[11px]" fill="#57534e">
+                  <text textAnchor="middle" dy="38" className="text-[11px]" fill="#52616A">
                     Desfecho
                   </text>
                 </g>
@@ -386,15 +386,15 @@ export function LabDag() {
                       y="-16"
                       width="56"
                       height="32"
-                      fill={condK ? '#b91c1c' : '#ffffff'}
-                      stroke="#44403c"
-                      strokeWidth="1.5"
+                      fill={condK ? '#913E35' : '#FFFEFA'}
+                      stroke="#252A2D"
+                      strokeWidth="1.4"
                     />
                     <text
                       textAnchor="middle"
                       dy="4"
                       className="text-xs font-bold"
-                      fill={condK ? '#ffffff' : '#1c1917'}
+                      fill={condK ? '#FFFEFA' : '#252A2D'}
                     >
                       K {condK ? '(aj.)' : ''}
                     </text>
@@ -406,35 +406,35 @@ export function LabDag() {
         </div>
 
         <div className="min-w-0 space-y-4 lg:col-span-5">
-          <div className="border border-[#e2ddd3] bg-white p-4 space-y-2.5">
-            <h4 className="text-xs font-semibold text-[#1c1917]">
+          <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-2.5">
+            <h4 className="text-xs font-semibold text-[#252A2D]">
               Interpretação: estrutura gráfica, identificabilidade e estimação
             </h4>
-            <div className="text-xs leading-relaxed text-[#292524]">
+            <div className="text-xs leading-relaxed text-[#252A2D]">
               <strong>1. Validade gráfica:</strong> {sanitizeScientificProse(result.graphicalValidity)}
             </div>
-            <div className="text-xs leading-relaxed text-[#292524]">
+            <div className="text-xs leading-relaxed text-[#252A2D]">
               <strong>2. Identificação do estimando:</strong> {sanitizeScientificProse(result.estimandIdentification)}
             </div>
             {result.cdeDefinitionNote ? (
-              <div className="border border-[#e2ddd3] bg-[#faf7f1] p-2.5 text-xs leading-relaxed text-[#8c3b19]">
+              <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-2.5 text-xs leading-relaxed text-[#8A4935]">
                 {sanitizeScientificProse(result.cdeDefinitionNote)}
               </div>
             ) : null}
-            <div className="text-xs leading-relaxed text-[#57534e]">
+            <div className="text-xs leading-relaxed text-[#52616A]">
               <strong>3. Estimação numérica:</strong> {sanitizeScientificProse(result.numericalEstimationStatus)}
             </div>
-            <p className="border-t border-[#e2ddd3] pt-2 text-xs text-[#1e3a5f]">
+            <p className="border-t border-[#D8D0C0] pt-2 text-xs text-[#192E40]">
               <strong>Recomendação metodológica:</strong> {result.recommendedAdjustment}
             </p>
           </div>
 
           {result.simultaneousIssues.length > 0 ? (
-            <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-4">
-              <h4 className="text-xs font-semibold text-[#991b1b]">
+            <div className="border border-[#913E35]/40 bg-[#FBF3F2] p-4">
+              <h4 className="text-xs font-semibold text-[#913E35]">
                 Condições causais violadas ({result.simultaneousIssues.length})
               </h4>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#7f1d1d]">
+              <ul className="mt-2 list-disc space-y-1 pl-4 text-xs text-[#913E35]">
                 {result.simultaneousIssues.map((iss) => (
                   <li key={iss.code}>
                     <span className="font-semibold">{iss.pathNodes}</span> ({formatIssueCodeLabel(iss.code)}): {iss.description}
@@ -444,30 +444,30 @@ export function LabDag() {
             </div>
           ) : null}
 
-          <div className="overflow-x-auto border border-[#e2ddd3] bg-white">
+          <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
             <table className="w-full border-collapse text-left text-xs">
-              <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-semibold text-[#1c1917]">
+              <caption className="border-b border-[#D8D0C0] bg-[#E9E3D5] px-3 py-2 text-left font-semibold text-[#252A2D]">
                 Caminhos no diagrama causal
               </caption>
-              <tbody className="divide-y divide-[#e2ddd3]">
+              <tbody className="divide-y divide-[#D8D0C0]">
                 {result.paths.map((p) => (
                   <tr key={p.id}>
-                    <td className="px-3 py-2 align-top font-semibold text-[#1c1917]">
+                    <td className="px-3 py-2 align-top font-semibold text-[#252A2D]">
                       <div>{p.nodes}</div>
                       <div
                         className={`mt-0.5 text-[11px] font-medium ${
                           p.status === 'VIÉS_INDUZIDO' ||
                           (p.status === 'ABERTO' && p.kind !== 'causal_direto' && p.kind !== 'causal_mediado') ||
                           (p.status === 'BLOQUEADO' && p.kind === 'causal_mediado')
-                            ? 'text-[#b91c1c]'
-                            : 'text-[#166534]'
+                            ? 'text-[#913E35]'
+                            : 'text-[#365B49]'
                         }`}
                       >
                         {PATH_STATUS_LABELS[p.status] ?? p.status}
                       </div>
                     </td>
-                    <td className="px-3 py-2 align-top text-[#44403c]">
-                      <div className="font-medium text-[#1c1917]">{p.label}</div>
+                    <td className="px-3 py-2 align-top text-[#252A2D]">
+                      <div className="font-medium text-[#252A2D]">{p.label}</div>
                       <div>{p.explanation}</div>
                     </td>
                   </tr>
@@ -553,7 +553,7 @@ export function LabSimpson() {
         <button
           type="button"
           onClick={reset}
-          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#8c3b19]"
+          className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs text-[#252A2D] hover:border-[#8A4935]"
         >
           Exemplo de políticas públicas (+38 p.p. bruto vs. −10 p.p. padronizado)
         </button>
@@ -564,7 +564,7 @@ export function LabSimpson() {
             setS2ASuc(30); setS2ATot(100); setS2BSuc(2); setS2BTot(10);
             setW1(0.5);
           }}
-          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#292524] hover:border-[#8c3b19]"
+          className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs text-[#252A2D] hover:border-[#8A4935]"
         >
           Exemplo alternativo (+10 p.p. nos estratos vs. −39,1 p.p. no agregado)
         </button>
@@ -572,51 +572,51 @@ export function LabSimpson() {
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-12">
         <div className="min-w-0 space-y-4 lg:col-span-6">
-          <div className="border border-[#e2ddd3] bg-white p-4">
-            <h4 className="mb-3 text-xs font-semibold text-[#57534e]">
+          <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4">
+            <h4 className="mb-3 text-xs font-semibold text-[#52616A]">
               Dados de entrada por estrato (sucessos / total de observações)
             </h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block font-medium text-[#1c1917]">Estrato 1 · Participantes (A)</label>
+                <label className="block font-medium text-[#252A2D]">Estrato 1 · Participantes (A)</label>
                 <div className="mt-1 flex items-center gap-1.5">
-                  <input type="number" min={0} value={s1ASuc} onChange={(e) => setS1ASuc(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 1 grupo A" />
+                  <input type="number" min={0} value={s1ASuc} onChange={(e) => setS1ASuc(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 1 grupo A" />
                   <span>/</span>
-                  <input type="number" min={1} value={s1ATot} onChange={(e) => setS1ATot(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Total estrato 1 grupo A" />
+                  <input type="number" min={1} value={s1ATot} onChange={(e) => setS1ATot(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Total estrato 1 grupo A" />
                 </div>
               </div>
               <div>
-                <label className="block font-medium text-[#1c1917]">Estrato 1 · Comparação (B)</label>
+                <label className="block font-medium text-[#252A2D]">Estrato 1 · Comparação (B)</label>
                 <div className="mt-1 flex items-center gap-1.5">
-                  <input type="number" min={0} value={s1BSuc} onChange={(e) => setS1BSuc(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 1 grupo B" />
+                  <input type="number" min={0} value={s1BSuc} onChange={(e) => setS1BSuc(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 1 grupo B" />
                   <span>/</span>
-                  <input type="number" min={1} value={s1BTot} onChange={(e) => setS1BTot(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Total estrato 1 grupo B" />
+                  <input type="number" min={1} value={s1BTot} onChange={(e) => setS1BTot(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Total estrato 1 grupo B" />
                 </div>
               </div>
               <div>
-                <label className="block font-medium text-[#1c1917]">Estrato 2 · Participantes (A)</label>
+                <label className="block font-medium text-[#252A2D]">Estrato 2 · Participantes (A)</label>
                 <div className="mt-1 flex items-center gap-1.5">
-                  <input type="number" min={0} value={s2ASuc} onChange={(e) => setS2ASuc(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 2 grupo A" />
+                  <input type="number" min={0} value={s2ASuc} onChange={(e) => setS2ASuc(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 2 grupo A" />
                   <span>/</span>
-                  <input type="number" min={1} value={s2ATot} onChange={(e) => setS2ATot(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Total estrato 2 grupo A" />
+                  <input type="number" min={1} value={s2ATot} onChange={(e) => setS2ATot(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Total estrato 2 grupo A" />
                 </div>
               </div>
               <div>
-                <label className="block font-medium text-[#1c1917]">Estrato 2 · Comparação (B)</label>
+                <label className="block font-medium text-[#252A2D]">Estrato 2 · Comparação (B)</label>
                 <div className="mt-1 flex items-center gap-1.5">
-                  <input type="number" min={0} value={s2BSuc} onChange={(e) => setS2BSuc(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 2 grupo B" />
+                  <input type="number" min={0} value={s2BSuc} onChange={(e) => setS2BSuc(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Sucessos estrato 2 grupo B" />
                   <span>/</span>
-                  <input type="number" min={1} value={s2BTot} onChange={(e) => setS2BTot(Number(e.target.value))} className="w-20 border border-[#d6d0c4] px-2 py-1 tabular-nums" aria-label="Total estrato 2 grupo B" />
+                  <input type="number" min={1} value={s2BTot} onChange={(e) => setS2BTot(Number(e.target.value))} className="w-20 border border-[#D8D0C0] px-2 py-1 tabular-nums" aria-label="Total estrato 2 grupo B" />
                 </div>
               </div>
             </div>
 
-            <div className="mt-4 border-t border-[#e2ddd3] pt-3">
+            <div className="mt-4 border-t border-[#D8D0C0] pt-3">
               <div className="flex items-center justify-between text-xs">
-                <label htmlFor="simpson-w1" className="font-medium text-[#1c1917]">
+                <label htmlFor="simpson-w1" className="font-medium text-[#252A2D]">
                   Peso populacional padronizado do Estrato 1 (w₁)
                 </label>
-                <span className="tabular-nums font-medium text-[#1e3a5f]">
+                <span className="tabular-nums font-medium text-[#192E40]">
                   w₁ = {w1.toFixed(2)} · w₂ = {(1 - w1).toFixed(2)}
                 </span>
               </div>
@@ -628,7 +628,7 @@ export function LabSimpson() {
                 step={0.05}
                 value={w1}
                 onChange={(e) => setW1(Number(e.target.value))}
-                className="mt-2 w-full accent-[#1e3a5f]"
+                className="mt-2 w-full accent-[#192E40]"
               />
             </div>
           </div>
@@ -636,14 +636,14 @@ export function LabSimpson() {
 
         <div className="min-w-0 lg:col-span-6">
           {calc.ok ? (
-            <div className="overflow-x-auto space-y-4 border border-[#e2ddd3] bg-white p-4">
+            <div className="overflow-x-auto space-y-4 border border-[#D8D0C0] bg-[#FFFEFA] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#1c1917]">
+                <span className="text-xs font-semibold text-[#252A2D]">
                   Comparação entre resultado agregado e resultado padronizado
                 </span>
                 <span
                   className={`text-xs font-semibold ${
-                    calc.value.reversalDetected ? 'text-[#b91c1c]' : 'text-[#166534]'
+                    calc.value.reversalDetected ? 'text-[#913E35]' : 'text-[#365B49]'
                   }`}
                 >
                   {calc.value.reversalDetected
@@ -652,10 +652,10 @@ export function LabSimpson() {
                 </span>
               </div>
 
-              <div className="border border-[#ece7dc] bg-[#fbf9f5] p-2">
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
-                  <span className="font-semibold text-[#1c1917]">Taxas de sucesso por estrato e no agregado (%)</span>
-                  <span>Azul: Participantes (A) · Terracota: Comparação (B) · Dados sintéticos</span>
+              <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-[10px]">
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#52616A]">
+                  <span className="font-semibold text-[#192E40]">Taxas de sucesso por estrato e no agregado (%)</span>
+                  <span>Azul celeste: Participantes (A) · Terracota: Comparação (B) · Dados sintéticos</span>
                 </div>
                 <svg
                   viewBox="0 0 460 198"
@@ -663,6 +663,17 @@ export function LabSimpson() {
                   aria-label="Comparação de taxas percentuais entre Grupo A e Grupo B por estrato e agregado"
                   className="h-auto w-full"
                 >
+                  {[0.5, 1].map((frac) => (
+                    <line
+                      key={frac}
+                      x1={98 + frac * 280}
+                      y1="14"
+                      x2={98 + frac * 280}
+                      y2="184"
+                      stroke="#D8D0C0"
+                      strokeWidth="0.75"
+                    />
+                  ))}
                   {[
                     { label: 'Estrato 1', rA: calc.value.s1TreatedRate, rB: calc.value.s1ControlRate, y: 18 },
                     { label: 'Estrato 2', rA: calc.value.s2TreatedRate, rB: calc.value.s2ControlRate, y: 62 },
@@ -670,36 +681,36 @@ export function LabSimpson() {
                     { label: 'Agregado bruto', rA: calc.value.crudeTreatedRate, rB: calc.value.crudeControlRate, y: 150 },
                   ].map((row) => (
                     <g key={row.label} transform={`translate(0,${row.y})`}>
-                      <text x="4" y="13" className="text-[10px] font-medium" fill="#1c1917">
+                      <text x="4" y="13" className="text-[10px] font-medium" fill="#252A2D">
                         {row.label}
                       </text>
-                      <rect x="98" y="0" width={Math.max(2, row.rA * 280)} height="10" fill="#1e3a5f" />
-                      <text x={103 + row.rA * 280} y="9" className="text-[10px] tabular-nums" fill="#1e3a5f">
+                      <rect x="98" y="0" width={Math.max(2, row.rA * 280)} height="10" fill="#192E40" />
+                      <text x={103 + row.rA * 280} y="9" className="text-[10px] tabular-nums" fill="#192E40">
                         A: {(row.rA * 100).toFixed(1)}%
                       </text>
-                      <rect x="98" y="12" width={Math.max(2, row.rB * 280)} height="10" fill="#8c3b19" />
-                      <text x={103 + row.rB * 280} y="21" className="text-[10px] tabular-nums" fill="#8c3b19">
+                      <rect x="98" y="12" width={Math.max(2, row.rB * 280)} height="10" fill="#8A4935" />
+                      <text x={103 + row.rB * 280} y="21" className="text-[10px] tabular-nums" fill="#8A4935">
                         B: {(row.rB * 100).toFixed(1)}%
                       </text>
                     </g>
                   ))}
-                  <line x1="98" y1="184" x2="378" y2="184" stroke="#a8a29e" strokeWidth="1" />
-                  <text x="98" y="196" className="text-[9px]" fill="#57534e">0%</text>
-                  <text x="228" y="196" className="text-[9px]" fill="#57534e">50%</text>
-                  <text x="360" y="196" className="text-[9px]" fill="#57534e">100%</text>
+                  <line x1="98" y1="184" x2="378" y2="184" stroke="#252A2D" strokeWidth="1" />
+                  <text x="98" y="196" className="text-[9px]" fill="#52616A">0%</text>
+                  <text x="228" y="196" className="text-[9px]" fill="#52616A">50%</text>
+                  <text x="360" y="196" className="text-[9px]" fill="#52616A">100%</text>
                 </svg>
               </div>
 
               <table className="w-full border-collapse text-left text-xs tabular-nums">
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold text-[#57534e]">
+                  <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold text-[#52616A]">
                     <th className="px-2.5 py-2">Nível de análise</th>
                     <th className="px-2.5 py-2 text-right">Grupo A</th>
                     <th className="px-2.5 py-2 text-right">Grupo B</th>
                     <th className="px-2.5 py-2 text-right">Diferença (A − B)</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e2ddd3]">
+                <tbody className="divide-y divide-[#D8D0C0]">
                   <tr>
                     <td className="px-2.5 py-1.5 font-medium">Estrato 1</td>
                     <td className="px-2.5 py-1.5 text-right">{(calc.value.s1TreatedRate * 100).toFixed(2)}%</td>
@@ -716,15 +727,15 @@ export function LabSimpson() {
                     <td className="px-2.5 py-1.5 font-medium">Padronizado (w₁ = {w1.toFixed(2)})</td>
                     <td className="px-2.5 py-1.5 text-right">{(calc.value.standardizedTreatedRate * 100).toFixed(2)}%</td>
                     <td className="px-2.5 py-1.5 text-right">{(calc.value.standardizedControlRate * 100).toFixed(2)}%</td>
-                    <td className="px-2.5 py-1.5 text-right font-semibold text-[#1e3a5f]">
+                    <td className="px-2.5 py-1.5 text-right font-semibold text-[#192E40]">
                       {(calc.value.standardizedDiff * 100).toFixed(2)} p.p.
                     </td>
                   </tr>
-                  <tr className="bg-[#faf7f1]">
+                  <tr className="bg-[#F6F3EB]">
                     <td className="px-2.5 py-1.5 font-semibold">Agregado bruto</td>
                     <td className="px-2.5 py-1.5 text-right">{(calc.value.crudeTreatedRate * 100).toFixed(2)}%</td>
                     <td className="px-2.5 py-1.5 text-right">{(calc.value.crudeControlRate * 100).toFixed(2)}%</td>
-                    <td className="px-2.5 py-1.5 text-right font-semibold text-[#8c3b19]">
+                    <td className="px-2.5 py-1.5 text-right font-semibold text-[#8A4935]">
                       {(calc.value.crudeDiff * 100).toFixed(2)} p.p.
                     </td>
                   </tr>
@@ -770,12 +781,12 @@ export function LabCountermodels() {
         errorMessage={!calc.ok ? calc.reason : null}
       />
 
-      <div className="mb-4 border border-[#e2ddd3] bg-white p-4">
+      <div className="mb-4 border border-[#D8D0C0] bg-[#FFFEFA] p-4">
         <div className="flex items-center justify-between text-xs">
-          <label htmlFor="countermodel-p" className="font-medium text-[#1c1917]">
+          <label htmlFor="countermodel-p" className="font-medium text-[#252A2D]">
             Probabilidade basal p = P(A = 1) = P(U = 1)
           </label>
-          <span className="font-semibold tabular-nums text-[#1e3a5f]">p = {p.toFixed(2)}</span>
+          <span className="font-semibold tabular-nums text-[#192E40]">p = {p.toFixed(2)}</span>
         </div>
         <input
           id="countermodel-p"
@@ -785,61 +796,61 @@ export function LabCountermodels() {
           step={0.05}
           value={p}
           onChange={(e) => setP(Number(e.target.value))}
-          className="mt-2 w-full accent-[#1e3a5f]"
+          className="mt-2 w-full accent-[#192E40]"
         />
       </div>
 
       {calc.ok ? (
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="border border-[#e2ddd3] bg-white p-4">
-            <h4 className="text-xs font-semibold text-[#57534e]">
+          <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4">
+            <h4 className="text-xs font-semibold text-[#52616A]">
               Distribuição observacional idêntica nos dois modelos — P(A, Y)
             </h4>
             <table className="mt-3 w-full border-collapse text-center text-xs tabular-nums">
               <thead>
-                <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold">
+                <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold">
                   <th className="px-3 py-2 text-left">A \ Y</th>
                   <th className="px-3 py-2">Y = 0</th>
                   <th className="px-3 py-2">Y = 1</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e2ddd3]">
+              <tbody className="divide-y divide-[#D8D0C0]">
                 <tr>
                   <td className="px-3 py-2 text-left font-semibold">A = 0</td>
-                  <td className="px-3 py-2 font-semibold text-[#1c1917]">{calc.value.joint.p00.toFixed(2)}</td>
-                  <td className="px-3 py-2 text-[#78716c]">{calc.value.joint.p01.toFixed(2)}</td>
+                  <td className="px-3 py-2 font-semibold text-[#252A2D]">{calc.value.joint.p00.toFixed(2)}</td>
+                  <td className="px-3 py-2 text-[#52616A]">{calc.value.joint.p01.toFixed(2)}</td>
                 </tr>
                 <tr>
                   <td className="px-3 py-2 text-left font-semibold">A = 1</td>
-                  <td className="px-3 py-2 text-[#78716c]">{calc.value.joint.p10.toFixed(2)}</td>
-                  <td className="px-3 py-2 font-semibold text-[#1c1917]">{calc.value.joint.p11.toFixed(2)}</td>
+                  <td className="px-3 py-2 text-[#52616A]">{calc.value.joint.p10.toFixed(2)}</td>
+                  <td className="px-3 py-2 font-semibold text-[#252A2D]">{calc.value.joint.p11.toFixed(2)}</td>
                 </tr>
               </tbody>
             </table>
-            <p className="mt-3 text-xs leading-relaxed text-[#44403c]">
+            <p className="mt-3 text-xs leading-relaxed text-[#252A2D]">
               Nenhuma amostra exclusivamente observacional de (A, Y), independentemente do tamanho amostral, permite distinguir qual dos dois modelos gerou os dados.
             </p>
           </div>
 
-          <div className="border border-[#e2ddd3] bg-white p-4">
-            <h4 className="text-xs font-semibold text-[#8c3b19]">
+          <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4">
+            <h4 className="text-xs font-semibold text-[#8A4935]">
               Contraste sob intervenção externa — do(A)
             </h4>
             <table className="mt-3 w-full border-collapse text-left text-xs tabular-nums">
               <thead>
-                <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold">
+                <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold">
                   <th className="px-3 py-2">Modelo estrutural</th>
                   <th className="px-3 py-2 text-right">P(Y=1 | do(A=1))</th>
                   <th className="px-3 py-2 text-right">P(Y=1 | do(A=0))</th>
                   <th className="px-3 py-2 text-right">Efeito médio (ATE)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e2ddd3]">
+              <tbody className="divide-y divide-[#D8D0C0]">
                 <tr>
                   <td className="px-3 py-2 font-medium">Modelo A (efeito direto A → Y)</td>
                   <td className="px-3 py-2 text-right">{calc.value.modelA.pY1GivenDoA1.toFixed(2)}</td>
                   <td className="px-3 py-2 text-right">{calc.value.modelA.pY1GivenDoA0.toFixed(2)}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-[#166534]">
+                  <td className="px-3 py-2 text-right font-semibold text-[#365B49]">
                     {calc.value.modelA.ate.toFixed(2)}
                   </td>
                 </tr>
@@ -847,13 +858,13 @@ export function LabCountermodels() {
                   <td className="px-3 py-2 font-medium">Modelo B (causa comum A ← U → Y)</td>
                   <td className="px-3 py-2 text-right">{calc.value.modelB.pY1GivenDoA1.toFixed(2)}</td>
                   <td className="px-3 py-2 text-right">{calc.value.modelB.pY1GivenDoA0.toFixed(2)}</td>
-                  <td className="px-3 py-2 text-right font-semibold text-[#b91c1c]">
+                  <td className="px-3 py-2 text-right font-semibold text-[#913E35]">
                     {calc.value.modelB.ate.toFixed(2)}
                   </td>
                 </tr>
               </tbody>
             </table>
-            <p className="mt-3 text-xs leading-relaxed text-[#44403c]">
+            <p className="mt-3 text-xs leading-relaxed text-[#252A2D]">
               No Modelo B, intervir em A rompe a dependência em relação à causa comum U, tornando Y independente da intervenção e resultando em efeito causal nulo (ATE = 0).
             </p>
           </div>

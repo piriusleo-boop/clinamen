@@ -98,12 +98,12 @@ export function LabConfusionCurve() {
       />
 
       {/* Demonstração didática explícita de minimização matemática da confusão (§13) */}
-      <div className="mb-6 border border-[#e2ddd3] bg-white p-4">
-        <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-          <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
+      <div className="mb-[21px] border border-[#D8D0C0] bg-[#F6F3EB] p-[16px]">
+        <div className="mb-[8px] flex flex-wrap items-baseline justify-between gap-2 border-b border-[#D8D0C0] pb-[8px]">
+          <h4 className="font-serif text-[20px] font-semibold text-[#192E40]">
             Modelo didático de minimização matemática da confusão
           </h4>
-          <span className="text-xs font-medium text-[#8c3b19]">
+          <span className="text-xs font-medium text-[#80521E]">
             Exemplo ilustrativo analítico (não constitui lei empírica universal)
           </span>
         </div>
@@ -114,52 +114,52 @@ export function LabConfusionCurve() {
         />
       </div>
 
-      <div className="grid min-w-0 gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-4 lg:col-span-5">
-          <div className="border border-[#e2ddd3] bg-white p-4 space-y-3">
-            <h4 className="text-xs font-semibold text-[#57534e]">
+      <div className="grid min-w-0 gap-[21px] lg:grid-cols-12">
+        <div className="min-w-0 space-y-[16px] lg:col-span-5">
+          <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-[16px] space-y-[13px]">
+            <h4 className="text-xs font-semibold text-[#29465B]">
               Parâmetros do modelo didático quadrático
             </h4>
             <div>
-              <div className="flex justify-between text-xs">
+              <div className="flex justify-between text-xs text-[#252A2D]">
                 <label htmlFor="conf-tau">Limiar de decisão (τ)</label>
-                <span className="font-semibold tabular-nums">{tau.toFixed(2)}</span>
+                <span className="font-semibold text-[#192E40] tabular-nums">{tau.toFixed(2)}</span>
               </div>
-              <input id="conf-tau" type="range" min={0} max={1} step={0.02} value={tau} onChange={(e) => setTau(Number(e.target.value))} className="w-full accent-[#8c3b19]" />
+              <input id="conf-tau" type="range" min={0} max={1} step={0.02} value={tau} onChange={(e) => setTau(Number(e.target.value))} className="w-full accent-[#192E40]" />
             </div>
             <div>
-              <div className="flex justify-between text-xs">
+              <div className="flex justify-between text-xs text-[#252A2D]">
                 <label htmlFor="conf-pi">Prevalência da classe positiva (π)</label>
-                <span className="font-semibold tabular-nums">{pi.toFixed(2)}</span>
+                <span className="font-semibold text-[#192E40] tabular-nums">{pi.toFixed(2)}</span>
               </div>
-              <input id="conf-pi" type="range" min={0.05} max={0.95} step={0.01} value={pi} onChange={(e) => setPi(Number(e.target.value))} className="w-full accent-[#1e3a5f]" />
+              <input id="conf-pi" type="range" min={0.05} max={0.95} step={0.01} value={pi} onChange={(e) => setPi(Number(e.target.value))} className="w-full accent-[#29465B]" />
             </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-2 gap-[13px] text-xs">
               <div>
-                <label htmlFor="conf-wfp" className="block text-[#44403c]">Peso de custo de falso positivo</label>
-                <input id="conf-wfp" type="number" min={0} step={0.5} value={wFP} onChange={(e) => setWFP(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" />
+                <label htmlFor="conf-wfp" className="block text-[#252A2D]">Peso de custo de falso positivo</label>
+                <input id="conf-wfp" type="number" min={0} step={0.5} value={wFP} onChange={(e) => setWFP(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1 tabular-nums" />
               </div>
               <div>
-                <label htmlFor="conf-wfn" className="block text-[#44403c]">Peso de custo de falso negativo</label>
-                <input id="conf-wfn" type="number" min={0} step={0.5} value={wFN} onChange={(e) => setWFN(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" />
+                <label htmlFor="conf-wfn" className="block text-[#252A2D]">Peso de custo de falso negativo</label>
+                <input id="conf-wfn" type="number" min={0} step={0.5} value={wFN} onChange={(e) => setWFN(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1 tabular-nums" />
               </div>
             </div>
           </div>
 
-          <div className="border border-[#e2ddd3] bg-white p-4 space-y-3">
-            <h4 className="text-xs font-semibold text-[#57534e]">
+          <div className="border border-[#D8D0C0] bg-[#F6F3EB] p-[16px] space-y-[13px]">
+            <h4 className="text-xs font-semibold text-[#29465B]">
               Matriz de confusão em limiar fixo (contagens observadas)
             </h4>
-            <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <label>Verdadeiros positivos (VP) <input type="number" min={0} step={1} value={vp} onChange={(e) => setVp(Number(e.target.value))} className="mt-0.5 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label>Falsos positivos (FP) <input type="number" min={0} step={1} value={fp} onChange={(e) => setFp(Number(e.target.value))} className="mt-0.5 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label>Falsos negativos (FN) <input type="number" min={0} step={1} value={fn} onChange={(e) => setFn(Number(e.target.value))} className="mt-0.5 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-              <label>Verdadeiros negativos (VN) <input type="number" min={0} step={1} value={vn} onChange={(e) => setVn(Number(e.target.value))} className="mt-0.5 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+            <div className="grid grid-cols-2 gap-[10px] text-xs text-[#252A2D]">
+              <label>Verdadeiros positivos (VP) <input type="number" min={0} step={1} value={vp} onChange={(e) => setVp(Number(e.target.value))} className="mt-0.5 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1 tabular-nums" /></label>
+              <label>Falsos positivos (FP) <input type="number" min={0} step={1} value={fp} onChange={(e) => setFp(Number(e.target.value))} className="mt-0.5 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1 tabular-nums" /></label>
+              <label>Falsos negativos (FN) <input type="number" min={0} step={1} value={fn} onChange={(e) => setFn(Number(e.target.value))} className="mt-0.5 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1 tabular-nums" /></label>
+              <label>Verdadeiros negativos (VN) <input type="number" min={0} step={1} value={vn} onChange={(e) => setVn(Number(e.target.value))} className="mt-0.5 w-full border border-[#D8D0C0] bg-[#FFFEFA] px-2 py-1 tabular-nums" /></label>
             </div>
             {matrixCalc.ok ? (
-              <div className="grid grid-cols-2 gap-2 border-t border-[#e2ddd3] pt-2.5 text-[11px] tabular-nums text-[#292524]">
-                <div>Erro total (FP + FN)/N: <strong>{(matrixCalc.value.totalError * 100).toFixed(2)}%</strong></div>
-                <div>Erro balanceado: <strong>{(matrixCalc.value.balancedError * 100).toFixed(2)}%</strong></div>
+              <div className="grid grid-cols-2 gap-2 border-t border-[#D8D0C0] pt-[10px] text-[11px] tabular-nums text-[#252A2D]">
+                <div>Erro total (FP + FN)/N: <strong className="text-[#192E40]">{(matrixCalc.value.totalError * 100).toFixed(2)}%</strong></div>
+                <div>Erro balanceado: <strong className="text-[#192E40]">{(matrixCalc.value.balancedError * 100).toFixed(2)}%</strong></div>
                 <div>Proporção FP/N: {(matrixCalc.value.fpOverN * 100).toFixed(2)}%</div>
                 <div>Taxa FPR = FP/(FP + VN): {(matrixCalc.value.fpr * 100).toFixed(2)}%</div>
                 <div>Proporção FN/N: {(matrixCalc.value.fnOverN * 100).toFixed(2)}%</div>
@@ -171,67 +171,105 @@ export function LabConfusionCurve() {
           </div>
         </div>
 
-        <div className="min-w-0 space-y-4 lg:col-span-7">
+        <div className="min-w-0 space-y-[16px] lg:col-span-7">
           {curveCalc.ok ? (
-            <div className="border border-[#e2ddd3] bg-white p-4">
-              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#1c1917]">
+            <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-[16px]">
+              <div className="mb-[8px] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-[#192E40]">
                   Curva de erro classificatório C(τ) em função do limiar de decisão
                 </span>
-                <span className="text-[#57534e] tabular-nums">
+                <span className="text-[#52616A] tabular-nums">
                   Limiar posterior de Bayes p* = {curveCalc.value.bayesPosteriorThreshold.toFixed(3)} · Ótimo de risco ponderado τ_R* = {curveCalc.value.optimalTauMinRisk.toFixed(3)}
                 </span>
               </div>
 
-              <p className="mb-3 border border-[#e2ddd3] bg-[#faf7f1] px-3 py-2 text-[11px] leading-relaxed text-[#57534e]">
+              <p className="mb-[13px] border border-[#D8D0C0] bg-[#F6F3EB] px-[13px] py-[8px] text-[11px] leading-relaxed text-[#52616A]">
                 {curveCalc.value.semanticWarning}
               </p>
 
-              <div className="border border-[#ece7dc] bg-[#fbf9f5] p-2">
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#57534e]">
-                  <span className="font-semibold text-[#1c1917]">
+              <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-[10px]">
+                <div className="mb-[6px] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#52616A]">
+                  <span className="font-semibold text-[#192E40]">
                     Evolução de C(τ), FP/N e FN/N (série sintética didática)
                   </span>
                   <span>Unidades: proporção (%) no eixo vertical · limiar τ ∈ [0, 1] no eixo horizontal</span>
                 </div>
                 <svg
-                  viewBox="0 0 470 218"
+                  viewBox="0 0 470 222"
                   role="img"
-                  aria-label="Gráfico da curva de confusão total C(τ), fração FP/N e fração FN/N"
+                  aria-label="Gráfico da curva de confusão total C(τ), fração FP/N e fração FN/N com marcação do mínimo τ*"
                   className="h-auto w-full"
                 >
-                  <line x1="48" y1="176" x2="445" y2="176" stroke="#a8a29e" strokeWidth="1" />
-                  <line x1="48" y1="26" x2="48" y2="176" stroke="#a8a29e" strokeWidth="1" />
-                  <polyline fill="none" stroke="#1e3a5f" strokeWidth="1.8" strokeDasharray="4 3" points={polylineFp} />
-                  <polyline fill="none" stroke="#b45309" strokeWidth="1.8" strokeDasharray="2 2" points={polylineFn} />
-                  <polyline fill="none" stroke="#8c3b19" strokeWidth="2.8" points={polylineTotal} />
+                  {/* Grade discreta horizontal em pedra clara */}
+                  {[0.25, 0.5, 0.75, 1].map((frac) => {
+                    const gy = 176 - frac * 144;
+                    return (
+                      <line
+                        key={frac}
+                        x1="48"
+                        y1={gy}
+                        x2="445"
+                        y2={gy}
+                        stroke="#D8D0C0"
+                        strokeWidth="0.75"
+                      />
+                    );
+                  })}
 
-                  {/* Marcador do limiar atual */}
-                  <line x1={mapX(tau)} y1="26" x2={mapX(tau)} y2="176" stroke="#1c1917" strokeWidth="1" strokeDasharray="3 3" />
-                  <circle cx={mapX(tau)} cy={mapY(curveCalc.value.point.totalConfusion)} r="5" fill="#8c3b19" />
-                  <circle cx={mapX(curveCalc.value.optimalTauMinConfusion)} cy={mapY(curveCalc.value.minConfusion)} r="4" fill="#166534" />
+                  {/* Eixos em grafite mineral */}
+                  <line x1="48" y1="176" x2="445" y2="176" stroke="#252A2D" strokeWidth="1" />
+                  <line x1="48" y1="26" x2="48" y2="176" stroke="#252A2D" strokeWidth="1" />
 
-                  <text x="48" y="192" className="text-[10px]" fill="#57534e">0,0</text>
-                  <text x="235" y="192" className="text-[10px]" fill="#57534e">0,5</text>
-                  <text x="428" y="192" className="text-[10px]" fill="#57534e">1,0</text>
-                  <text x="245" y="210" textAnchor="middle" className="text-[10px] font-medium" fill="#44403c">
+                  {/* Linha vertical discreta em bronze escuro (#80683C) marcando o limiar mínimo ótimo τ* (§25) */}
+                  <line
+                    x1={mapX(curveCalc.value.optimalTauMinConfusion)}
+                    y1="26"
+                    x2={mapX(curveCalc.value.optimalTauMinConfusion)}
+                    y2="176"
+                    stroke="#80683C"
+                    strokeWidth="1.5"
+                    strokeDasharray="4 2"
+                  />
+                  <text
+                    x={Math.min(395, Math.max(72, mapX(curveCalc.value.optimalTauMinConfusion) + 5))}
+                    y="38"
+                    className="text-[9.5px] font-semibold tabular-nums"
+                    fill="#80683C"
+                  >
+                    τ* = {curveCalc.value.optimalTauMinConfusion.toFixed(2)} ({(curveCalc.value.minConfusion * 100).toFixed(2)}%)
+                  </text>
+
+                  {/* Séries científicas padronizadas: #192E40 principal, #8A4935 comparativa, #365B49 secundária (§24) */}
+                  <polyline fill="none" stroke="#8A4935" strokeWidth="1.8" strokeDasharray="5 3" points={polylineFp} />
+                  <polyline fill="none" stroke="#365B49" strokeWidth="1.8" strokeDasharray="2 2" points={polylineFn} />
+                  <polyline fill="none" stroke="#192E40" strokeWidth="2.6" points={polylineTotal} />
+
+                  {/* Marcador do limiar atual (linha de referência em grafite mineral) */}
+                  <line x1={mapX(tau)} y1="26" x2={mapX(tau)} y2="176" stroke="#252A2D" strokeWidth="1" strokeDasharray="3 3" />
+                  <circle cx={mapX(tau)} cy={mapY(curveCalc.value.point.totalConfusion)} r="4.8" fill="#192E40" stroke="#FFFEFA" strokeWidth="1.2" />
+                  <circle cx={mapX(curveCalc.value.optimalTauMinConfusion)} cy={mapY(curveCalc.value.minConfusion)} r="4.2" fill="#80683C" stroke="#FFFEFA" strokeWidth="1.2" />
+
+                  <text x="48" y="192" className="text-[10px]" fill="#52616A">0,0</text>
+                  <text x="235" y="192" className="text-[10px]" fill="#52616A">0,5</text>
+                  <text x="428" y="192" className="text-[10px]" fill="#52616A">1,0</text>
+                  <text x="245" y="212" textAnchor="middle" className="text-[10px] font-medium" fill="#252A2D">
                     Limiar de decisão (τ)
                   </text>
-                  <text x="6" y="34" className="text-[10px]" fill="#57534e">{(maxY * 100).toFixed(0)}%</text>
-                  <text x="16" y="178" className="text-[10px]" fill="#57534e">0%</text>
+                  <text x="6" y="34" className="text-[10px]" fill="#52616A">{(maxY * 100).toFixed(0)}%</text>
+                  <text x="16" y="178" className="text-[10px]" fill="#52616A">0%</text>
 
                   {/* Legenda */}
-                  <text x="65" y="16" className="text-[10px] font-medium" fill="#8c3b19">― C(τ) Erro total</text>
-                  <text x="170" y="16" className="text-[10px]" fill="#1e3a5f">--- FP/N</text>
-                  <text x="245" y="16" className="text-[10px]" fill="#b45309">··· FN/N</text>
-                  <text x="320" y="16" className="text-[10px] font-medium" fill="#166534">● Mínimo τ*</text>
+                  <text x="52" y="16" className="text-[10px] font-semibold" fill="#192E40">― C(τ) Erro total</text>
+                  <text x="155" y="16" className="text-[10px] font-medium" fill="#8A4935">--- FP/N</text>
+                  <text x="225" y="16" className="text-[10px] font-medium" fill="#365B49">··· FN/N</text>
+                  <text x="295" y="16" className="text-[10px] font-semibold" fill="#80683C">│ Mínimo τ*</text>
                 </svg>
               </div>
 
-              <div className="mt-3 max-h-52 overflow-auto border-t border-[#e2ddd3]">
+              <div className="mt-[13px] max-h-52 overflow-auto border-t border-[#D8D0C0]">
                 <table className="w-full min-w-[520px] border-collapse text-right text-xs tabular-nums">
                   <thead>
-                    <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold text-[#57534e]">
+                    <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold text-[#192E40]">
                       <th className="px-2 py-1.5 text-left">Limiar τ</th>
                       <th className="px-2 py-1.5">FP/N</th>
                       <th className="px-2 py-1.5">FPR</th>
@@ -241,26 +279,26 @@ export function LabConfusionCurve() {
                       <th className="px-2 py-1.5">R(τ) Risco*</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#e2ddd3]">
+                  <tbody className="divide-y divide-[#D8D0C0]">
                     {[0, 0.2, 0.4, 0.42, 0.6, 0.8, 1.0].map((t) => {
                       const pt = evaluateQuadraticConfusion(t, pi, wFP, wFN);
                       if (!pt.ok) return null;
                       return (
-                        <tr key={t} className={Math.abs(t - tau) < 0.015 ? 'bg-[#faf7f1] font-semibold' : ''}>
-                          <td className="px-2 py-1 text-left">{t.toFixed(2)}</td>
-                          <td className="px-2 py-1">{(pt.value.point.fpRateTotal * 100).toFixed(2)}%</td>
-                          <td className="px-2 py-1 text-[#57534e]">{(pt.value.point.conditionalFpr * 100).toFixed(2)}%</td>
-                          <td className="px-2 py-1">{(pt.value.point.fnRateTotal * 100).toFixed(2)}%</td>
-                          <td className="px-2 py-1 text-[#57534e]">{(pt.value.point.conditionalFnr * 100).toFixed(2)}%</td>
-                          <td className="px-2 py-1 text-[#8c3b19]">{(pt.value.point.totalConfusion * 100).toFixed(2)}%</td>
-                          <td className="px-2 py-1">{pt.value.point.weightedRisk.toPrecision(4)}</td>
+                        <tr key={t} className={Math.abs(t - tau) < 0.015 ? 'bg-[#F6F3EB] font-semibold' : ''}>
+                          <td className="px-2 py-1 text-left text-[#252A2D]">{t.toFixed(2)}</td>
+                          <td className="px-2 py-1 text-[#8A4935]">{(pt.value.point.fpRateTotal * 100).toFixed(2)}%</td>
+                          <td className="px-2 py-1 text-[#52616A]">{(pt.value.point.conditionalFpr * 100).toFixed(2)}%</td>
+                          <td className="px-2 py-1 text-[#365B49]">{(pt.value.point.fnRateTotal * 100).toFixed(2)}%</td>
+                          <td className="px-2 py-1 text-[#52616A]">{(pt.value.point.conditionalFnr * 100).toFixed(2)}%</td>
+                          <td className="px-2 py-1 font-semibold text-[#192E40]">{(pt.value.point.totalConfusion * 100).toFixed(2)}%</td>
+                          <td className="px-2 py-1 text-[#252A2D]">{pt.value.point.weightedRisk.toPrecision(4)}</td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
               </div>
-              <p className="mt-2 text-[11px] text-[#78716c]">
+              <p className="mt-[8px] text-[11px] text-[#52616A]">
                 *R(τ) = w_FP·(FP/N) + w_FN·(FN/N) representa o risco esperado ponderado (dependente das unidades dos custos), distinto da taxa de erro simples C(τ) ∈ [0, 1].
               </p>
             </div>
@@ -319,8 +357,8 @@ export function LabSensitivityAbstention() {
       />
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="border border-[#e2ddd3] bg-white p-4 space-y-3">
-          <h4 className="text-xs font-semibold text-[#57534e]">
+        <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3">
+          <h4 className="text-xs font-semibold text-[#52616A]">
             Superfície de sensibilidade C(τ, λ) e limiar de pior caso
           </h4>
           <div>
@@ -328,51 +366,51 @@ export function LabSensitivityAbstention() {
               <label htmlFor="surf-tau">Limiar de decisão (τ)</label>
               <span className="font-semibold tabular-nums">{tau.toFixed(2)}</span>
             </div>
-            <input id="surf-tau" type="range" min={0} max={1} step={0.01} value={tau} onChange={(e) => setTau(Number(e.target.value))} className="w-full accent-[#8c3b19]" />
+            <input id="surf-tau" type="range" min={0} max={1} step={0.01} value={tau} onChange={(e) => setTau(Number(e.target.value))} className="w-full accent-[#8A4935]" />
           </div>
           <div>
             <div className="flex justify-between text-xs">
               <label htmlFor="surf-lambda">Perturbação estrutural hipotética (λ ∈ [0, 1])</label>
               <span className="font-semibold tabular-nums">{lambda.toFixed(2)}</span>
             </div>
-            <input id="surf-lambda" type="range" min={0} max={1} step={0.05} value={lambda} onChange={(e) => setLambda(Number(e.target.value))} className="w-full accent-[#1e3a5f]" />
+            <input id="surf-lambda" type="range" min={0} max={1} step={0.05} value={lambda} onChange={(e) => setLambda(Number(e.target.value))} className="w-full accent-[#192E40]" />
           </div>
           {surf.ok ? (
-            <dl className="grid grid-cols-2 gap-2 border-t border-[#e2ddd3] pt-3 text-xs tabular-nums">
+            <dl className="grid grid-cols-2 gap-2 border-t border-[#D8D0C0] pt-3 text-xs tabular-nums">
               <div>
-                <dt className="text-[#78716c]">Erro C(τ, λ) atual</dt>
-                <dd className="font-semibold text-[#8c3b19]">{(surf.value.surfaceValue * 100).toFixed(3)}%</dd>
+                <dt className="text-[#52616A]">Erro C(τ, λ) atual</dt>
+                <dd className="font-semibold text-[#8A4935]">{(surf.value.surfaceValue * 100).toFixed(3)}%</dd>
               </div>
               <div>
-                <dt className="text-[#78716c]">Limiar ótimo τ* em λ = {lambda.toFixed(2)}</dt>
-                <dd className="font-semibold text-[#1e3a5f]">{surf.value.optimalTauForLambda.toFixed(4)}</dd>
+                <dt className="text-[#52616A]">Limiar ótimo τ* em λ = {lambda.toFixed(2)}</dt>
+                <dd className="font-semibold text-[#192E40]">{surf.value.optimalTauForLambda.toFixed(4)}</dd>
               </div>
               <div>
-                <dt className="text-[#78716c]">Limiar de pior caso (λ = 1)</dt>
+                <dt className="text-[#52616A]">Limiar de pior caso (λ = 1)</dt>
                 <dd className="font-semibold">τ = {surf.value.minimaxTau.toFixed(4)} (9/22)</dd>
               </div>
               <div>
-                <dt className="text-[#78716c]">Erro no pior caso</dt>
+                <dt className="text-[#52616A]">Erro no pior caso</dt>
                 <dd className="font-semibold">{(surf.value.minimaxWorstCase * 100).toFixed(3)}%</dd>
               </div>
             </dl>
           ) : null}
         </div>
 
-        <div className="border border-[#e2ddd3] bg-white p-4 space-y-3">
-          <h4 className="text-xs font-semibold text-[#57534e]">
+        <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3">
+          <h4 className="text-xs font-semibold text-[#52616A]">
             Decisão com abstenção seletiva (cobertura Q e risco seletivo)
           </h4>
           <div className="grid grid-cols-3 gap-2.5 text-xs">
-            <label>p = P(erro) <input type="number" min={0} max={1} step={0.05} value={p} onChange={(e) => setP(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-            <label>a = P(decidir | erro) <input type="number" min={0} max={1} step={0.05} value={a} onChange={(e) => setA(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-            <label>b = P(decidir | acerto) <input type="number" min={0} max={1} step={0.05} value={b} onChange={(e) => setB(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+            <label>p = P(erro) <input type="number" min={0} max={1} step={0.05} value={p} onChange={(e) => setP(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+            <label>a = P(decidir | erro) <input type="number" min={0} max={1} step={0.05} value={a} onChange={(e) => setA(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+            <label>b = P(decidir | acerto) <input type="number" min={0} max={1} step={0.05} value={b} onChange={(e) => setB(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
           </div>
           {abst.ok ? (
-            <div className="space-y-2 border-t border-[#e2ddd3] pt-3 text-xs tabular-nums">
+            <div className="space-y-2 border-t border-[#D8D0C0] pt-3 text-xs tabular-nums">
               <div className="flex justify-between">
                 <span>Cobertura (proporção classificada)</span>
-                <span className="font-semibold text-[#1e3a5f]">{(abst.value.coverage * 100).toFixed(2)}%</span>
+                <span className="font-semibold text-[#192E40]">{(abst.value.coverage * 100).toFixed(2)}%</span>
               </div>
               <div className="flex justify-between">
                 <span>Taxa de abstenção (1 − Q)</span>
@@ -380,9 +418,9 @@ export function LabSensitivityAbstention() {
               </div>
               <div className="flex justify-between">
                 <span>Risco seletivo (erro entre os classificados)</span>
-                <span className="font-semibold text-[#8c3b19]">{(abst.value.selectiveRisk * 100).toFixed(2)}%</span>
+                <span className="font-semibold text-[#8A4935]">{(abst.value.selectiveRisk * 100).toFixed(2)}%</span>
               </div>
-              <p className="pt-1 text-[#44403c]">
+              <p className="pt-1 text-[#252A2D]">
                 {abst.value.improvesOverBase
                   ? 'Como o risco seletivo é menor que a taxa de erro basal (a < b), a regra de abstenção filtra casos duvidosos de modo superior à seleção aleatória.'
                   : 'O risco seletivo não é inferior à taxa basal: a regra de abstenção não melhora a qualidade das decisões emitidas.'}
@@ -459,7 +497,7 @@ export function LabRobustMad() {
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <button type="button" onClick={reset} className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs hover:border-[#8c3b19]">
+        <button type="button" onClick={reset} className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs hover:border-[#8A4935]">
           Exemplo com uma observação atípica (18,4)
         </button>
         <button
@@ -468,52 +506,52 @@ export function LabRobustMad() {
             setRawObs('5, 5, 5, 5, 5');
             setRawPred('5, 5, 5, 5, 5');
           }}
-          className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs text-[#8c3b19] hover:border-[#8c3b19]"
+          className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs text-[#8A4935] hover:border-[#8A4935]"
         >
           Testar caso degenerado (dispersão nula, MAD = 0)
         </button>
       </div>
 
       <div className="grid min-w-0 gap-6 lg:grid-cols-12">
-        <div className="min-w-0 space-y-3 border border-[#e2ddd3] bg-white p-4 text-xs lg:col-span-5">
-          <label className="block font-medium text-[#1c1917]">
+        <div className="min-w-0 space-y-3 border border-[#D8D0C0] bg-[#FFFEFA] p-4 text-xs lg:col-span-5">
+          <label className="block font-medium text-[#252A2D]">
             Valores observados X (separados por vírgula)
-            <input type="text" value={rawObs} onChange={(e) => setRawObs(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5 tabular-nums" />
+            <input type="text" value={rawObs} onChange={(e) => setRawObs(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2.5 py-1.5 tabular-nums" />
           </label>
-          <label className="block font-medium text-[#1c1917]">
+          <label className="block font-medium text-[#252A2D]">
             Valores previstos pelo método de referência X̂
-            <input type="text" value={rawPred} onChange={(e) => setRawPred(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] px-2.5 py-1.5 tabular-nums" />
+            <input type="text" value={rawPred} onChange={(e) => setRawPred(e.target.value)} className="mt-1 w-full border border-[#D8D0C0] px-2.5 py-1.5 tabular-nums" />
           </label>
-          <label className="block font-medium text-[#1c1917]">
+          <label className="block font-medium text-[#252A2D]">
             Limiar de decisão para sinalização (S ≥ {threshold})
-            <input type="range" min={1} max={6} step={0.5} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-1 w-full accent-[#8c3b19]" />
+            <input type="range" min={1} max={6} step={0.5} value={threshold} onChange={(e) => setThreshold(Number(e.target.value))} className="mt-1 w-full accent-[#8A4935]" />
           </label>
-          <p className="leading-relaxed text-[#57534e]">
+          <p className="leading-relaxed text-[#52616A]">
             <strong>Interpretação metodológica:</strong> um resíduo elevado sinaliza apenas um desvio em relação ao esperado; ele não determina por si só se a causa é erro de registro, mudança genuína do fenômeno ou confundidor omitido.
           </p>
         </div>
 
         <div className="min-w-0 lg:col-span-7">
           {calc.ok ? (
-            <div className="overflow-x-auto border border-[#e2ddd3] bg-white p-4">
+            <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA] p-4">
               <table className="w-full border-collapse text-right text-xs tabular-nums">
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold text-[#57534e]">
+                  <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold text-[#52616A]">
                     <th className="px-2.5 py-2 text-left">Observação</th>
                     <th className="px-2.5 py-2">Resíduo (δᵢ)</th>
                     <th className="px-2.5 py-2">Pontuação robusta (Sᵢ)</th>
                     <th className="px-2.5 py-2 text-left">Classificação</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#e2ddd3]">
+                <tbody className="divide-y divide-[#D8D0C0]">
                   {calc.value.items.map((item) => {
                     const flagged = item.robustZ >= threshold;
                     return (
-                      <tr key={item.index} className={flagged ? 'bg-[#fef2f2]' : ''}>
+                      <tr key={item.index} className={flagged ? 'bg-[#FBF3F2]' : ''}>
                         <td className="px-2.5 py-1.5 text-left font-medium">#{item.index + 1}</td>
                         <td className="px-2.5 py-1.5">{item.value.toFixed(3)}</td>
                         <td className="px-2.5 py-1.5 font-semibold">{item.robustZ.toFixed(3)}</td>
-                        <td className={`px-2.5 py-1.5 text-left text-[11px] ${flagged ? 'font-semibold text-[#b91c1c]' : 'text-[#57534e]'}`}>
+                        <td className={`px-2.5 py-1.5 text-left text-[11px] ${flagged ? 'font-semibold text-[#913E35]' : 'text-[#52616A]'}`}>
                           {flagged ? 'Observação atípica candidata' : 'Dentro do padrão esperado'}
                         </td>
                       </tr>
@@ -594,49 +632,49 @@ export function LabInfoChannel() {
       />
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <button type="button" onClick={() => applyPreset('torre')} className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs hover:border-[#8c3b19]">
+        <button type="button" onClick={() => applyPreset('torre')} className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs hover:border-[#8A4935]">
           Exemplo da torre à distância (I ≈ 0,108032 bit)
         </button>
-        <button type="button" onClick={() => applyPreset('identidade')} className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs hover:border-[#1e3a5f]">
+        <button type="button" onClick={() => applyPreset('identidade')} className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs hover:border-[#192E40]">
           Observação sem ruído (I = 1,000000 bit)
         </button>
-        <button type="button" onClick={() => applyPreset('colapso')} className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-xs hover:border-[#b91c1c]">
+        <button type="button" onClick={() => applyPreset('colapso')} className="border border-[#D8D0C0] bg-[#FFFEFA] px-3 py-1.5 text-xs hover:border-[#913E35]">
           Colapso total do sinal (sempre aparenta redonda, I = 0 bit)
         </button>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
+        <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4 space-y-3 text-xs">
           <div>
             <div className="flex justify-between">
               <label htmlFor="chan-pq">Probabilidade inicial de torre quadrada p(X = Q)</label>
               <span className="font-semibold tabular-nums">p(Q) = {pQ.toFixed(2)} · p(R) = {(1 - pQ).toFixed(2)}</span>
             </div>
-            <input id="chan-pq" type="range" min={0} max={1} step={0.05} value={pQ} onChange={(e) => setPQ(Number(e.target.value))} className="mt-1 w-full accent-[#1e3a5f]" />
+            <input id="chan-pq" type="range" min={0} max={1} step={0.05} value={pQ} onChange={(e) => setPQ(Number(e.target.value))} className="mt-1 w-full accent-[#192E40]" />
           </div>
 
-          <div className="grid grid-cols-2 gap-3 border-t border-[#e2ddd3] pt-3">
-            <label>P(ver Q | real Q) <input type="number" min={0} max={1} step={0.1} value={kQQ} onChange={(e) => { const v = Number(e.target.value); setKQQ(v); setKRQ(Number((1 - v).toFixed(4))); }} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-            <label>P(ver R | real Q) <input type="number" min={0} max={1} step={0.1} value={kRQ} onChange={(e) => setKRQ(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-            <label>P(ver Q | real R) <input type="number" min={0} max={1} step={0.1} value={kQR} onChange={(e) => { const v = Number(e.target.value); setKQR(v); setKRR(Number((1 - v).toFixed(4))); }} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
-            <label>P(ver R | real R) <input type="number" min={0} max={1} step={0.1} value={kRR} onChange={(e) => setKRR(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums" /></label>
+          <div className="grid grid-cols-2 gap-3 border-t border-[#D8D0C0] pt-3">
+            <label>P(ver Q | real Q) <input type="number" min={0} max={1} step={0.1} value={kQQ} onChange={(e) => { const v = Number(e.target.value); setKQQ(v); setKRQ(Number((1 - v).toFixed(4))); }} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+            <label>P(ver R | real Q) <input type="number" min={0} max={1} step={0.1} value={kRQ} onChange={(e) => setKRQ(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+            <label>P(ver Q | real R) <input type="number" min={0} max={1} step={0.1} value={kQR} onChange={(e) => { const v = Number(e.target.value); setKQR(v); setKRR(Number((1 - v).toFixed(4))); }} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
+            <label>P(ver R | real R) <input type="number" min={0} max={1} step={0.1} value={kRR} onChange={(e) => setKRR(Number(e.target.value))} className="mt-1 w-full border border-[#D8D0C0] px-2 py-1 tabular-nums" /></label>
           </div>
         </div>
 
-        <div className="border border-[#e2ddd3] bg-white p-4">
+        <div className="border border-[#D8D0C0] bg-[#FFFEFA] p-4">
           {calc.ok ? (
             <table className="w-full border-collapse text-left text-xs tabular-nums">
-              <caption className="border-b border-[#e2ddd3] pb-2 text-left font-semibold text-[#1c1917]">
+              <caption className="border-b border-[#D8D0C0] pb-2 text-left font-semibold text-[#252A2D]">
                 Decomposição entrópica (em bits)
               </caption>
-              <tbody className="divide-y divide-[#e2ddd3]">
+              <tbody className="divide-y divide-[#D8D0C0]">
                 <tr><td className="py-1.5">H(X) — Entropia da realidade</td><td className="py-1.5 text-right">{calc.value.hX.toFixed(6)}</td></tr>
                 <tr><td className="py-1.5">H(X | Y) — Incerteza residual após observação</td><td className="py-1.5 text-right">{calc.value.hXGivenY.toFixed(6)}</td></tr>
                 <tr><td className="py-1.5">H(Y) — Entropia do sinal observado</td><td className="py-1.5 text-right">{calc.value.hY.toFixed(6)}</td></tr>
                 <tr><td className="py-1.5">H(Y | X) — Ruído do meio de observação</td><td className="py-1.5 text-right">{calc.value.hYGivenX.toFixed(6)}</td></tr>
-                <tr className="bg-[#faf7f1] font-semibold">
-                  <td className="py-2 text-[#1e3a5f]">I(X; Y) — Informação mútua preservada</td>
-                  <td className="py-2 text-right text-[#1e3a5f]">{calc.value.mutualInformation.toFixed(6)}</td>
+                <tr className="bg-[#F6F3EB] font-semibold">
+                  <td className="py-2 text-[#192E40]">I(X; Y) — Informação mútua preservada</td>
+                  <td className="py-2 text-right text-[#192E40]">{calc.value.mutualInformation.toFixed(6)}</td>
                 </tr>
               </tbody>
             </table>

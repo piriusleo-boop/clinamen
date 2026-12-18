@@ -387,18 +387,18 @@ export function GlossaryAndSearchModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-search-title"
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#1c1917]/50 p-4 pt-10 sm:pt-14"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#192E40]/45 p-[16px] pt-[34px] sm:pt-[55px]"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[85vh] w-full max-w-4xl flex-col border border-[#d6d0c4] bg-[#fbf9f5] shadow-xl">
-        <div className="flex items-center justify-between border-b border-[#e2ddd3] px-5 py-3.5">
+      <div className="flex max-h-[85vh] w-full max-w-4xl flex-col border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#F6F3EB]">
+        <div className="flex items-center justify-between border-b border-[#D8D0C0] px-[21px] py-[13px]">
           <div>
-            <h2 id="modal-search-title" className="font-serif text-xl font-semibold text-[#1c1917]">
+            <h2 id="modal-search-title" className="font-serif text-[22px] font-semibold text-[#192E40]">
               Busca temática e glossário científico
             </h2>
-            <p className="text-xs text-[#57534e]">
+            <p className="text-xs text-[#52616A]">
               {editorialEntries.length} entradas temáticas · {CORPUS_INGESTION_METADATA.totalIndexedSections} seções
               indexadas nas obras e relatórios consultados
             </p>
@@ -407,17 +407,17 @@ export function GlossaryAndSearchModal({
             type="button"
             onClick={onClose}
             aria-label="Fechar janela de busca e glossário"
-            className="border border-[#d6d0c4] bg-white p-1.5 text-[#57534e] hover:text-[#1c1917]"
+            className="border border-[#D8D0C0] bg-[#FFFEFA] p-[6px] text-[#52616A] transition-colors hover:border-[#192E40] hover:text-[#192E40]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="border-b border-[#e2ddd3] bg-white px-5 py-3">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="border-b border-[#D8D0C0] bg-[#FFFEFA] px-[21px] py-[13px]">
+          <div className="flex flex-wrap items-center gap-[13px]">
             <div className="relative flex-1 min-w-[220px]">
               <Search
-                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#78716c]"
+                className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-[#52616A]"
                 aria-hidden="true"
               />
               <input
@@ -430,19 +430,21 @@ export function GlossaryAndSearchModal({
                   if (activeTab === 'glossario') setActiveTab('editorial');
                 }}
                 placeholder="Pesquisar capítulos, livros de Lucrécio, PICS, fórmulas ou laboratórios..."
-                className="w-full border border-[#d6d0c4] bg-[#fbf9f5] py-2 pl-9 pr-3 text-sm text-[#1c1917] focus:border-[#1e3a5f] focus:outline-none"
+                className="w-full border border-[#D8D0C0] bg-[#F6F3EB] py-[8px] pl-9 pr-3 text-sm text-[#252A2D] placeholder:text-[#52616A] focus:border-[#192E40] focus:outline-none"
               />
             </div>
 
-            <div className="flex border border-[#d6d0c4]">
+            <div className="flex border border-[#D8D0C0]">
               <button
                 type="button"
                 onClick={() => {
                   setActiveTab('editorial');
                   setPage(1);
                 }}
-                className={`px-3 py-2 text-xs font-medium ${
-                  activeTab === 'editorial' ? 'bg-[#1e3a5f] text-white' : 'bg-white text-[#44403c]'
+                className={`px-[13px] py-[8px] text-xs font-medium transition-colors ${
+                  activeTab === 'editorial'
+                    ? 'bg-[#192E40] text-[#FFFEFA]'
+                    : 'bg-[#FFFEFA] text-[#252A2D] hover:bg-[#E9E3D5]'
                 }`}
               >
                 Conteúdo ({editorialPage.total})
@@ -453,8 +455,10 @@ export function GlossaryAndSearchModal({
                   setActiveTab('corpus');
                   setPage(1);
                 }}
-                className={`border-l border-[#d6d0c4] px-3 py-2 text-xs font-medium ${
-                  activeTab === 'corpus' ? 'bg-[#1e3a5f] text-white' : 'bg-white text-[#44403c]'
+                className={`border-l border-[#D8D0C0] px-[13px] py-[8px] text-xs font-medium transition-colors ${
+                  activeTab === 'corpus'
+                    ? 'bg-[#192E40] text-[#FFFEFA]'
+                    : 'bg-[#FFFEFA] text-[#252A2D] hover:bg-[#E9E3D5]'
                 }`}
               >
                 Documentos ({corpusPage.total})
@@ -462,8 +466,10 @@ export function GlossaryAndSearchModal({
               <button
                 type="button"
                 onClick={() => setActiveTab('glossario')}
-                className={`border-l border-[#d6d0c4] px-3 py-2 text-xs font-medium ${
-                  activeTab === 'glossario' ? 'bg-[#8c3b19] text-white' : 'bg-white text-[#44403c]'
+                className={`border-l border-[#D8D0C0] px-[13px] py-[8px] text-xs font-medium transition-colors ${
+                  activeTab === 'glossario'
+                    ? 'bg-[#29465B] text-[#FFFEFA]'
+                    : 'bg-[#FFFEFA] text-[#252A2D] hover:bg-[#E9E3D5]'
                 }`}
               >
                 Glossário ({GLOSSARY_TERMS.length})
@@ -472,17 +478,17 @@ export function GlossaryAndSearchModal({
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-[21px]">
           {activeTab !== 'glossario' ? (
-            <div className="space-y-3">
+            <div className="space-y-[13px]">
               {activeTab === 'corpus' ? (
-                <p className="border border-[#e2ddd3] bg-[#faf7f1] px-3 py-2 text-xs text-[#57534e]">
+                <p className="border border-[#D8D0C0] bg-[#FFFEFA] px-[13px] py-[8px] text-xs text-[#52616A]">
                   Índice temático dos sete documentos consultados. Para obras com restrição autoral, exibem-se apenas
                   títulos de seção e referências breves.
                 </p>
               ) : null}
 
-              <ul className="divide-y divide-[#e2ddd3] border border-[#e2ddd3] bg-white">
+              <ul className="divide-y divide-[#D8D0C0] border border-[#D8D0C0] bg-[#FFFEFA]">
                 {currentResult.items.map((item) => (
                   <li key={item.id}>
                     <button
@@ -491,38 +497,38 @@ export function GlossaryAndSearchModal({
                         onNavigateHash(item.hashTarget);
                         onClose();
                       }}
-                      className="flex w-full flex-col items-start px-4 py-3 text-left transition-colors hover:bg-[#faf7f1]"
+                      className="flex w-full flex-col items-start px-[16px] py-[13px] text-left transition-colors hover:bg-[#F6F3EB]"
                     >
                       <div className="flex w-full flex-wrap items-baseline justify-between gap-2">
-                        <span className="font-medium text-sm text-[#1c1917]">{item.title}</span>
-                        <span className="text-[11px] font-medium text-[#8c3b19] shrink-0">
+                        <span className="font-medium text-sm text-[#192E40]">{item.title}</span>
+                        <span className="text-[11px] font-medium text-[#8A4935] shrink-0">
                           {item.origin ?? item.category}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#57534e]">{item.summary}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#52616A]">{item.summary}</p>
                     </button>
                   </li>
                 ))}
                 {currentResult.items.length === 0 ? (
-                  <li className="px-4 py-8 text-center text-sm text-[#78716c]">
+                  <li className="px-[16px] py-[34px] text-center text-sm text-[#52616A]">
                     Nenhuma entrada encontrada para “{query}”.
                   </li>
                 ) : null}
               </ul>
 
               {currentResult.total > PAGE_SIZE ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 border border-[#e2ddd3] bg-white px-4 py-2.5 text-xs">
-                  <span className="text-[#57534e] tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-2 border border-[#D8D0C0] bg-[#FFFEFA] px-[16px] py-[10px] text-xs">
+                  <span className="text-[#52616A] tabular-nums">
                     Exibindo {(currentResult.page - 1) * currentResult.pageSize + 1}–
                     {Math.min(currentResult.page * currentResult.pageSize, currentResult.total)} de{' '}
                     {currentResult.total} resultados · Página {currentResult.page} de {currentResult.totalPages}
                   </span>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-[8px]">
                     <button
                       type="button"
                       disabled={currentResult.page <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 text-xs text-[#1c1917] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#1e3a5f]"
+                      className="inline-flex items-center gap-1 border border-[#D8D0C0] bg-[#F6F3EB] px-[10px] py-[5px] text-xs text-[#192E40] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#192E40]"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Anterior</span>
@@ -531,7 +537,7 @@ export function GlossaryAndSearchModal({
                       type="button"
                       disabled={currentResult.page >= currentResult.totalPages}
                       onClick={() => setPage((p) => Math.min(currentResult.totalPages, p + 1))}
-                      className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 text-xs text-[#1c1917] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#1e3a5f]"
+                      className="inline-flex items-center gap-1 border border-[#D8D0C0] bg-[#F6F3EB] px-[10px] py-[5px] text-xs text-[#192E40] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#192E40]"
                     >
                       <span>Próxima</span>
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -541,25 +547,25 @@ export function GlossaryAndSearchModal({
               ) : null}
             </div>
           ) : (
-            <div className="divide-y divide-[#e2ddd3] border border-[#e2ddd3] bg-white">
+            <div className="divide-y divide-[#D8D0C0] border border-[#D8D0C0] bg-[#FFFEFA]">
               {GLOSSARY_TERMS.map((g, idx) => (
-                <div key={idx} className="p-4">
+                <div key={idx} className="p-[16px]">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-serif text-lg font-semibold text-[#1c1917]">{g.term}</h3>
+                    <h3 className="font-serif text-[20px] font-semibold text-[#192E40]">{g.term}</h3>
                     <button
                       type="button"
                       onClick={() => {
                         onNavigateHash(g.deepLink);
                         onClose();
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#1e3a5f] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#29465B] hover:text-[#192E40] hover:underline"
                     >
                       <BookOpen className="h-3 w-3" aria-hidden="true" />
                       <span>{g.category}</span>
                     </button>
                   </div>
-                  <p className="mt-1 text-sm text-[#292524]">{g.definition}</p>
-                  <p className="mt-1 text-xs text-[#8c3b19]">
+                  <p className="mt-1 text-sm text-[#252A2D]">{g.definition}</p>
+                  <p className="mt-1 text-xs text-[#8A4935]">
                     <strong>Restrição metodológica:</strong> {g.restriction}
                   </p>
                 </div>
