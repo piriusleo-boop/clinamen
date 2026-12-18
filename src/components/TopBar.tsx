@@ -6,6 +6,7 @@ export type PrimarySectionKey =
   | 'inferencia'
   | 'labs'
   | 'clinamen'
+  | 'estudo-pics'
   | 'pramana'
   | 'auditoria';
 
@@ -23,6 +24,7 @@ const NAV_ITEMS: { key: PrimarySectionKey; label: string; hash: string }[] = [
   { key: 'inferencia', label: 'Inferência', hash: '#cap-4' },
   { key: 'labs', label: 'Laboratórios', hash: '#labs' },
   { key: 'clinamen', label: 'Clinamen', hash: '#clinamen' },
+  { key: 'estudo-pics', label: 'Estudo PICS', hash: '#estudo-pics' },
   { key: 'pramana', label: 'PRAMANA 5.1', hash: '#pramana' },
   { key: 'auditoria', label: 'Auditoria', hash: '#auditoria' },
 ];

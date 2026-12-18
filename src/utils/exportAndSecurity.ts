@@ -64,6 +64,19 @@ import {
   THERAPEUTIC_CORRESPONDENCE_MATRIX,
   THERAPEUTIC_FORMULA_CARDS,
 } from '../data/therapeuticReportData';
+import {
+  COMPETING_HYPOTHESES_H01_H13,
+  PICS_19_CONCEPTS_REGISTRY,
+  PICS_EMPIRICAL_INDICATORS_5,
+  PICS_MANDATORY_CONCLUSION_5,
+  PICS_METAMATRIX_MM01_MM24,
+} from '../data/picsCaseStudyData';
+import {
+  PICS_MODULES_25,
+  PICS_ORCHESTRATION_MANIFEST_25,
+  PICS_ORCHESTRATION_OPERATIONAL_NOTE,
+} from '../data/picsModulesAndManifestData';
+import { formatBigIntPtBr } from '../math/picsCaseStudyMath';
 
 /**
  * Sanitiza URLs para impedir esquemas perigosos (javascript:, data:, vbscript:).
@@ -176,6 +189,17 @@ export interface FullExportPayload {
     formulaCards: typeof THERAPEUTIC_FORMULA_CARDS;
     correspondenceMatrix: typeof THERAPEUTIC_CORRESPONDENCE_MATRIX;
   };
+  picsCaseStudySummary: {
+    title: string;
+    modulesCount: number;
+    conceptsCount: number;
+    hypothesesCount: number;
+    metamatrixCount: number;
+    documentaryGapModules: string[];
+    operationalNote: string;
+    manifest: typeof PICS_ORCHESTRATION_MANIFEST_25;
+    mandatoryConclusion5: typeof PICS_MANDATORY_CONCLUSION_5;
+  };
 }
 
 export function buildFullExportPayload(visitedIds: string[]): FullExportPayload {
@@ -265,6 +289,18 @@ export function buildFullExportPayload(visitedIds: string[]): FullExportPayload 
       latinEditionMetadata: LATIN_EDITION_METADATA,
       formulaCards: THERAPEUTIC_FORMULA_CARDS,
       correspondenceMatrix: THERAPEUTIC_CORRESPONDENCE_MATRIX,
+    },
+    picsCaseStudySummary: {
+      title:
+        'ESTUDO DE CASO — PICS: A TERAPÊUTICA DO CONFUNDIMENTO APLICADA À ANÁLISE DE POLÍTICAS PÚBLICAS',
+      modulesCount: PICS_MODULES_25.length,
+      conceptsCount: PICS_19_CONCEPTS_REGISTRY.length,
+      hypothesesCount: COMPETING_HYPOTHESES_H01_H13.length,
+      metamatrixCount: PICS_METAMATRIX_MM01_MM24.length,
+      documentaryGapModules: PICS_MODULES_25.filter((m) => m.hasDocumentaryGap).map((m) => m.id),
+      operationalNote: PICS_ORCHESTRATION_OPERATIONAL_NOTE,
+      manifest: PICS_ORCHESTRATION_MANIFEST_25,
+      mandatoryConclusion5: PICS_MANDATORY_CONCLUSION_5,
     },
   };
 }
@@ -469,6 +505,17 @@ export function serializeFullMarkdownExport(visitedIds: string[]): string {
   }
   lines.push('');
 
+  lines.push('## 10. Estudo de Caso — PICS (24 Módulos + ETAPA25 · Conclusão §25)');
+  lines.push(`- **Título:** ${payload.picsCaseStudySummary.title}`);
+  lines.push(`- **Módulos:** ${payload.picsCaseStudySummary.modulesCount} (MOD01–MOD24 + ETAPA25) · **Conceitos:** ${payload.picsCaseStudySummary.conceptsCount} · **Hipóteses:** ${payload.picsCaseStudySummary.hypothesesCount}`);
+  lines.push(`- **Módulos com lacuna documental verificada (NÃO_VERIFICADO):** ${payload.picsCaseStudySummary.documentaryGapModules.join(', ')}`);
+  lines.push(`- **Nota operacional §23:** ${payload.picsCaseStudySummary.operationalNote}`);
+  lines.push('');
+  for (const pt of payload.picsCaseStudySummary.mandatoryConclusion5) {
+    lines.push(`${pt.number}. **${pt.title}** [${pt.epistemicStatus}]: ${pt.statement}`);
+  }
+  lines.push('');
+
   return lines.join('\n');
 }
 
@@ -621,3 +668,98 @@ export function serializeClinamenJsonExport(): string {
     2
   );
 }
+
+export function serializePicsCaseStudyJsonExport(): string {
+  return JSON.stringify(
+    {
+      schemaVersion: 'clinamen-pics-case-study-v3.0',
+      title:
+        'ESTUDO DE CASO — PICS: A TERAPÊUTICA DO CONFUNDIMENTO APLICADA À ANÁLISE DE POLÍTICAS PÚBLICAS',
+      governance: 'TRUTHMODE OCKHAM EPISTÊMICO v3.0',
+      operationalStatusGlobal: 'PROCESSAMENTO_INCOMPLETO',
+      releaseAllowedGlobal: false,
+      humanReviewRequired: true,
+      operationalNote: PICS_ORCHESTRATION_OPERATIONAL_NOTE,
+      empiricalIndicators5: PICS_EMPIRICAL_INDICATORS_5.map((ind) => ({
+        ...ind,
+        v2022: ind.v2022.toString(),
+        v2023: ind.v2023.toString(),
+        v2024: ind.v2024.toString(),
+      })),
+      concepts19: PICS_19_CONCEPTS_REGISTRY,
+      hypothesesH01H13: COMPETING_HYPOTHESES_H01_H13,
+      metamatrixMM01MM24: PICS_METAMATRIX_MM01_MM24,
+      modules25: PICS_MODULES_25,
+      orchestrationManifest25: PICS_ORCHESTRATION_MANIFEST_25,
+      mandatoryConclusion5: PICS_MANDATORY_CONCLUSION_5,
+    },
+    null,
+    2
+  );
+}
+
+export function serializePicsCaseStudyMarkdownExport(): string {
+  const lines: string[] = [];
+  lines.push('# ESTUDO DE CASO — PICS: A TERAPÊUTICA DO CONFUNDIMENTO APLICADA À ANÁLISE DE POLÍTICAS PÚBLICAS');
+  lines.push('');
+  lines.push('- **Governança:** TRUTHMODE OCKHAM EPISTÊMICO v3.0 (FAIL-CLOSED)');
+  lines.push('- **Status Global:** PROCESSAMENTO_INCOMPLETO · release_allowed = false · HUMAN_REVIEW_REQUIRED');
+  lines.push(`- **Nota Operacional (§23):** ${PICS_ORCHESTRATION_OPERATIONAL_NOTE}`);
+  lines.push('');
+  lines.push('## 1. Núcleo Empírico (2022–2024)');
+  lines.push('| Indicador | Universo | 2022 | 2023 | 2024 |');
+  lines.push('|---|---|---:|---:|---:|');
+  for (const ind of PICS_EMPIRICAL_INDICATORS_5) {
+    lines.push(
+      `| ${ind.label} | ${ind.universe} | ${formatBigIntPtBr(ind.v2022)} | ${formatBigIntPtBr(ind.v2023)} | ${formatBigIntPtBr(ind.v2024)} |`
+    );
+  }
+  lines.push('');
+  lines.push('## 2. Sequência Modular (MOD01–MOD24 + ETAPA25)');
+  for (const mod of PICS_MODULES_25) {
+    lines.push(`### ${mod.title} [${mod.estadoEpistemologico}]`);
+    lines.push(`- **Objeto:** ${mod.objetoInvestigacao}`);
+    lines.push(`- **Pergunta científica:** ${mod.perguntaCientifica}`);
+    lines.push(`- **Formalização:** \`${mod.formalizacaoMatematica}\``);
+    lines.push(`- **Resultados:** ${mod.resultadosCalculados}`);
+    lines.push(`- **Limitações:** ${mod.limitacoes}`);
+    lines.push('');
+  }
+  lines.push('## 3. Conclusão Obrigatória (§25)');
+  for (const pt of PICS_MANDATORY_CONCLUSION_5) {
+    lines.push(`${pt.number}. **${pt.title}** [${pt.epistemicStatus}]: ${pt.statement}`);
+  }
+  return lines.join('\n');
+}
+
+export function serializePicsManifestCsvExport(): string {
+  return buildSafeCsv(
+    [
+      'module_id',
+      'source_hash',
+      'source_range',
+      'dependencies',
+      'input_tokens',
+      'output_tokens',
+      'implemented_components',
+      'coverage',
+      'tests_executed',
+      'unresolved_issues',
+      'operational_status',
+    ],
+    PICS_ORCHESTRATION_MANIFEST_25.map((row) => [
+      row.module_id,
+      row.source_hash,
+      row.source_range,
+      row.dependencies.join('; '),
+      row.input_tokens,
+      row.output_tokens,
+      row.implemented_components.join('; '),
+      row.coverage,
+      row.tests_executed.join('; '),
+      row.unresolved_issues.join(' | '),
+      row.operational_status,
+    ])
+  );
+}
+

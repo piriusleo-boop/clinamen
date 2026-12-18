@@ -34,6 +34,12 @@ import {
   THERAPEUTIC_CORRESPONDENCE_MATRIX,
   THERAPEUTIC_FORMULA_CARDS,
 } from '../data/therapeuticReportData';
+import {
+  COMPETING_HYPOTHESES_H01_H13,
+  PICS_19_CONCEPTS_REGISTRY,
+  PICS_METAMATRIX_MM01_MM24,
+} from '../data/picsCaseStudyData';
+import { PICS_MODULES_25 } from '../data/picsModulesAndManifestData';
 
 interface GlossaryAndSearchModalProps {
   open: boolean;
@@ -280,8 +286,59 @@ export function GlossaryAndSearchModal({
       })),
     ];
 
+    const picsEntries: SearchableEntry[] = [
+      ...PICS_MODULES_25.map((m) => ({
+        id: `pics-mod-${m.id}`,
+        title: m.title,
+        category: `Estudo PICS (${m.estadoEpistemologico})`,
+        origin: `Estudo de Caso PICS · ${m.id}`,
+        keywords: `${m.objetoInvestigacao} ${m.fundamentoLucreciano} ${m.formalizacaoMatematica}`,
+        summary: m.perguntaCientifica,
+        hashTarget:
+          m.targetSubTab === 'modulos'
+            ? '#estudo-pics'
+            : m.targetSubTab === 'numericos'
+              ? '#pics-numericos'
+              : m.targetSubTab === 'cadeias'
+                ? '#pics-cadeias'
+                : m.targetSubTab === 'identificabilidade'
+                  ? '#pics-identificabilidade'
+                  : m.targetSubTab === 'causal-metamatriz'
+                    ? '#pics-causal'
+                    : '#pics-proveniencia',
+      })),
+      ...PICS_19_CONCEPTS_REGISTRY.map((c) => ({
+        id: `pics-con-${c.id}`,
+        title: `Conceito PICS · ${c.name}`,
+        category: 'Estudo PICS · 19 Conceitos',
+        origin: 'Contrato Semântico (§3 e §21)',
+        keywords: `${c.allowedProxyInCase} ${c.forbiddenSubstitutions} ${c.requiredInstrument}`,
+        summary: `${c.definition} ${c.forbiddenSubstitutions}`,
+        hashTarget: '#pics-numericos',
+      })),
+      ...COMPETING_HYPOTHESES_H01_H13.map((h) => ({
+        id: `pics-hyp-${h.id}`,
+        title: `Hipótese PICS ${h.id} — ${h.title}`,
+        category: 'Estudo PICS · H01–H13',
+        origin: `Alvo: ${h.parameterTarget}`,
+        keywords: `${h.discriminatingEvidence} ${h.refutationCriterion}`,
+        summary: h.mechanism,
+        hashTarget: '#pics-identificabilidade',
+      })),
+      ...PICS_METAMATRIX_MM01_MM24.map((mm) => ({
+        id: `pics-mm-${mm.id}`,
+        title: `Metamatriz ${mm.id} — ${mm.name}`,
+        category: `Metamatriz PICS (${mm.documentaryStatus})`,
+        origin: `${mm.linkedModule} · ${mm.cellTypes.join('/')}`,
+        keywords: `${mm.blockingRule} ${mm.contentSummary}`,
+        summary: `${mm.contentSummary} ${mm.blockingRule}`,
+        hashTarget: '#pics-causal',
+      })),
+    ];
+
     return [
       ...chEntries,
+      ...picsEntries,
       ...clinamenAppendixEntries,
       ...clinamenCovEntries,
       ...clinamenExtras,

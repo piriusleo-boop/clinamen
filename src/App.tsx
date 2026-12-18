@@ -15,6 +15,7 @@ import { PramanaSection, type PramanaTabKey } from './components/pramana/Pramana
 import { type PramanaModuleKey } from './components/pramana/PramanaModulesWorkbench';
 import { ClinamenSection } from './components/clinamen/ClinamenSection';
 import { type ClinamenTabKey } from './data/clinamenData';
+import { PicsCaseStudySection, type PicsSubTabKey } from './components/pics/PicsCaseStudySection';
 import { GlossaryAndSearchModal } from './components/GlossaryAndSearchModal';
 import { EpistemicMeta } from './components/EpistemicMeta';
 import { CHAPTERS_DATA } from './data/chaptersData';
@@ -27,6 +28,9 @@ import {
   serializeClinamenPart2CoverageCsvExport,
   serializeFullJsonExport,
   serializeFullMarkdownExport,
+  serializePicsCaseStudyJsonExport,
+  serializePicsCaseStudyMarkdownExport,
+  serializePicsManifestCsvExport,
   serializePramanaCoverageCsvExport,
   serializePramanaJsonExport,
 } from './utils/exportAndSecurity';
@@ -66,6 +70,9 @@ function mapHashToPrimarySection(hash: string): PrimarySectionKey {
   }
   if (hash.startsWith('#clinamen')) {
     return 'clinamen';
+  }
+  if (hash.startsWith('#estudo-pics') || hash.startsWith('#pics-')) {
+    return 'estudo-pics';
   }
   if (hash.startsWith('#pramana')) {
     return 'pramana';
@@ -111,6 +118,8 @@ export default function App() {
   const [pramanaModule, setPramanaModule] = useState<PramanaModuleKey>('R01');
   const [clinamenTab, setClinamenTab] = useState<ClinamenTabKey>('overview');
   const [clinamenVisited, setClinamenVisited] = useState<boolean>(false);
+  const [picsTab, setPicsTab] = useState<PicsSubTabKey>('modulos');
+  const [picsVisited, setPicsVisited] = useState<boolean>(false);
   const [visitedIds, setVisitedIds] = useState<string[]>(() => loadVisitedTrail());
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -220,6 +229,21 @@ export default function App() {
         } else {
           scrollTargetId = 'clinamen';
         }
+      } else if (normalized.startsWith('#estudo-pics') || normalized.startsWith('#pics-')) {
+        if (normalized === '#pics-numericos') {
+          setPicsTab('numericos');
+        } else if (normalized === '#pics-cadeias') {
+          setPicsTab('cadeias');
+        } else if (normalized === '#pics-identificabilidade') {
+          setPicsTab('identificabilidade');
+        } else if (normalized === '#pics-causal') {
+          setPicsTab('causal-metamatriz');
+        } else if (normalized === '#pics-proveniencia') {
+          setPicsTab('proveniencia');
+        } else {
+          setPicsTab('modulos');
+        }
+        scrollTargetId = 'estudo-pics';
       }
 
       const cleanId = normalized.slice(1);
@@ -238,14 +262,18 @@ export default function App() {
         } else if (
           normalized.startsWith('#pramana') ||
           normalized.startsWith('#clinamen') ||
+          normalized.startsWith('#estudo-pics') ||
+          normalized.startsWith('#pics-') ||
           normalized.startsWith('#lab-')
         ) {
           window.setTimeout(() => {
             const fallbackId = normalized.startsWith('#clinamen')
               ? 'clinamen'
-              : normalized.startsWith('#pramana')
-                ? 'pramana'
-                : 'labs';
+              : normalized.startsWith('#estudo-pics') || normalized.startsWith('#pics-')
+                ? 'estudo-pics'
+                : normalized.startsWith('#pramana')
+                  ? 'pramana'
+                  : 'labs';
             const deferredEl = document.getElementById(scrollTargetId) ?? document.getElementById(fallbackId);
             if (deferredEl) {
               deferredEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -348,6 +376,30 @@ export default function App() {
     triggerLocalDownload(
       'lvcretivs-clinamen-parte2-matriz.csv',
       serializeClinamenPart2CoverageCsvExport(),
+      'text/csv;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportPicsJson = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-estudo-caso-pics.json',
+      serializePicsCaseStudyJsonExport(),
+      'application/json;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportPicsMarkdown = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-estudo-caso-pics.md',
+      serializePicsCaseStudyMarkdownExport(),
+      'text/markdown;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportPicsCsv = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-pics-manifesto-25.csv',
+      serializePicsManifestCsvExport(),
       'text/csv;charset=utf-8'
     );
   }, []);
@@ -464,6 +516,13 @@ export default function App() {
               className="border border-[#8c3b19] bg-white px-4 py-2 text-sm font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
             >
               Método Fenomenológico &amp; Anomalias (CLINAMEN)
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToHash('#estudo-pics')}
+              className="border border-[#8c3b19] bg-[#faf4ec] px-4 py-2 text-sm font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
+            >
+              Estudo de Caso PICS (24 Módulos)
             </button>
             <button
               type="button"
@@ -626,6 +685,17 @@ export default function App() {
             onExportClinamenPart2Csv={handleExportClinamenPart2Csv}
             isVisited={clinamenVisited}
             onMarkVisited={() => setClinamenVisited(true)}
+          />
+
+          <PicsCaseStudySection
+            activeTab={picsTab}
+            onSelectTab={setPicsTab}
+            onNavigateHash={(hash) => navigateToHash(hash)}
+            onExportPicsJson={handleExportPicsJson}
+            onExportPicsMarkdown={handleExportPicsMarkdown}
+            onExportPicsCsv={handleExportPicsCsv}
+            isVisited={picsVisited}
+            onMarkVisited={() => setPicsVisited(true)}
           />
 
           <PramanaSection

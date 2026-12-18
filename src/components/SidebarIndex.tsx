@@ -160,6 +160,42 @@ export function SidebarIndex({
           </ul>
         </div>
 
+        <div className="mt-4 border-t border-[#e2ddd3] pt-3">
+          <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8c3b19]">
+            Estudo de Caso — PICS
+          </div>
+          <ul className="space-y-0.5 text-xs">
+            {[
+              { label: '24 Módulos (MOD01–MOD24) & ETAPA25', hash: '#estudo-pics' },
+              { label: 'Núcleo, Exponencial & Versões (§§3–8)', hash: '#pics-numericos' },
+              { label: 'Cadeias A/B & 8 Estações (§§9–10)', hash: '#pics-cadeias' },
+              { label: 'Mundos W1–W5, Captura & Fluxo (§§11–16)', hash: '#pics-identificabilidade' },
+              { label: 'DAG, Curva 8D, MM01–MM24 & Livros', hash: '#pics-causal' },
+              { label: 'Proveniência, Manifesto & Conclusão §25', hash: '#pics-proveniencia' },
+            ].map((item) => {
+              const isCurrent = activeHash === item.hash;
+              return (
+                <li key={item.hash}>
+                  <a
+                    href={item.hash}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateHash(item.hash);
+                    }}
+                    className={`block min-w-0 px-2 py-1 transition-colors ${
+                      isCurrent
+                        ? 'bg-[#f3efe7] font-semibold text-[#8c3b19]'
+                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
         <div className="mt-5 border-t border-[#e2ddd3] pt-4 space-y-2">
           <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#57534e]">
             Monografia & Exportação Local
