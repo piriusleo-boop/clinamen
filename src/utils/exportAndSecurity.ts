@@ -19,7 +19,51 @@ import {
   GENERATED_EXTERNAL_HOSTS,
 } from '../data/generatedCorpusManifest';
 import { CORPUS_COVERAGE_MATRIX, EXTENDED_CLAIM_LEDGER } from '../data/coverageMatrixData';
+import {
+  PRAMANA_ACCESS_RECORDS_219,
+  PRAMANA_APPENDIX_I_ORACLE,
+  PRAMANA_AUDIT_A_L,
+  PRAMANA_CLAIMS_C01_C12,
+  PRAMANA_HYPERLINK_GRAPH_STATS,
+  PRAMANA_LIMITATIONS_6,
+  PRAMANA_SOURCE_MANIFEST,
+} from '../data/generatedPramanaData';
+import { PRAMANA_COVERAGE_MATRIX } from '../data/pramanaCoverageMatrix';
+import { PRAMANA_SECTIONS_DATA } from '../data/pramanaSectionsData';
+import {
+  APPENDIX_A_HEADER,
+  APPENDIX_A_SECTIONS,
+  BIBLIOGRAPHY_P1_P6,
+  CLINAMEN_COVERAGE_MATRIX,
+  CLINAMEN_ISSUE_CODES,
+} from '../data/clinamenData';
+import {
+  F01_F12_COVERAGE_MATRIX,
+  FORMALIZATION_6_FILES_SHA256,
+  FORMALIZATION_HEADER,
+  FORMALIZATION_PARTIAL_REPOS_4,
+  FORMALIZATION_SECTIONS_1_12,
+} from '../data/clinamenFormalizationData';
+import { FORMALIZATION_412_URLS } from '../data/clinamenFormalizationUrls';
+import {
+  APENDICE_A_CURVA_SECTIONS_1_10,
+  APENDICE_INTEGRAL_SECTIONS_1_14,
+  CONSOLIDATION_CORPUS_HASHES,
+  CONSOLIDATION_EXTERNAL_REFS_8,
+  CONSOLIDATION_PART2_HEADER,
+  CONSOLIDATION_PART2_SECTIONS_1_12,
+  FIVE_GOVERNANCE_LAYERS,
+  PART2_COVERAGE_MATRIX,
+  PDF_EXTRACTION_AUDIT_526,
+  VALIDATION_M0_M6_CONFIGS,
+} from '../data/clinamenConsolidationData';
 import { buildSafeCsv } from '../math/lvcretivsMath';
+import { THERAPEUTIC_CORPUS_META } from '../data/generatedTherapeuticManifest';
+import { LATIN_EDITION_METADATA } from '../data/generatedLatinCorpus';
+import {
+  THERAPEUTIC_CORRESPONDENCE_MATRIX,
+  THERAPEUTIC_FORMULA_CARDS,
+} from '../data/therapeuticReportData';
 
 /**
  * Sanitiza URLs para impedir esquemas perigosos (javascript:, data:, vbscript:).
@@ -84,6 +128,54 @@ export interface FullExportPayload {
   issueCodes: typeof ISSUE_CODES_CATALOG;
   glossary: typeof GLOSSARY_TERMS;
   declaredLimitations: string[];
+  pramanaManifest: typeof PRAMANA_SOURCE_MANIFEST;
+  pramanaCoverageMatrix: typeof PRAMANA_COVERAGE_MATRIX;
+  pramanaSectionsSummary: {
+    id: string;
+    number: string;
+    title: string;
+    lineRange: string;
+    epistemicState: string;
+  }[];
+  pramanaAppendixIOracle: typeof PRAMANA_APPENDIX_I_ORACLE;
+  pramanaClaimsC01C12: typeof PRAMANA_CLAIMS_C01_C12;
+  pramanaLimitations: typeof PRAMANA_LIMITATIONS_6;
+  pramanaAuditAL: typeof PRAMANA_AUDIT_A_L;
+  pramanaAccessSummary: {
+    totalRecords: number;
+    rootsCount: number;
+    additionalCount: number;
+    distinctUrlsAllRounds: number;
+    matchedDirectAttempts: number;
+    unvisitedCandidates: number;
+  };
+  clinamenSummary: {
+    header: typeof APPENDIX_A_HEADER;
+    appendixSectionsCount: number;
+    coverageMatrix: typeof CLINAMEN_COVERAGE_MATRIX;
+    issueCodes: typeof CLINAMEN_ISSUE_CODES;
+    formalizationHeader: typeof FORMALIZATION_HEADER;
+    formalizationSectionsCount: number;
+    f01F12Matrix: typeof F01_F12_COVERAGE_MATRIX;
+    formalizationExtractedUrlsCount: number;
+    consolidationPart2: {
+      header: typeof CONSOLIDATION_PART2_HEADER;
+      part2SectionsCount: number;
+      apendiceIntegralSectionsCount: number;
+      apendiceACurvaSectionsCount: number;
+      corpusHashes: typeof CONSOLIDATION_CORPUS_HASHES;
+      pdfAudit526: typeof PDF_EXTRACTION_AUDIT_526;
+      externalRefsCount: number;
+      part2CoverageMatrix: typeof PART2_COVERAGE_MATRIX;
+      validationTiersM0M6: typeof VALIDATION_M0_M6_CONFIGS;
+    };
+  };
+  therapeuticReportSummary: {
+    corpusMeta: typeof THERAPEUTIC_CORPUS_META;
+    latinEditionMetadata: typeof LATIN_EDITION_METADATA;
+    formulaCards: typeof THERAPEUTIC_FORMULA_CARDS;
+    correspondenceMatrix: typeof THERAPEUTIC_CORRESPONDENCE_MATRIX;
+  };
 }
 
 export function buildFullExportPayload(visitedIds: string[]): FullExportPayload {
@@ -126,6 +218,54 @@ export function buildFullExportPayload(visitedIds: string[]): FullExportPayload 
       'Aplicação estática determinística no navegador sem chave/chamada à API Gemini; não é declarada “Offline-First” (fontes usam rede com fallback local) nem “isenta de erro”.',
       'Qualquer decisão clínica, pública, financeira ou jurídica exige revisão humana independente.',
     ],
+    pramanaManifest: PRAMANA_SOURCE_MANIFEST,
+    pramanaCoverageMatrix: PRAMANA_COVERAGE_MATRIX,
+    pramanaSectionsSummary: PRAMANA_SECTIONS_DATA.map((s) => ({
+      id: s.id,
+      number: s.number,
+      title: s.title,
+      lineRange: s.lineRange,
+      epistemicState: s.epistemicState,
+    })),
+    pramanaAppendixIOracle: PRAMANA_APPENDIX_I_ORACLE,
+    pramanaClaimsC01C12: PRAMANA_CLAIMS_C01_C12,
+    pramanaLimitations: PRAMANA_LIMITATIONS_6,
+    pramanaAuditAL: PRAMANA_AUDIT_A_L,
+    pramanaAccessSummary: {
+      totalRecords: PRAMANA_ACCESS_RECORDS_219.length,
+      rootsCount: PRAMANA_ACCESS_RECORDS_219.filter((r) => r.group === 'roots').length,
+      additionalCount: PRAMANA_ACCESS_RECORDS_219.filter((r) => r.group === 'additional').length,
+      distinctUrlsAllRounds: PRAMANA_HYPERLINK_GRAPH_STATS.distinctUrlsAllRounds,
+      matchedDirectAttempts: PRAMANA_HYPERLINK_GRAPH_STATS.matchedDirectAttempts,
+      unvisitedCandidates: PRAMANA_HYPERLINK_GRAPH_STATS.unvisitedCandidates,
+    },
+    clinamenSummary: {
+      header: APPENDIX_A_HEADER,
+      appendixSectionsCount: APPENDIX_A_SECTIONS.length,
+      coverageMatrix: CLINAMEN_COVERAGE_MATRIX,
+      issueCodes: CLINAMEN_ISSUE_CODES,
+      formalizationHeader: FORMALIZATION_HEADER,
+      formalizationSectionsCount: FORMALIZATION_SECTIONS_1_12.length,
+      f01F12Matrix: F01_F12_COVERAGE_MATRIX,
+      formalizationExtractedUrlsCount: FORMALIZATION_412_URLS.length,
+      consolidationPart2: {
+        header: CONSOLIDATION_PART2_HEADER,
+        part2SectionsCount: CONSOLIDATION_PART2_SECTIONS_1_12.length,
+        apendiceIntegralSectionsCount: APENDICE_INTEGRAL_SECTIONS_1_14.length,
+        apendiceACurvaSectionsCount: APENDICE_A_CURVA_SECTIONS_1_10.length,
+        corpusHashes: CONSOLIDATION_CORPUS_HASHES,
+        pdfAudit526: PDF_EXTRACTION_AUDIT_526,
+        externalRefsCount: CONSOLIDATION_EXTERNAL_REFS_8.length,
+        part2CoverageMatrix: PART2_COVERAGE_MATRIX,
+        validationTiersM0M6: VALIDATION_M0_M6_CONFIGS,
+      },
+    },
+    therapeuticReportSummary: {
+      corpusMeta: THERAPEUTIC_CORPUS_META,
+      latinEditionMetadata: LATIN_EDITION_METADATA,
+      formulaCards: THERAPEUTIC_FORMULA_CARDS,
+      correspondenceMatrix: THERAPEUTIC_CORRESPONDENCE_MATRIX,
+    },
   };
 }
 
@@ -285,6 +425,50 @@ export function serializeFullMarkdownExport(visitedIds: string[]): string {
   }
   lines.push('');
 
+  lines.push('## 8. Módulo CLINAMEN — Apêndice A (§§1–10), Formalização (§§1–12) & Matrizes F01–F12');
+  lines.push(`- **Estado:** ${payload.clinamenSummary.header.operationalState} · ${payload.clinamenSummary.header.coverageState}`);
+  lines.push(`- **Seções Apêndice A:** ${payload.clinamenSummary.appendixSectionsCount} · **Seções Formalização:** ${payload.clinamenSummary.formalizationSectionsCount}`);
+  lines.push(`- **URLs Históricas Inventariadas (Formalização §11):** ${payload.clinamenSummary.formalizationExtractedUrlsCount} (4 ABERTA_PARCIAL, 408 NÃO_ACESSADA)`);
+  for (const c of payload.clinamenSummary.coverageMatrix) {
+    lines.push(`- **${c.id} (${c.status})** [${c.sectionRef}]: ${c.requirement} — ${c.limitationNote}`);
+  }
+  lines.push('');
+  lines.push('### Matriz F01–F12 (Documental vs Funcional vs Empírica)');
+  lines.push('| ID | Seção | Documental | Funcional | Empírica | Componente | Teste | Lacuna |');
+  lines.push('|---|---|---|---|---|---|---|---|');
+  for (const f of payload.clinamenSummary.f01F12Matrix) {
+    lines.push(
+      `| ${f.reqId} | ${f.secaoFonte} | ${f.coberturaDocumental} | ${f.coberturaFuncional} | ${f.validacaoEmpirica} | ${f.componente} | ${f.teste} | ${f.lacuna} |`
+    );
+  }
+  lines.push('### Matriz Parte II Consolidada (P2-01..P2-12)');
+  lines.push('| ID | Referência | Tópico | Rota/Aba | Status | Teste | Lacuna |');
+  lines.push('|---|---|---|---|---|---|---|');
+  for (const p2 of payload.clinamenSummary.consolidationPart2.part2CoverageMatrix) {
+    lines.push(
+      `| ${p2.id} | ${p2.part2Ref} | ${p2.topic} | ${p2.routeOrTab} | ${p2.statusExecucao} | ${p2.testRef} | ${p2.gapNote} |`
+    );
+  }
+  lines.push('');
+
+  lines.push('## 9. Relatório Consolidado da Terapêutica Epistemológica (20.035 linhas · 515 Unidades)');
+  lines.push(
+    `- **Corpus Privado:** \`private_corpus/${payload.therapeuticReportSummary.corpusMeta.privateFilename}\` (${payload.therapeuticReportSummary.corpusMeta.exactBytes} bytes · ${payload.therapeuticReportSummary.corpusMeta.exactLines} linhas · SHA-256 \`${payload.therapeuticReportSummary.corpusMeta.sha256}\`)`
+  );
+  lines.push(
+    `- **Consulta Latina (Apêndice 6):** ${payload.therapeuticReportSummary.latinEditionMetadata.totalSpreads} blocos latinos (${payload.therapeuticReportSummary.latinEditionMetadata.editionIdentified}; tradução espanhola moderna excluída por direitos autorais).`
+  );
+  lines.push('');
+  lines.push('### Matriz Granular de Correspondência §2 (COR-01..COR-19)');
+  lines.push('| ID | Unidades | Linhas | Título | Estado | Componente | Teste | Lacuna/Conflito |');
+  lines.push('|---|---|---|---|---|---|---|---|');
+  for (const cor of payload.therapeuticReportSummary.correspondenceMatrix) {
+    lines.push(
+      `| ${cor.id} | ${cor.unitRange} | ${cor.lineRange} | ${cor.documentTitle} | ${cor.status} | ${cor.renderedComponent} | ${cor.testEvidence} | ${cor.gapOrConflictNote} |`
+    );
+  }
+  lines.push('');
+
   return lines.join('\n');
 }
 
@@ -301,5 +485,139 @@ export function serializeClaimsCsvExport(): string {
       c.support,
       c.falsifierOrStatus,
     ])
+  );
+}
+
+export function serializePramanaCoverageCsvExport(): string {
+  return buildSafeCsv(
+    ['Fonte', 'Secao', 'Linhas', 'Requisito', 'Natureza', 'Componente', 'Funcao', 'Teste', 'Resultado', 'Pendencia', 'Status'],
+    PRAMANA_COVERAGE_MATRIX.map((row) => [
+      row.source_id,
+      row.secao,
+      row.linhas,
+      row.requisito,
+      row.natureza,
+      row.componente,
+      row.funcao,
+      row.teste,
+      row.resultado,
+      row.pendencia,
+      row.status,
+    ])
+  );
+}
+
+export function serializePramanaJsonExport(): string {
+  return JSON.stringify(
+    {
+      manifest: PRAMANA_SOURCE_MANIFEST,
+      coverageMatrix: PRAMANA_COVERAGE_MATRIX,
+      sections: PRAMANA_SECTIONS_DATA,
+      claimsC01C12: PRAMANA_CLAIMS_C01_C12,
+      limitations: PRAMANA_LIMITATIONS_6,
+      auditAL: PRAMANA_AUDIT_A_L,
+      appendixIOracle: PRAMANA_APPENDIX_I_ORACLE,
+      accessRecordsCount: PRAMANA_ACCESS_RECORDS_219.length,
+      hyperlinkGraphStats: {
+        rawOccurrencesAllRounds: PRAMANA_HYPERLINK_GRAPH_STATS.rawOccurrencesAllRounds,
+        distinctUrlsAllRounds: PRAMANA_HYPERLINK_GRAPH_STATS.distinctUrlsAllRounds,
+        matchedDirectAttempts: PRAMANA_HYPERLINK_GRAPH_STATS.matchedDirectAttempts,
+        unvisitedCandidates: PRAMANA_HYPERLINK_GRAPH_STATS.unvisitedCandidates,
+      },
+    },
+    null,
+    2
+  );
+}
+
+export function serializeClinamenF01F12CsvExport(): string {
+  return buildSafeCsv(
+    [
+      'ID',
+      'Secao_Fonte',
+      'Titulo',
+      'Cobertura_Documental',
+      'Cobertura_Funcional',
+      'Validacao_Empirica',
+      'Componente',
+      'Funcao',
+      'Teste',
+      'Resultado_Observado',
+      'Lacuna',
+    ],
+    F01_F12_COVERAGE_MATRIX.map((r) => [
+      r.reqId,
+      r.secaoFonte,
+      r.titulo,
+      r.coberturaDocumental,
+      r.coberturaFuncional,
+      r.validacaoEmpirica,
+      r.componente,
+      r.funcao,
+      r.teste,
+      r.resultadoObservado,
+      r.lacuna,
+    ])
+  );
+}
+
+export function serializeClinamenPart2CoverageCsvExport(): string {
+  return buildSafeCsv(
+    ['ID', 'Referencia_Parte_II', 'Topico', 'Rota_ou_Aba', 'Componente', 'Funcao_Logica', 'Teste', 'Status_Execucao', 'Nota_Lacuna'],
+    PART2_COVERAGE_MATRIX.map((r) => [
+      r.id,
+      r.part2Ref,
+      r.topic,
+      r.routeOrTab,
+      r.component,
+      r.logicFunction,
+      r.testRef,
+      r.statusExecucao,
+      r.gapNote,
+    ])
+  );
+}
+
+export function serializeClinamenJsonExport(): string {
+  return JSON.stringify(
+    {
+      governance: 'TRUTHMODE OCKHAM EPISTÊMICO v3.0',
+      submission_ready: false,
+      release_allowed: false,
+      human_review_required: true,
+      header: APPENDIX_A_HEADER,
+      appendixASections: APPENDIX_A_SECTIONS,
+      coverageMatrix: CLINAMEN_COVERAGE_MATRIX,
+      formalizationHeader: FORMALIZATION_HEADER,
+      formalizationSections1To12: FORMALIZATION_SECTIONS_1_12,
+      f01ToF12Matrix: F01_F12_COVERAGE_MATRIX,
+      formalizationHistoricalProvenance: {
+        partialRepos4: FORMALIZATION_PARTIAL_REPOS_4,
+        filesSha256: FORMALIZATION_6_FILES_SHA256,
+        extractedUrlsCount: FORMALIZATION_412_URLS.length,
+      },
+      consolidationPart2: {
+        header: CONSOLIDATION_PART2_HEADER,
+        part2Sections1To12: CONSOLIDATION_PART2_SECTIONS_1_12,
+        apendiceIntegral1To14: APENDICE_INTEGRAL_SECTIONS_1_14,
+        apendiceACurva1To10: APENDICE_A_CURVA_SECTIONS_1_10,
+        governanceLayers5: FIVE_GOVERNANCE_LAYERS,
+        corpusHashes: CONSOLIDATION_CORPUS_HASHES,
+        pdfAudit526: PDF_EXTRACTION_AUDIT_526,
+        externalRefs8: CONSOLIDATION_EXTERNAL_REFS_8,
+        validationTiersM0M6: VALIDATION_M0_M6_CONFIGS,
+        part2CoverageMatrix: PART2_COVERAGE_MATRIX,
+      },
+      therapeuticReport: {
+        corpusMeta: THERAPEUTIC_CORPUS_META,
+        latinEditionMetadata: LATIN_EDITION_METADATA,
+        formulaCards: THERAPEUTIC_FORMULA_CARDS,
+        correspondenceMatrix: THERAPEUTIC_CORRESPONDENCE_MATRIX,
+      },
+      bibliographyP1P6: BIBLIOGRAPHY_P1_P6,
+      issueCodes: CLINAMEN_ISSUE_CODES,
+    },
+    null,
+    2
   );
 }

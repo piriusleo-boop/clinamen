@@ -19,6 +19,17 @@ import {
 } from './generatedCorpusManifest.ts';
 import { GENERATED_CORPUS_INDEX } from './generatedCorpusIndex.ts';
 import { CORPUS_COVERAGE_MATRIX, EXTENDED_CLAIM_LEDGER } from './coverageMatrixData.ts';
+import {
+  THERAPEUTIC_APPENDIX_1_SECTIONS,
+  THERAPEUTIC_CORPUS_META,
+  THERAPEUTIC_MANIFEST_UNITS_515,
+  THERAPEUTIC_SYNTHESIS_SECTIONS,
+} from './generatedTherapeuticManifest.ts';
+import { LATIN_CORPUS_SPREADS, LATIN_EDITION_METADATA } from './generatedLatinCorpus.ts';
+import {
+  THERAPEUTIC_CORRESPONDENCE_MATRIX,
+  THERAPEUTIC_FORMULA_CARDS,
+} from './therapeuticReportData.ts';
 
 test('Metamatriz tem exatamente 101 tópicos distribuídos nos 6 livros (I:14, II:13, III:14, IV:18, V:23, VI:19)', () => {
   assert.equal(BOOKS_OVERVIEW.length, 6);
@@ -76,6 +87,89 @@ test('Manifesto dos 7 arquivos confere byte a byte e SHA-256 com /private_corpus
   // Garante que /public/assets/aistudio não existe
   const publicAistudio = path.resolve(process.cwd(), 'public/assets/aistudio');
   assert.equal(fs.existsSync(publicAistudio), false, 'Corpus privado NÃO pode existir em public/assets/aistudio');
+});
+
+test('Relatório Terapêutico Consolidado (20.035 linhas / 515 unidades): round-trip byte a byte + SHA-256 e zero vazamento de tradução espanhola', () => {
+  assert.equal(THERAPEUTIC_CORPUS_META.exactBytes, 1_080_081);
+  assert.equal(THERAPEUTIC_CORPUS_META.exactLines, 20_035);
+  assert.equal(
+    THERAPEUTIC_CORPUS_META.sha256,
+    'e0cc5150951984ab048fc75c2636ed555476a742287d2de33ab5857f297e6bdf'
+  );
+  assert.equal(THERAPEUTIC_MANIFEST_UNITS_515.length, 515);
+  assert.equal(THERAPEUTIC_SYNTHESIS_SECTIONS.length, 20);
+  assert.ok(THERAPEUTIC_APPENDIX_1_SECTIONS.length >= 16);
+
+  const corpusPath = path.resolve(
+    process.cwd(),
+    'private_corpus',
+    THERAPEUTIC_CORPUS_META.privateFilename
+  );
+  assert.equal(fs.existsSync(corpusPath), true, 'Corpus privado terapêutico ausente');
+  const rawBuf = fs.readFileSync(corpusPath);
+  assert.equal(rawBuf.length, 1_080_081);
+  const fullSha = crypto.createHash('sha256').update(rawBuf).digest('hex');
+  assert.equal(fullSha, THERAPEUTIC_CORPUS_META.sha256);
+
+  // Partição contígua sem lacunas ou sobreposições + SHA-256 por unidade e concatenação integral
+  const slices: Buffer[] = [];
+  let expectedOffset = 0;
+  for (const unit of THERAPEUTIC_MANIFEST_UNITS_515) {
+    assert.equal(unit.byteStart, expectedOffset, `Lacuna/sobreposição na unidade ${unit.id}`);
+    assert.equal(unit.byteEnd - unit.byteStart, unit.byteLength);
+    const slice = rawBuf.subarray(unit.byteStart, unit.byteEnd);
+    const unitSha = crypto.createHash('sha256').update(slice).digest('hex');
+    assert.equal(unitSha, unit.sha256, `SHA-256 divergente na unidade ${unit.id}`);
+    slices.push(slice);
+    expectedOffset = unit.byteEnd;
+  }
+  assert.equal(expectedOffset, rawBuf.length);
+  const concatSha = crypto.createHash('sha256').update(Buffer.concat(slices)).digest('hex');
+  assert.equal(concatSha, THERAPEUTIC_CORPUS_META.sha256);
+
+  // Consulta Latina: 252 blocos nos Livros I–VI, sem vazamento de tradução espanhola
+  assert.equal(LATIN_CORPUS_SPREADS.length, 252);
+  assert.equal(LATIN_EDITION_METADATA.totalSpreads, 252);
+  const booksSeen = new Set(LATIN_CORPUS_SPREADS.map((sp) => sp.book));
+  for (const b of ['I', 'II', 'III', 'IV', 'V', 'VI'] as const) {
+    assert.equal(booksSeen.has(b), true, `Livro latino ausente: ${b}`);
+  }
+  for (const sp of LATIN_CORPUS_SPREADS) {
+    assert.equal(sp.latinText.includes('Espanhol — tradução'), false);
+    assert.equal(sp.latinText.includes('Traducción'), false);
+  }
+  const generatedLatinSrc = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/data/generatedLatinCorpus.ts'),
+    'utf-8'
+  );
+  assert.equal(generatedLatinSrc.includes('Espanhol — tradução'), false);
+});
+
+test('Cartões de fórmulas (§4) têm 9 campos completos e Matriz §2 usa apenas os 5 estados canônicos', () => {
+  assert.equal(THERAPEUTIC_FORMULA_CARDS.length, 9);
+  for (const card of THERAPEUTIC_FORMULA_CARDS) {
+    assert.ok(card.meaning.length > 10);
+    assert.ok(card.domain.length > 5);
+    assert.ok(card.derivation.length > 10);
+    assert.ok(card.inputs.length > 5);
+    assert.ok(card.output.length > 5);
+    assert.ok(card.unit.length > 3);
+    assert.ok(card.assumptions.length > 10);
+    assert.ok(card.example.length > 10);
+    assert.ok(card.limit.length > 10);
+  }
+
+  const allowedStates = new Set([
+    'presente integral',
+    'parcial',
+    'ausente',
+    'conflitante',
+    'não verificado',
+  ]);
+  assert.equal(THERAPEUTIC_CORRESPONDENCE_MATRIX.length, 19);
+  for (const row of THERAPEUTIC_CORRESPONDENCE_MATRIX) {
+    assert.equal(allowedStates.has(row.status), true, `Estado fora do padrão §2 em ${row.id}: ${row.status}`);
+  }
 });
 
 test('Claim Ledger expandido (C01–C18), Matriz de Cobertura (7 segmentos) e Auditoria A–L estão completos', () => {

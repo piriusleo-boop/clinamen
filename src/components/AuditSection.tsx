@@ -9,6 +9,7 @@ import {
   GENERATED_EXTERNAL_HOSTS,
 } from '../data/generatedCorpusManifest';
 import { CORPUS_COVERAGE_MATRIX, EXTENDED_CLAIM_LEDGER } from '../data/coverageMatrixData';
+import { APPENDIX_A_HEADER, CLINAMEN_ISSUE_CODES } from '../data/clinamenData';
 import { EpistemicMeta } from './EpistemicMeta';
 
 interface AuditSectionProps {
@@ -338,6 +339,23 @@ export function AuditSection({ isVisited, onMarkVisited }: AuditSectionProps) {
                 </li>
               ))}
             </ul>
+
+            <div className="mt-4 border border-[#e2ddd3] bg-[#fbf9f5] p-3 text-xs">
+              <div className="font-mono font-semibold text-[#1e3a5f]">
+                Módulo CLINAMEN (Apêndice A §10 · {APPENDIX_A_HEADER.operationalState})
+              </div>
+              <p className="mt-1 text-[#44403c]">
+                Fonte: <code className="font-mono text-[11px] break-all">{APPENDIX_A_HEADER.sourceFile}</code> · Cobertura{' '}
+                <a href="#clinamen-coverage" className="font-mono text-[#8c3b19] underline">
+                  COV-01..COV-09
+                </a>{' '}
+                · Códigos ativos:{' '}
+                <span className="font-mono text-[11px] text-[#8c3b19]">
+                  {CLINAMEN_ISSUE_CODES.map((c) => c.code).join(', ')}
+                </span>
+                .
+              </p>
+            </div>
           </div>
         </section>
       </div>

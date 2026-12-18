@@ -6,7 +6,34 @@ import { METAMATRIX_101 } from '../data/booksData';
 import { GLOSSARY_TERMS } from '../data/auditAndGlossaryData';
 import { GENERATED_CORPUS_INDEX } from '../data/generatedCorpusIndex';
 import { CORPUS_INGESTION_METADATA } from '../data/generatedCorpusManifest';
+import { PRAMANA_SECTIONS_DATA } from '../data/pramanaSectionsData';
+import { PRAMANA_COVERAGE_MATRIX } from '../data/pramanaCoverageMatrix';
+import {
+  ANOMALY_CATEGORIES_10,
+  APPENDIX_A_SECTIONS,
+  BIBLIOGRAPHY_P1_P6,
+  CANDIDATE_METHODS_10,
+  CLINAMEN_COVERAGE_MATRIX,
+  GENERALIZATION_DOMAINS_7,
+} from '../data/clinamenData';
+import {
+  F01_F12_COVERAGE_MATRIX,
+  FORMALIZATION_SECTIONS_1_12,
+} from '../data/clinamenFormalizationData';
+import {
+  APENDICE_A_CURVA_SECTIONS_1_10,
+  APENDICE_INTEGRAL_SECTIONS_1_14,
+  CONSOLIDATION_EXTERNAL_REFS_8,
+  CONSOLIDATION_PART2_SECTIONS_1_12,
+  PART2_COVERAGE_MATRIX,
+  VALIDATION_M0_M6_CONFIGS,
+} from '../data/clinamenConsolidationData';
 import { LAB_DEFINITIONS } from './LabsWorkspace';
+import { THERAPEUTIC_SYNTHESIS_SECTIONS } from '../data/generatedTherapeuticManifest';
+import {
+  THERAPEUTIC_CORRESPONDENCE_MATRIX,
+  THERAPEUTIC_FORMULA_CARDS,
+} from '../data/therapeuticReportData';
 
 interface GlossaryAndSearchModalProps {
   open: boolean;
@@ -45,6 +72,26 @@ export function GlossaryAndSearchModal({
       hashTarget: `#${c.id}`,
     }));
 
+    const pramanaSecEntries: SearchableEntry[] = PRAMANA_SECTIONS_DATA.map((s) => ({
+      id: `pramana-${s.id}`,
+      title: `PRAMANA ${s.number} — ${s.title}`,
+      category: 'PRAMANA 5.1',
+      origin: `RELATORIO_LUCRECIO_PRAMANA_5_1 · ${s.lineRange}`,
+      keywords: `${s.genealogy} ${s.crossLinks.map((cl) => cl.label).join(' ')}`,
+      summary: s.summary,
+      hashTarget: `#${s.anchor}`,
+    }));
+
+    const pramanaCovEntries: SearchableEntry[] = PRAMANA_COVERAGE_MATRIX.map((c, idx) => ({
+      id: `pramana-cov-${idx}`,
+      title: `Cobertura PRAMANA · ${c.secao}`,
+      category: `Cobertura (${c.status})`,
+      origin: `${c.componente} · ${c.linhas}`,
+      keywords: `${c.funcao} ${c.teste} ${c.natureza}`,
+      summary: c.requisito,
+      hashTarget: '#pramana-coverage',
+    }));
+
     const bookEntries: SearchableEntry[] = METAMATRIX_101.map((m) => ({
       id: m.id,
       title: `${m.id} · ${m.title}`,
@@ -75,7 +122,175 @@ export function GlossaryAndSearchModal({
       hashTarget: g.deepLink,
     }));
 
-    return [...chEntries, ...labEntries, ...glossEntries, ...bookEntries];
+    const clinamenAppendixEntries: SearchableEntry[] = APPENDIX_A_SECTIONS.map((s) => ({
+      id: `clinamen-${s.id}`,
+      title: `CLINAMEN Apêndice A §${s.number} — ${s.title}`,
+      category: 'CLINAMEN · Apêndice A',
+      origin: `LVCRETIVS_metodo_fenomenologico_preliminar.md · §${s.number}`,
+      keywords: `${s.operationalSummary} ${s.epistemicState} ${s.verbatimBody.slice(0, 120)}`,
+      summary: s.verbatimBody,
+      hashTarget: `#${s.anchor}`,
+    }));
+
+    const clinamenCovEntries: SearchableEntry[] = CLINAMEN_COVERAGE_MATRIX.map((row) => ({
+      id: `clinamen-cov-${row.id}`,
+      title: `Cobertura CLINAMEN ${row.id} · ${row.sectionRef}`,
+      category: `CLINAMEN (${row.status})`,
+      origin: row.functionalRef,
+      keywords: `${row.explanationRef} ${row.testRef}`,
+      summary: `${row.requirement} — ${row.limitationNote}`,
+      hashTarget: '#clinamen-coverage',
+    }));
+
+    const clinamenExtras: SearchableEntry[] = [
+      ...ANOMALY_CATEGORIES_10.map((cat) => ({
+        id: `clinamen-cat-${cat.id}`,
+        title: `Categoria de Anomalia · ${cat.label}`,
+        category: 'CLINAMEN · Anomalias',
+        origin: 'Apêndice A §6 (categoria de investigação, não estado epistêmico)',
+        keywords: cat.exampleHint,
+        summary: `${cat.focus} Ex.: ${cat.exampleHint}`,
+        hashTarget: '#clinamen-anomalies',
+      })),
+      ...CANDIDATE_METHODS_10.map((m) => ({
+        id: `clinamen-meth-${m.id}`,
+        title: `Método Candidato · ${m.name}`,
+        category: `CLINAMEN (${m.implementationStatus})`,
+        origin: m.linkedAppLabel,
+        keywords: `${m.inputs} ${m.assumptions}`,
+        summary: `${m.purpose} Limite: ${m.limits}`,
+        hashTarget: '#clinamen-anomalies',
+      })),
+      ...GENERALIZATION_DOMAINS_7.map((d) => ({
+        id: `clinamen-dom-${d.id}`,
+        title: `Domínio CLINAMEN · ${d.domain}`,
+        category: 'CLINAMEN · 7 Domínios',
+        origin: 'Apêndice A §7',
+        keywords: `${d.phenomenonExample} ${d.mediationExample}`,
+        summary: `Fenômeno: ${d.phenomenonExample} Risco: ${d.confusionRisk}`,
+        hashTarget: '#clinamen-pics',
+      })),
+      ...BIBLIOGRAPHY_P1_P6.map((b) => ({
+        id: `clinamen-bib-${b.priority}`,
+        title: `Bibliografia ${b.priority} — ${b.title}`,
+        category: b.isCriticalControl ? 'CLINAMEN · Controle Crítico' : 'CLINAMEN · Bibliografia',
+        origin: 'Apêndice A §8',
+        keywords: b.entries.join(' '),
+        summary: `${b.entries.join('; ')} — ${b.epistemicNote}`,
+        hashTarget: '#clinamen-ablation',
+      })),
+      ...FORMALIZATION_SECTIONS_1_12.map((s) => ({
+        id: `clinamen-form-${s.id}`,
+        title: `CLINAMEN Formalização §${s.number} — ${s.title}`,
+        category: s.scopeKind === 'NÚCLEO_CIENTÍFICO' ? 'CLINAMEN · Formalização' : 'CLINAMEN · Histórico',
+        origin: `LVCRETIVS_formalizacao_cientifica.md · §${s.number}`,
+        keywords: `${s.operationalSummary} ${s.epistemicState} Mahalanobis CUSUM IPW AIPW Bootstrap`,
+        summary: s.verbatimBody,
+        hashTarget: `#${s.anchor}`,
+      })),
+      ...F01_F12_COVERAGE_MATRIX.map((r) => ({
+        id: `clinamen-f-${r.reqId}`,
+        title: `Matriz ${r.reqId} · ${r.titulo}`,
+        category: `CLINAMEN (${r.coberturaFuncional})`,
+        origin: `${r.componente} · ${r.secaoFonte}`,
+        keywords: `${r.funcao} ${r.teste} ${r.resultadoObservado}`,
+        summary: `${r.resultadoObservado} — Lacuna: ${r.lacuna}`,
+        hashTarget: '#clinamen-f01-f12',
+      })),
+      ...CONSOLIDATION_PART2_SECTIONS_1_12.map((s) => ({
+        id: `clinamen-p2-${s.id}`,
+        title: `CLINAMEN Parte II §${s.number} — ${s.title}`,
+        category: 'CLINAMEN · Parte II Consolidada',
+        origin: `LVCRETIVS_consolidacao_ampliada_f8c05340.md · §${s.number}`,
+        keywords: `${s.operationalSummary} ${s.epistemicState} M0 M6 20 etapas CausalTAD minimax 9/22`,
+        summary: s.body,
+        hashTarget: `#${s.anchor}`,
+      })),
+      ...APENDICE_INTEGRAL_SECTIONS_1_14.map((s) => ({
+        id: `clinamen-p2int-${s.id}`,
+        title: `CLINAMEN Apêndice Integral §${s.number} — ${s.title}`,
+        category: 'CLINAMEN · Apêndice Integral',
+        origin: `LVCRETIVS_metodologia_consolidada.md · §${s.number}`,
+        keywords: `${s.operationalSummary} ${s.epistemicState}`,
+        summary: s.body,
+        hashTarget: `#${s.anchor}`,
+      })),
+      ...APENDICE_A_CURVA_SECTIONS_1_10.map((s) => ({
+        id: `clinamen-p2curva-${s.id}`,
+        title: `CLINAMEN Apêndice A (Curva) §${s.number} — ${s.title}`,
+        category: 'CLINAMEN · Apêndice A Curva',
+        origin: `LVCRETIVS_curva_de_confusao.md · §${s.number}`,
+        keywords: `${s.operationalSummary} ${s.epistemicState} 526 páginas Romele Tsouna`,
+        summary: s.body,
+        hashTarget: `#${s.anchor}`,
+      })),
+      ...CONSOLIDATION_EXTERNAL_REFS_8.map((r) => ({
+        id: `clinamen-ext8-${r.id}`,
+        title: `${r.id} · ${r.title}`,
+        category: 'CLINAMEN · Ref. Externa Histórica',
+        origin: r.verificationStatus,
+        keywords: `${r.url} ${r.criticalNote}`,
+        summary: `${r.scopeSummary} ${r.criticalNote}`,
+        hashTarget: '#clinamen-ablation',
+      })),
+      ...VALIDATION_M0_M6_CONFIGS.map((m) => ({
+        id: `clinamen-m-${m.id}`,
+        title: `${m.name}`,
+        category: `CLINAMEN · Bancada ${m.status}`,
+        origin: 'Parte II §11 M0–M6',
+        keywords: `${m.activeLayers} ${m.isolatesEffect}`,
+        summary: `${m.activeLayers} — Isola: ${m.isolatesEffect}`,
+        hashTarget: '#clinamen-ablation',
+      })),
+      ...PART2_COVERAGE_MATRIX.map((p) => ({
+        id: `clinamen-p2m-${p.id}`,
+        title: `Matriz ${p.id} · ${p.topic}`,
+        category: `CLINAMEN Parte II (${p.statusExecucao})`,
+        origin: `${p.part2Ref} · ${p.component}`,
+        keywords: `${p.logicFunction} ${p.testRef}`,
+        summary: `${p.topic} — Lacuna: ${p.gapNote}`,
+        hashTarget: '#clinamen-part2-matrix',
+      })),
+      ...THERAPEUTIC_SYNTHESIS_SECTIONS.map((s) => ({
+        id: `ter-syn-${s.id}`,
+        title: `Terapêutica ${s.id} — ${s.title}`,
+        category: 'Relatório Terapêutico (§§1–15)',
+        origin: `RELATORIO_TERAPEUTICA_INTEGRAL · L${s.startLine}–L${s.endLine}`,
+        keywords: `terapeutica consolidado ${s.id} ${s.title} T_B Delta C Delta S OVB E-value`,
+        summary: s.markdownBody.slice(0, 220),
+        hashTarget: `#${s.anchor}`,
+      })),
+      ...THERAPEUTIC_FORMULA_CARDS.map((f) => ({
+        id: `ter-form-${f.id}`,
+        title: `Fórmula ${f.id} (${f.sectionRef}) — ${f.title}`,
+        category: 'Cartão de Fórmula (§4)',
+        origin: `Terapêutica · ${f.sectionRef}`,
+        keywords: `${f.latex} ${f.meaning} ${f.example} ${f.limit}`,
+        summary: `${f.meaning} Ex.: ${f.example}`,
+        hashTarget: '#clinamen-ter-formulas',
+      })),
+      ...THERAPEUTIC_CORRESPONDENCE_MATRIX.map((r) => ({
+        id: `ter-cor-${r.id}`,
+        title: `Correspondência ${r.id} (${r.status}) — ${r.documentTitle}`,
+        category: `Matriz §2 (${r.status})`,
+        origin: `${r.unitRange} · ${r.lineRange}`,
+        keywords: `${r.renderedComponent} ${r.executableFunction} ${r.testEvidence}`,
+        summary: `${r.gapOrConflictNote}`,
+        hashTarget: r.targetHash,
+      })),
+    ];
+
+    return [
+      ...chEntries,
+      ...clinamenAppendixEntries,
+      ...clinamenCovEntries,
+      ...clinamenExtras,
+      ...pramanaSecEntries,
+      ...pramanaCovEntries,
+      ...labEntries,
+      ...glossEntries,
+      ...bookEntries,
+    ];
   }, []);
 
   const corpusEntries: SearchableEntry[] = useMemo(

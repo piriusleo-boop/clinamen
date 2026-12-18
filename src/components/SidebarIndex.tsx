@@ -86,6 +86,80 @@ export function SidebarIndex({
           </ul>
         </nav>
 
+        <div className="mt-4 border-t border-[#e2ddd3] pt-3">
+          <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1e3a5f]">
+            Protocolo PRAMANA 5.1
+          </div>
+          <ul className="space-y-0.5 text-xs">
+            {[
+              { label: '§§1–14 Relatório Integral', hash: '#pramana' },
+              { label: '§12 Metamatriz (101 Tópicos)', hash: '#pramana-metamatrix' },
+              { label: 'R01–R15 & §4.1/§4.2 Módulos', hash: '#pramana-modules' },
+              { label: '§11 Workflow & Grafo BFS', hash: '#pramana-workflow' },
+              { label: 'Cobertura & Apêndices I–II', hash: '#pramana-coverage' },
+            ].map((item) => {
+              const isCurrent = activeHash === item.hash;
+              return (
+                <li key={item.hash}>
+                  <a
+                    href={item.hash}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateHash(item.hash);
+                    }}
+                    className={`block px-2 py-1 transition-colors ${
+                      isCurrent
+                        ? 'bg-[#f3efe7] font-semibold text-[#1e3a5f]'
+                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="mt-4 border-t border-[#e2ddd3] pt-3">
+          <div className="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8c3b19]">
+            Método CLINAMEN (Parte II)
+          </div>
+          <ul className="space-y-0.5 text-xs">
+            {[
+              { label: 'Consolidação Parte II & Matrizes', hash: '#clinamen' },
+              { label: 'Relatório Terapêutico (§§1–15 · Latim)', hash: '#clinamen-terapeutica' },
+              { label: 'Mensuração da Terapêutica (§9)', hash: '#lab-e-terapeutica' },
+              { label: 'Fundamento, Contrato 12 & DAG', hash: '#clinamen-foundation' },
+              { label: 'Fluxo Reversível (20 Etapas)', hash: '#clinamen-workflow' },
+              { label: 'Curvas (11 pts), S0/S1 & 8D', hash: '#clinamen-curve' },
+              { label: 'Anomalias, Contexto & Detectores', hash: '#clinamen-anomalies' },
+              { label: 'Caso PICS & 7 Domínios', hash: '#clinamen-pics' },
+              { label: 'M0–M6, Ref. Externas & Hashes', hash: '#clinamen-ablation' },
+            ].map((item) => {
+              const isCurrent = activeHash === item.hash;
+              return (
+                <li key={item.hash}>
+                  <a
+                    href={item.hash}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigateHash(item.hash);
+                    }}
+                    className={`block px-2 py-1 transition-colors ${
+                      isCurrent
+                        ? 'bg-[#f3efe7] font-semibold text-[#8c3b19]'
+                        : 'text-[#44403c] hover:bg-[#faf7f1] hover:text-[#1c1917]'
+                    }`}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
         <div className="mt-5 border-t border-[#e2ddd3] pt-4 space-y-2">
           <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#57534e]">
             Monografia & Exportação Local

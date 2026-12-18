@@ -10,6 +10,7 @@ import {
   type CalcResult,
 } from '../../math/lvcretivsMath';
 import { LabMetaHeader } from './LabMetaHeader';
+import { TherapeuticMeasurementPanel } from './TherapeuticMeasurementPanel';
 
 // ---------------------------------------------------------------------------
 // Lab (d) — Curva de Confusão Classificatória & Matriz Empírica Opcional
@@ -346,6 +347,7 @@ export function LabSensitivityAbstention() {
           ) : null}
         </div>
       </div>
+      <TherapeuticMeasurementPanel />
     </section>
   );
 }

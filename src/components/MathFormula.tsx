@@ -31,7 +31,7 @@ export function MathFormula({ latex, display = true, title, explanation }: MathF
   if (!display) {
     return (
       <span
-        className="inline-block align-baseline text-[0.95em] text-stone-900"
+        className="inline-block max-w-full overflow-x-auto align-middle text-[0.95em] text-stone-900"
         dangerouslySetInnerHTML={html ? { __html: html } : undefined}
       >
         {!html ? <code className="font-mono text-xs">{latex}</code> : null}
@@ -40,7 +40,7 @@ export function MathFormula({ latex, display = true, title, explanation }: MathF
   }
 
   return (
-    <figure className="my-4 min-w-0 max-w-full border-t border-b border-[#e2ddd3] bg-[#faf7f1] px-4 py-3.5">
+    <figure className="my-4 min-w-0 max-w-full overflow-hidden border-t border-b border-[#e2ddd3] bg-[#faf7f1] px-4 py-3.5">
       {title ? (
         <figcaption className="mb-2 text-xs font-medium tracking-wide text-[#57534e] uppercase">
           {title}

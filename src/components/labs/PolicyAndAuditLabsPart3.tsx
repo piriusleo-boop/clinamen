@@ -2,13 +2,18 @@ import { useMemo, useState, type ChangeEvent } from 'react';
 import { Upload, Download } from 'lucide-react';
 import {
   evaluateAttBounds,
-  evaluateEValue,
   evaluateIcerNmb,
   evaluatePicsSeries,
   parsePicsCsv,
   buildSafeCsv,
   type PicsPoint,
 } from '../../math/lvcretivsMath';
+import {
+  evaluateEValueWithMetricGuard,
+  evaluateOmittedVariableBias,
+  evaluatePainResidualExample,
+  type EValueMetricKind,
+} from '../../math/therapeuticMeasurementMath';
 import {
   evaluateTruthmodeOckhamGate,
   evaluateChecklistProgress,
@@ -31,39 +36,60 @@ export function LabAttAndEValue() {
   const [bMin, setBMin] = useState(-0.05);
   const [bMax, setBMax] = useState(0.3);
   const [rr, setRr] = useState(2.0);
+  const [eValueMetric, setEValueMetric] = useState<EValueMetricKind>('RR');
+
+  // Viés por variável omitida (§6: β=2, γ=4, Cov(A,Z)=0,75, Var(A)=1 -> viés=3, β̃=5)
+  const [betaTrue, setBetaTrue] = useState(2);
+  const [gammaZ, setGammaZ] = useState(4);
+  const [covAZ, setCovAZ] = useState(0.75);
+  const [varA, setVarA] = useState(1);
+  const [estVar, setEstVar] = useState(0.25);
 
   const attCalc = useMemo(() => evaluateAttBounds(dObs, bMin, bMax), [dObs, bMin, bMax]);
-  const eValCalc = useMemo(() => evaluateEValue(rr), [rr]);
+  const eValCalc = useMemo(
+    () => evaluateEValueWithMetricGuard(eValueMetric, rr),
+    [eValueMetric, rr]
+  );
+  const ovbCalc = useMemo(
+    () => evaluateOmittedVariableBias({ betaTrue, gammaZ, covAZ, varA, estimatorVariance: estVar }),
+    [betaTrue, gammaZ, covAZ, varA, estVar]
+  );
 
   const reset = () => {
     setDObs(0.2);
     setBMin(-0.05);
     setBMax(0.3);
     setRr(2.0);
+    setEValueMetric('RR');
+    setBetaTrue(2);
+    setGammaZ(4);
+    setCovAZ(0.75);
+    setVarA(1);
+    setEstVar(0.25);
   };
 
   return (
-    <section id="lab-h" aria-label="Laboratório H: Limites ATT e E-value" className="scroll-mt-24">
+    <section id="lab-h" aria-label="Laboratório H: Limites ATT, E-value e Viés Omitido" className="scroll-mt-24">
       <LabMetaHeader
         labCode="h"
-        title="Identificação Parcial (Limites de ATT) e Sensibilidade E-value"
+        title="Identificação Parcial (ATT), Sensibilidade E-value (com Guarda de Métrica) e Viés Omitido (OVB)"
         provenance="SINTÉTICO"
-        unit="Diferença de risco (p.p./proporção) e Razão de Risco (RR)"
-        assumptions="Limites requerem b_min ≤ b_max para o viés de seleção B; E-value requer RR ≥ 1 sob escala multiplicativa."
-        formulaLatex={String.raw`\text{ATT} \in [D_{\text{obs}} - b_{\max},\; D_{\text{obs}} - b_{\min}], \qquad E\text{-value} = RR + \sqrt{RR(RR - 1)}`}
+        unit="Diferença de risco (ATT), Razão de Risco (RR) e coeficiente linear (OVB)"
+        assumptions="Limites requerem b_min ≤ b_max; E-value requer RR ≥ 1 (bloqueia AUC, resíduo e escore); OVB requer Var(A) > 0 e Cov(A,ε) = 0."
+        formulaLatex={String.raw`\text{ATT} \in [D_{\text{obs}} - b_{\max},\; D_{\text{obs}} - b_{\min}], \quad E\text{-value} = RR + \sqrt{RR(RR - 1)}, \quad \widetilde{\beta}=\beta+\gamma\frac{\operatorname{Cov}(A,Z)}{\operatorname{Var}(A)}`}
         substitutionText={
-          attCalc.ok && eValCalc.ok
-            ? `D_obs=${dObs.toFixed(2)}, B∈[${bMin.toFixed(2)}, ${bMax.toFixed(2)}] → ATT ∈ [${attCalc.value.attLower.toFixed(2)}, ${attCalc.value.attUpper.toFixed(2)}] | RR=${rr.toFixed(2)} → E-value=${eValCalc.value.eValue.toFixed(4)}`
-            : 'Intervalo de viés invertido ou RR < 1'
+          attCalc.ok && eValCalc.ok && ovbCalc.ok
+            ? `ATT ∈ [${attCalc.value.attLower.toFixed(2)}, ${attCalc.value.attUpper.toFixed(2)}] | E-value(RR=${rr.toFixed(2)})=${eValCalc.value.eValue.toFixed(4)} | OVB: β̃=${ovbCalc.value.betaApparent.toFixed(2)} (viés=${ovbCalc.value.omittedBias.toFixed(2)})`
+            : 'Intervalo invertido, métrica proibida no E-value ou Var(A) ≤ 0 bloqueados'
         }
         onReset={reset}
-        errorMessage={!attCalc.ok ? attCalc.reason : !eValCalc.ok ? eValCalc.reason : null}
+        errorMessage={!attCalc.ok ? attCalc.reason : !eValCalc.ok ? eValCalc.reason : !ovbCalc.ok ? ovbCalc.reason : null}
       />
 
       <div className="grid gap-6 md:grid-cols-2">
         <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
           <h4 className="font-mono font-semibold uppercase text-[#57534e]">
-            Intervalo de Identificação Parcial (Manski / Viés B)
+            Intervalo de Identificação Parcial (D_obs = ATT + B)
           </h4>
           <div className="grid grid-cols-3 gap-2">
             <label>D_obs <input type="number" step={0.05} value={dObs} onChange={(e) => setDObs(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
@@ -86,26 +112,75 @@ export function LabAttAndEValue() {
 
         <div className="border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
           <h4 className="font-mono font-semibold uppercase text-[#57534e]">
-            Sensibilidade a Confundimento Não Mensurado (E-value)
+            Sensibilidade a Confundimento Não Mensurado (E-value · Guarda §7.1)
           </h4>
-          <div>
-            <div className="flex justify-between">
-              <label htmlFor="eval-rr">Risco Relativo Observado (RR ≥ 1)</label>
-              <span className="font-mono tabular-nums">RR = {rr.toFixed(2)}</span>
+          <div className="grid grid-cols-2 gap-2">
+            <label>
+              Tipo de Métrica de Entrada
+              <select
+                value={eValueMetric}
+                onChange={(e) => setEValueMetric(e.target.value as EValueMetricKind)}
+                className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
+              >
+                <option value="RR">RR (Razão de Risco ≥ 1)</option>
+                <option value="AUC">AUC (Bloqueado)</option>
+                <option value="RESIDUO">RESÍDUO (Bloqueado)</option>
+                <option value="SCORE">ESCORE (Bloqueado)</option>
+              </select>
+            </label>
+            <div>
+              <div className="flex justify-between">
+                <label htmlFor="eval-rr">Valor (RR ≥ 1)</label>
+                <span className="font-mono tabular-nums">{rr.toFixed(2)}</span>
+              </div>
+              <input id="eval-rr" type="range" min={1} max={5} step={0.1} value={rr} onChange={(e) => setRr(Number(e.target.value))} className="mt-2.5 w-full accent-[#1e3a5f]" />
             </div>
-            <input id="eval-rr" type="range" min={1} max={5} step={0.1} value={rr} onChange={(e) => setRr(Number(e.target.value))} className="mt-1 w-full accent-[#1e3a5f]" />
           </div>
           {eValCalc.ok ? (
             <div className="border-t border-[#e2ddd3] pt-3">
               <div className="font-mono text-sm font-semibold text-[#1e3a5f] tabular-nums">
-                E-value = {eValCalc.value.eValue.toFixed(4)}
+                E-value = {eValCalc.value.eValue.toFixed(6)}
               </div>
               <p className="mt-1 text-[#44403c]">
-                Um confundidor não observado U precisaria estar associado tanto ao tratamento quanto ao desfecho com RR ≥ {eValCalc.value.eValue.toFixed(2)} (acima e além dos controles já ajustados) para anular completamente a associação observada. Não é prova de ausência de viés.
+                Um confundidor não observado U precisaria estar associado tanto ao tratamento quanto ao desfecho com RR ≥ {eValCalc.value.eValue.toFixed(2)} para anular completamente a associação observada. Não é prova de ausência de viés.
               </p>
             </div>
-          ) : null}
+          ) : (
+            <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[11px] text-[#991b1b]">
+              {eValCalc.reason}
+            </div>
+          )}
         </div>
+      </div>
+
+      {/* Viés por Variável Omitida (§6) & MSE = Var + Bias² */}
+      <div className="mt-6 border border-[#e2ddd3] bg-white p-4 space-y-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
+          <h4 className="font-mono font-semibold uppercase text-[#1c1917]">
+            Viés por Variável Omitida (§6: β̃ = β + γ·Cov(A,Z)/Var(A)) e MSE = Var + Bias²
+          </h4>
+          <span className="font-mono text-[11px] text-[#57534e]">
+            Exemplo sintético §6: β=2, γ=4, Cov/Var=0,75 → viés=3, β̃=5
+          </span>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-5">
+          <label>β real <input type="number" step={0.5} value={betaTrue} onChange={(e) => setBetaTrue(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label>γ (efeito de Z) <input type="number" step={0.5} value={gammaZ} onChange={(e) => setGammaZ(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label>Cov(A, Z) <input type="number" step={0.05} value={covAZ} onChange={(e) => setCovAZ(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label>Var(A) &gt; 0 <input type="number" step={0.1} value={varA} onChange={(e) => setVarA(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+          <label>Var(estimador) <input type="number" step={0.05} min={0} value={estVar} onChange={(e) => setEstVar(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
+        </div>
+        {ovbCalc.ok ? (
+          <div className="grid gap-3 border-t border-[#e2ddd3] pt-3 sm:grid-cols-4 font-mono tabular-nums">
+            <div><span className="text-[#78716c] block">Cov(A,Z)/Var(A)</span><strong>{ovbCalc.value.covRatio.toFixed(4)}</strong></div>
+            <div><span className="text-[#78716c] block">Viés Omitido</span><strong className="text-[#8c3b19]">{ovbCalc.value.omittedBias.toFixed(4)}</strong></div>
+            <div><span className="text-[#78716c] block">Coeficiente Aparente β̃</span><strong className="text-[#1e3a5f]">{ovbCalc.value.betaApparent.toFixed(4)}</strong></div>
+            <div><span className="text-[#78716c] block">MSE = Var + Bias²</span><strong>{ovbCalc.value.mse?.toFixed(4)}</strong></div>
+          </div>
+        ) : null}
+        <p className="text-[11px] text-[#57534e]">
+          Amostra maior reduz <code className="font-mono">Var(estimador)</code>, mas NÃO remove viés estrutural <code className="font-mono">Bias²</code>. Vieses podem amplificar, cancelar ou inverter o sinal de β.
+        </p>
       </div>
     </section>
   );
@@ -365,24 +440,41 @@ export function LabPicsSeries() {
               <table className="mt-3 w-full border-collapse text-right text-xs tabular-nums">
                 <thead>
                   <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[#57534e]">
-                    <th className="px-2.5 py-1.5 text-left">Ano</th>
+                    <th className="px-2.5 py-1.5 text-left">Ano / Período</th>
                     <th className="px-2.5 py-1.5">Procedimentos</th>
-                    <th className="px-2.5 py-1.5">Variação Anual</th>
+                    <th className="px-2.5 py-1.5">Diferença Absoluta</th>
+                    <th className="px-2.5 py-1.5">Variação Relativa (exata)</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3]">
                   {seriesCalc.value.points.map((r, i) => {
                     const step = i > 0 ? seriesCalc.value.stepChangesPct[i - 1] : null;
+                    const absDiff = i > 0 ? r.procedures - seriesCalc.value.points[i - 1].procedures : null;
                     return (
                       <tr key={r.year}>
                         <td className="px-2.5 py-1.5 text-left font-mono">{r.year}</td>
                         <td className="px-2.5 py-1.5 font-mono">{r.procedures.toLocaleString('pt-BR')}</td>
                         <td className="px-2.5 py-1.5 font-mono">
-                          {step ? `${step.growthPct >= 0 ? '+' : ''}${step.growthPct.toFixed(2)}%` : '—'}
+                          {absDiff !== null ? `${absDiff >= 0 ? '+' : ''}${absDiff.toLocaleString('pt-BR')}` : '—'}
+                        </td>
+                        <td className="px-2.5 py-1.5 font-mono">
+                          {step ? `${step.growthPct >= 0 ? '+' : ''}${step.growthPct.toFixed(8)}%` : '—'}
                         </td>
                       </tr>
                     );
                   })}
+                  <tr className="bg-[#faf7f1] font-semibold">
+                    <td className="px-2.5 py-1.5 text-left font-mono">
+                      Acumulado ({seriesCalc.value.points[0].year}–{seriesCalc.value.points[seriesCalc.value.points.length - 1].year})
+                    </td>
+                    <td className="px-2.5 py-1.5 font-mono">—</td>
+                    <td className="px-2.5 py-1.5 font-mono text-[#1e3a5f]">
+                      {seriesCalc.value.absoluteChange >= 0 ? '+' : ''}{seriesCalc.value.absoluteChange.toLocaleString('pt-BR')}
+                    </td>
+                    <td className="px-2.5 py-1.5 font-mono text-[#8c3b19]">
+                      {seriesCalc.value.cumulativeGrowthPct >= 0 ? '+' : ''}{seriesCalc.value.cumulativeGrowthPct.toFixed(8)}% (exib. {seriesCalc.value.cumulativeGrowthPct.toFixed(2)}%)
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
@@ -450,12 +542,25 @@ export function LabPicsSeries() {
               <label>Dor final <input type="number" min={0} max={10} value={painAfter} onChange={(e) => setPainAfter(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
               <label>Queda esp. <input type="number" min={0} max={10} value={expectedDrop} onChange={(e) => setExpectedDrop(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums" /></label>
             </div>
-            <div className="border-t border-[#e2ddd3] pt-3 space-y-1 font-mono tabular-nums">
-              <div>Melhora bruta (D₀ − D₁): {rawImprovement} pontos</div>
-              <div className="font-semibold text-[#8c3b19]">Resíduo frente ao esperado: {residualPain} pontos</div>
-            </div>
+            {(() => {
+              const painRes = evaluatePainResidualExample(painBefore, painAfter, expectedDrop);
+              if (!painRes.ok) {
+                return <p className="font-mono text-[#991b1b]">{painRes.reason}</p>;
+              }
+              return (
+                <div className="border-t border-[#e2ddd3] pt-3 space-y-1 font-mono tabular-nums">
+                  <div>Melhora bruta (D₀ − D₁): {painRes.value.observedImprovement} pontos</div>
+                  <div className="font-semibold text-[#8c3b19]">
+                    Resíduo em escala de melhora: {painRes.value.residualImprovementScale >= 0 ? '+' : ''}{painRes.value.residualImprovementScale} pontos
+                  </div>
+                  <div className="text-[#57534e]">
+                    Resíduo em escala de dor final (D₁ − D_esp={painRes.value.expectedFinalPain}): {painRes.value.residualFinalPainScale >= 0 ? '+' : ''}{painRes.value.residualFinalPainScale} pontos
+                  </div>
+                </div>
+              );
+            })()}
             <p className="text-[#57534e]">
-              Hipóteses concorrentes (DRN VI.11): regressão à média, história natural, medicação concomitante, viés de expectativa ou erro de registro.
+              Hipóteses concorrentes (DRN VI.11): regressão à média, história natural, cointervenções, expectativas, seleção, mensuração e resposta real. Não atribuir efeito individual à PIC sem identificação.
             </p>
           </div>
         </div>

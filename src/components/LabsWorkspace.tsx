@@ -20,7 +20,7 @@ export const LAB_DEFINITIONS: { key: LabKey; label: string; shortTitle: string }
   { key: 'b', label: '(b) Simpson', shortTitle: 'Paradoxo de Simpson' },
   { key: 'c', label: '(c) Contramodelos', shortTitle: 'Contramodelos P(A,Y)' },
   { key: 'd', label: '(d) Curva C(τ)', shortTitle: 'Curva de Confusão & Matriz' },
-  { key: 'e', label: '(e) Sensibilidade', shortTitle: 'Superfície λ & Abstenção' },
+  { key: 'e', label: '(e) Sensibilidade', shortTitle: 'Superfície λ, Abstenção & Mensuração Terapêutica' },
   { key: 'f', label: '(f) Resíduos MAD', shortTitle: 'Clinâmen Analítico & MAD' },
   { key: 'g', label: '(g) Shannon', shortTitle: 'Canal de Informação (Torre)' },
   { key: 'h', label: '(h) ATT & E-value', shortTitle: 'Limites Parciais ATT' },

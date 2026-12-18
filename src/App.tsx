@@ -11,6 +11,10 @@ import { ChapterRenderer } from './components/ChapterRenderer';
 import { BooksSection } from './components/BooksSection';
 import { LabsWorkspace, type LabKey } from './components/LabsWorkspace';
 import { AuditSection } from './components/AuditSection';
+import { PramanaSection, type PramanaTabKey } from './components/pramana/PramanaSection';
+import { type PramanaModuleKey } from './components/pramana/PramanaModulesWorkbench';
+import { ClinamenSection } from './components/clinamen/ClinamenSection';
+import { type ClinamenTabKey } from './data/clinamenData';
 import { GlossaryAndSearchModal } from './components/GlossaryAndSearchModal';
 import { EpistemicMeta } from './components/EpistemicMeta';
 import { CHAPTERS_DATA } from './data/chaptersData';
@@ -18,8 +22,13 @@ import { type BookOverview } from './data/booksData';
 import { READING_TRAIL } from './data/auditAndGlossaryData';
 import {
   serializeClaimsCsvExport,
+  serializeClinamenF01F12CsvExport,
+  serializeClinamenJsonExport,
+  serializeClinamenPart2CoverageCsvExport,
   serializeFullJsonExport,
   serializeFullMarkdownExport,
+  serializePramanaCoverageCsvExport,
+  serializePramanaJsonExport,
 } from './utils/exportAndSecurity';
 
 const TRAIL_STORAGE_KEY = 'lvcretivs_visited_trail_v1';
@@ -54,6 +63,12 @@ function mapHashToPrimarySection(hash: string): PrimarySectionKey {
   }
   if (hash.startsWith('#lab')) {
     return 'labs';
+  }
+  if (hash.startsWith('#clinamen')) {
+    return 'clinamen';
+  }
+  if (hash.startsWith('#pramana')) {
+    return 'pramana';
   }
   if (hash.startsWith('#auditoria')) {
     return 'auditoria';
@@ -92,9 +107,14 @@ export default function App() {
   );
   const [activeBook, setActiveBook] = useState<BookOverview['id']>('I');
   const [activeLab, setActiveLab] = useState<LabKey>('a');
+  const [pramanaTab, setPramanaTab] = useState<PramanaTabKey>('report');
+  const [pramanaModule, setPramanaModule] = useState<PramanaModuleKey>('R01');
+  const [clinamenTab, setClinamenTab] = useState<ClinamenTabKey>('overview');
+  const [clinamenVisited, setClinamenVisited] = useState<boolean>(false);
   const [visitedIds, setVisitedIds] = useState<string[]>(() => loadVisitedTrail());
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pramanaVisited, setPramanaVisited] = useState<boolean>(false);
 
   const chapterMap = useMemo(() => {
     const map = new Map(CHAPTERS_DATA.map((ch) => [ch.id, ch]));
@@ -121,7 +141,7 @@ export default function App() {
       setActiveHash(normalized);
       setMobileMenuOpen(false);
 
-      const labMatch = /^#lab-([a-k])$/.exec(normalized);
+      const labMatch = /^#lab-([a-k])(?:-[a-z0-9-]+)?$/.exec(normalized);
       if (labMatch) {
         setActiveLab(labMatch[1] as LabKey);
         markVisited('labs');
@@ -135,6 +155,73 @@ export default function App() {
         markVisited('cap-1');
       }
 
+      let scrollTargetId = labMatch
+        ? normalized === `#lab-${labMatch[1]}`
+          ? 'labs'
+          : normalized.slice(1)
+        : normalized.slice(1);
+      if (normalized.startsWith('#pramana')) {
+        if (normalized === '#pramana-metamatrix' || normalized === '#pramana-s12-table') {
+          setPramanaTab('metamatrix');
+          scrollTargetId = 'pramana';
+        } else if (normalized === '#pramana-modules') {
+          setPramanaTab('modules');
+          scrollTargetId = 'pramana';
+        } else if (normalized === '#pramana-workflow') {
+          setPramanaTab('workflow');
+          scrollTargetId = 'pramana';
+        } else if (
+          normalized === '#pramana-coverage' ||
+          normalized === '#pramana-appendices' ||
+          normalized === '#pramana-appendix-1' ||
+          normalized === '#pramana-appendix-2' ||
+          normalized === '#pramana-audit-14'
+        ) {
+          setPramanaTab('appendices');
+          scrollTargetId = 'pramana';
+        } else if (/^#pramana-s([1-9]|1[0-4])$/.test(normalized)) {
+          setPramanaTab('report');
+          scrollTargetId = normalized.slice(1);
+        } else {
+          scrollTargetId = 'pramana';
+        }
+      } else if (normalized.startsWith('#clinamen')) {
+        if (normalized === '#clinamen-terapeutica' || normalized.startsWith('#clinamen-ter-')) {
+          setClinamenTab('terapeutica');
+          scrollTargetId = normalized.slice(1);
+        } else if (normalized === '#clinamen-foundation') {
+          setClinamenTab('foundation');
+          scrollTargetId = 'clinamen';
+        } else if (normalized === '#clinamen-workflow') {
+          setClinamenTab('workflow');
+          scrollTargetId = 'clinamen';
+        } else if (normalized === '#clinamen-curve') {
+          setClinamenTab('curve');
+          scrollTargetId = 'clinamen';
+        } else if (normalized === '#clinamen-anomalies') {
+          setClinamenTab('anomalies');
+          scrollTargetId = 'clinamen';
+        } else if (normalized === '#clinamen-pics') {
+          setClinamenTab('pics');
+          scrollTargetId = 'clinamen';
+        } else if (normalized === '#clinamen-ablation') {
+          setClinamenTab('ablation');
+          scrollTargetId = 'clinamen';
+        } else if (
+          normalized === '#clinamen-coverage' ||
+          normalized === '#clinamen-f01-f12' ||
+          normalized === '#clinamen-part2-matrix' ||
+          /^#clinamen-p2-/.test(normalized) ||
+          /^#clinamen-ap-([1-9]|10)$/.test(normalized) ||
+          /^#clinamen-form-([1-9]|1[0-2])$/.test(normalized)
+        ) {
+          setClinamenTab('overview');
+          scrollTargetId = normalized.slice(1);
+        } else {
+          scrollTargetId = 'clinamen';
+        }
+      }
+
       const cleanId = normalized.slice(1);
       if (VALID_TRAIL_IDS.has(cleanId)) {
         markVisited(cleanId);
@@ -145,10 +232,25 @@ export default function App() {
       }
 
       window.requestAnimationFrame(() => {
-        const targetId = labMatch ? 'labs' : cleanId;
-        const el = document.getElementById(targetId);
+        const el = document.getElementById(scrollTargetId);
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else if (
+          normalized.startsWith('#pramana') ||
+          normalized.startsWith('#clinamen') ||
+          normalized.startsWith('#lab-')
+        ) {
+          window.setTimeout(() => {
+            const fallbackId = normalized.startsWith('#clinamen')
+              ? 'clinamen'
+              : normalized.startsWith('#pramana')
+                ? 'pramana'
+                : 'labs';
+            const deferredEl = document.getElementById(scrollTargetId) ?? document.getElementById(fallbackId);
+            if (deferredEl) {
+              deferredEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }, 60);
         }
       });
     },
@@ -206,6 +308,46 @@ export default function App() {
     triggerLocalDownload(
       'lvcretivs-claim-ledger-c01-c18.csv',
       serializeClaimsCsvExport(),
+      'text/csv;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportPramanaCoverageCsv = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-pramana-cobertura.csv',
+      serializePramanaCoverageCsvExport(),
+      'text/csv;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportPramanaJson = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-pramana-5-1-integral.json',
+      serializePramanaJsonExport(),
+      'application/json;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportClinamenJson = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-clinamen-formalizacao.json',
+      serializeClinamenJsonExport(),
+      'application/json;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportClinamenF01F12Csv = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-clinamen-matriz-f01-f12.csv',
+      serializeClinamenF01F12CsvExport(),
+      'text/csv;charset=utf-8'
+    );
+  }, []);
+
+  const handleExportClinamenPart2Csv = useCallback(() => {
+    triggerLocalDownload(
+      'lvcretivs-clinamen-parte2-matriz.csv',
+      serializeClinamenPart2CoverageCsvExport(),
       'text/csv;charset=utf-8'
     );
   }, []);
@@ -315,6 +457,20 @@ export default function App() {
               className="border border-[#d6d0c4] bg-white px-4 py-2 text-sm font-medium text-[#1c1917] transition-colors hover:border-[#1e3a5f] hover:text-[#1e3a5f] whitespace-nowrap shrink-0"
             >
               Abrir Laboratórios (a–k)
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToHash('#clinamen')}
+              className="border border-[#8c3b19] bg-white px-4 py-2 text-sm font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
+            >
+              Método Fenomenológico &amp; Anomalias (CLINAMEN)
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToHash('#pramana')}
+              className="border border-[#1e3a5f] bg-[#1e3a5f] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#162d4b] whitespace-nowrap shrink-0"
+            >
+              Área Técnica PRAMANA 5.1 (§§1–14 · R01–R15)
             </button>
             <button
               type="button"
@@ -458,6 +614,30 @@ export default function App() {
             onSelectLab={handleSelectLab}
             isVisited={visitedSet.has('labs')}
             onMarkVisited={markVisited}
+          />
+
+          <ClinamenSection
+            activeTab={clinamenTab}
+            activeHash={activeHash}
+            onSelectTab={setClinamenTab}
+            onNavigateHash={(hash) => navigateToHash(hash)}
+            onExportClinamenJson={handleExportClinamenJson}
+            onExportClinamenF01F12Csv={handleExportClinamenF01F12Csv}
+            onExportClinamenPart2Csv={handleExportClinamenPart2Csv}
+            isVisited={clinamenVisited}
+            onMarkVisited={() => setClinamenVisited(true)}
+          />
+
+          <PramanaSection
+            activeTab={pramanaTab}
+            onSelectTab={setPramanaTab}
+            activeModule={pramanaModule}
+            onSelectModule={setPramanaModule}
+            onNavigateHash={(hash) => navigateToHash(hash)}
+            onExportPramanaCoverageCsv={handleExportPramanaCoverageCsv}
+            onExportPramanaJson={handleExportPramanaJson}
+            isVisited={pramanaVisited}
+            onMarkVisited={() => setPramanaVisited(true)}
           />
 
           <AuditSection

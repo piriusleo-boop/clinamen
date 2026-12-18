@@ -1,6 +1,13 @@
 import { Search, Menu, X } from 'lucide-react';
 
-export type PrimarySectionKey = 'fundamentos' | 'metodo' | 'inferencia' | 'labs' | 'auditoria';
+export type PrimarySectionKey =
+  | 'fundamentos'
+  | 'metodo'
+  | 'inferencia'
+  | 'labs'
+  | 'clinamen'
+  | 'pramana'
+  | 'auditoria';
 
 interface TopBarProps {
   activeSection: PrimarySectionKey;
@@ -15,6 +22,8 @@ const NAV_ITEMS: { key: PrimarySectionKey; label: string; hash: string }[] = [
   { key: 'metodo', label: 'Método', hash: '#cap-2' },
   { key: 'inferencia', label: 'Inferência', hash: '#cap-4' },
   { key: 'labs', label: 'Laboratórios', hash: '#labs' },
+  { key: 'clinamen', label: 'Clinamen', hash: '#clinamen' },
+  { key: 'pramana', label: 'PRAMANA 5.1', hash: '#pramana' },
   { key: 'auditoria', label: 'Auditoria', hash: '#auditoria' },
 ];
 
@@ -46,7 +55,7 @@ export function TopBar({
         </a>
 
         {/* Zona 2: Navegação Desktop (linha única, concisa) */}
-        <nav aria-label="Navegação principal" className="hidden items-center gap-6 md:flex">
+        <nav aria-label="Navegação principal" className="hidden items-center gap-4 lg:gap-6 md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.key;
             return (

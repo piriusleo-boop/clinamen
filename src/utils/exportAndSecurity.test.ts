@@ -6,6 +6,10 @@ import {
   serializeFullJsonExport,
   serializeFullMarkdownExport,
   serializeClaimsCsvExport,
+  serializePramanaCoverageCsvExport,
+  serializePramanaJsonExport,
+  serializeClinamenJsonExport,
+  serializeClinamenF01F12CsvExport,
   sanitizeUrl,
   escapeHtmlText,
 } from './exportAndSecurity.ts';
@@ -74,4 +78,65 @@ test('Segurança XSS e sanitização de URLs/HTML e KaTeX trust:false bloqueiam 
   });
   assert.equal(/href\s*=\s*["']?\s*javascript:/i.test(katexHtml), false);
   assert.equal(/<a\b/i.test(katexHtml), false);
+});
+
+test('Exportação PRAMANA 5.1 (JSON e CSV Cobertura) preserva fail-closed e 219 registros sem vazar A01', () => {
+  const csv = serializePramanaCoverageCsvExport();
+  const lines = csv.split('\n');
+  assert.ok(lines.length >= 18);
+  assert.ok(lines[0].includes('Requisito'));
+  assert.ok(lines.some((l) => l.includes('REL-PRAMANA-5.1')));
+
+  const json = serializePramanaJsonExport();
+  const parsed = JSON.parse(json) as {
+    manifest: { sha256: string; releaseAllowedGlobal: boolean; coverageStatus: string };
+    sections: unknown[];
+    accessRecordsCount: number;
+  };
+  assert.equal(parsed.manifest.sha256, '7971e11cdd8cd124f75d746bf0905b97388b9a0c58c4fa64573cfbe13ceac2d5');
+  assert.equal(parsed.manifest.releaseAllowedGlobal, false);
+  assert.equal(parsed.manifest.coverageStatus, 'COBERTURA_PARCIAL');
+  assert.equal(parsed.sections.length, 14);
+  assert.equal(parsed.accessRecordsCount, 219);
+});
+
+test('Exportação CLINAMEN JSON, CSV F01–F12 e resumo integral preservam Formalização (§§1–12), 412 URLs e travas fail-closed', () => {
+  const full = JSON.parse(serializeFullJsonExport(['cap-0'])) as ReturnType<typeof buildFullExportPayload>;
+  assert.equal(full.clinamenSummary.appendixSectionsCount, 10);
+  assert.equal(full.clinamenSummary.coverageMatrix.length, 9);
+  assert.equal(full.clinamenSummary.issueCodes.length, 3);
+  assert.equal(full.clinamenSummary.formalizationSectionsCount, 12);
+  assert.equal(full.clinamenSummary.f01F12Matrix.length, 12);
+  assert.equal(full.clinamenSummary.formalizationExtractedUrlsCount, 412);
+
+  const md = serializeFullMarkdownExport(['cap-0']);
+  assert.ok(md.includes('## 8. Módulo CLINAMEN'));
+  assert.ok(md.includes('COV-09'));
+
+  const fCsv = serializeClinamenF01F12CsvExport();
+  const fLines = fCsv.split('\n');
+  assert.equal(fLines.length, 13); // 1 header + F01..F12
+  assert.ok(fLines[0].includes('Cobertura_Documental'));
+  assert.ok(fLines.some((l) => l.startsWith('F12,')));
+
+  const clinamenJson = JSON.parse(serializeClinamenJsonExport()) as {
+    submission_ready: boolean;
+    release_allowed: boolean;
+    human_review_required: boolean;
+    appendixASections: unknown[];
+    coverageMatrix: unknown[];
+    formalizationSections1To12: unknown[];
+    f01ToF12Matrix: unknown[];
+    formalizationHistoricalProvenance: { extractedUrlsCount: number };
+    issueCodes: unknown[];
+  };
+  assert.equal(clinamenJson.submission_ready, false);
+  assert.equal(clinamenJson.release_allowed, false);
+  assert.equal(clinamenJson.human_review_required, true);
+  assert.equal(clinamenJson.appendixASections.length, 10);
+  assert.equal(clinamenJson.coverageMatrix.length, 9);
+  assert.equal(clinamenJson.formalizationSections1To12.length, 12);
+  assert.equal(clinamenJson.f01ToF12Matrix.length, 12);
+  assert.equal(clinamenJson.formalizationHistoricalProvenance.extractedUrlsCount, 412);
+  assert.equal(clinamenJson.issueCodes.length, 3);
 });
