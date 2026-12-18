@@ -25,6 +25,11 @@ import {
   evaluateComparativeCurve11,
 } from '../../math/clinamenConsolidationMath';
 import type { EpistemicState } from '../../math/causalDagAndGate';
+import {
+  formatEpistemicLabel,
+  formatProvenanceLabel,
+  formatScientificErrorMessage,
+} from '../../utils/scientificPresentation';
 import { MathFormula } from '../MathFormula';
 
 interface ClinamenCurveAndDimensionsProps {
@@ -587,16 +592,16 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                                 {(cVal * 100).toFixed(2)}%
                               </td>
                               <td className="px-2.5 py-1.5 text-right font-mono">
-                                {pt.fpr === null ? 'INDEFINIDO' : `${(pt.fpr * 100).toFixed(1)}%`}
+                                {pt.fpr === null ? 'Indefinido' : `${(pt.fpr * 100).toFixed(1)}%`}
                               </td>
                               <td className="px-2.5 py-1.5 text-right font-mono">
-                                {pt.fnr === null ? 'INDEFINIDO' : `${(pt.fnr * 100).toFixed(1)}%`}
+                                {pt.fnr === null ? 'Indefinido' : `${(pt.fnr * 100).toFixed(1)}%`}
                               </td>
                               <td className="px-2.5 py-1.5 text-right font-mono">
-                                {pt.precision === null ? 'INDEFINIDO' : `${(pt.precision * 100).toFixed(1)}%`}
+                                {pt.precision === null ? 'Indefinido' : `${(pt.precision * 100).toFixed(1)}%`}
                               </td>
                               <td className="px-2.5 py-1.5 text-right font-mono">
-                                {pt.recall === null ? 'INDEFINIDO' : `${(pt.recall * 100).toFixed(1)}%`}
+                                {pt.recall === null ? 'Indefinido' : `${(pt.recall * 100).toFixed(1)}%`}
                               </td>
                             </tr>
                           );
@@ -615,7 +620,7 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border border-[#8c3b19]/30 bg-[#fef2f2]/60 px-4 py-3 text-xs text-[#8c3b19]">
               <div>
-                <strong>Denominadores nulos mantidos como INDEFINIDO (§5):</strong> Uma matriz única gera um ponto fixo. Quando VN = FP = 0, erro total e FNR são calculados enquanto FPR, especificidade e erro balanceado permanecem INDEFINIDO.
+                <strong>Denominadores nulos mantidos como indefinidos (§5):</strong> Uma matriz única gera um ponto fixo. Quando VN = FP = 0, erro total e FNR são calculados enquanto FPR, especificidade e erro balanceado permanecem indefinidos.
               </div>
               <button
                 type="button"
@@ -665,31 +670,31 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
                   <div className="border border-[#e2ddd3] bg-white p-3">
                     <div className="font-mono text-[10px] text-[#57534e]">FPR = FP/(FP+VN)</div>
                     <div className="mt-1 font-mono text-base font-semibold text-[#1e3a5f]">
-                      {fixedMatrixResult.value.fpr === null ? 'INDEFINIDO' : `${(fixedMatrixResult.value.fpr * 100).toFixed(2)}%`}
+                      {fixedMatrixResult.value.fpr === null ? 'Indefinido' : `${(fixedMatrixResult.value.fpr * 100).toFixed(2)}%`}
                     </div>
                   </div>
                   <div className="border border-[#e2ddd3] bg-white p-3">
                     <div className="font-mono text-[10px] text-[#57534e]">FNR = FN/(FN+VP)</div>
                     <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
-                      {fixedMatrixResult.value.fnr === null ? 'INDEFINIDO' : `${(fixedMatrixResult.value.fnr * 100).toFixed(2)}%`}
+                      {fixedMatrixResult.value.fnr === null ? 'Indefinido' : `${(fixedMatrixResult.value.fnr * 100).toFixed(2)}%`}
                     </div>
                   </div>
                   <div className="border border-[#e2ddd3] bg-white p-3">
-                    <div className="font-mono text-[10px] text-[#57534e]">RECALL</div>
+                    <div className="font-mono text-[10px] text-[#57534e]">SENSIBILIDADE</div>
                     <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
-                      {fixedMatrixResult.value.recall === null ? 'INDEFINIDO' : `${(fixedMatrixResult.value.recall * 100).toFixed(2)}%`}
+                      {fixedMatrixResult.value.recall === null ? 'Indefinido' : `${(fixedMatrixResult.value.recall * 100).toFixed(2)}%`}
                     </div>
                   </div>
                   <div className="border border-[#e2ddd3] bg-white p-3">
                     <div className="font-mono text-[10px] text-[#57534e]">ESPECIFICIDADE</div>
                     <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
-                      {fixedMatrixResult.value.specificity === null ? 'INDEFINIDO' : `${(fixedMatrixResult.value.specificity * 100).toFixed(2)}%`}
+                      {fixedMatrixResult.value.specificity === null ? 'Indefinido' : `${(fixedMatrixResult.value.specificity * 100).toFixed(2)}%`}
                     </div>
                   </div>
                   <div className="border border-[#e2ddd3] bg-white p-3">
                     <div className="font-mono text-[10px] text-[#57534e]">ERRO BALANCEADO</div>
                     <div className="mt-1 font-mono text-base font-semibold text-[#1c1917]">
-                      {fixedMatrixResult.value.balancedError === null ? 'INDEFINIDO' : `${(fixedMatrixResult.value.balancedError * 100).toFixed(2)}%`}
+                      {fixedMatrixResult.value.balancedError === null ? 'Indefinido' : `${(fixedMatrixResult.value.balancedError * 100).toFixed(2)}%`}
                     </div>
                   </div>
                 </div>
@@ -709,9 +714,9 @@ export function ClinamenCurveAndDimensions({ onNavigateHash }: ClinamenCurveAndD
             <div className="grid gap-5 lg:grid-cols-12">
               <div className="min-w-0 lg:col-span-6 space-y-3 text-xs">
                 <div className="border border-[#8c3b19]/40 bg-[#fef2f2] px-3 py-2 text-[#8c3b19]">
-                  <strong>F06 · MODELO SINTÉTICO ILUSTRATIVO (Formalização §6):</strong>{' '}
+                  <strong>Modelo didático ilustrativo (§6):</strong>{' '}
                   Não é ajuste empírico. Regra de Bayes{' '}
-                  <code className="font-mono">p ≥ w_FP / (w_FP + w_FN)</code> aplica-se a posteriores calibradas e não deve ser confundida com <code className="font-mono">τ*</code> do escore sintético.
+                  <code className="font-mono">p ≥ w_FP / (w_FP + w_FN)</code> aplica-se a posteriores calibradas e não deve ser confundida com <code className="font-mono">τ*</code> do modelo didático.
                 </div>
 
                 <MathFormula
@@ -785,7 +790,7 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                           {quadraticEval.value.optimumNote}
                         </div>
                         <div className="font-mono text-[11px] text-[#57534e]">
-                          Limiar Bayes p*: {quadraticEval.value.bayesPosteriorThreshold === null ? 'INDEFINIDO (custos zero)' : quadraticEval.value.bayesPosteriorThreshold.toFixed(4)}
+                          Limiar de Bayes p*: {quadraticEval.value.bayesPosteriorThreshold === null ? 'Indefinido (custos iguais a zero)' : quadraticEval.value.bayesPosteriorThreshold.toFixed(4)}
                         </div>
                       </div>
                     </div>
@@ -927,7 +932,7 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
               <div className="border border-[#e2ddd3] bg-white p-2.5 font-mono tabular-nums space-y-1 text-[11px]">
                 <div>Cobertura Q = <strong>{(abstentionEval.value.coverageQ * 100).toFixed(2)}%</strong></div>
                 <div className="font-semibold text-[#8c3b19]">
-                  Erro seletivo = {abstentionEval.value.selectiveError === null ? 'INDEFINIDO' : `${(abstentionEval.value.selectiveError * 100).toFixed(2)}%`}
+                  Erro seletivo = {abstentionEval.value.selectiveError === null ? 'Indefinido' : `${(abstentionEval.value.selectiveError * 100).toFixed(2)}%`}
                 </div>
                 <p className="font-sans text-[#57534e]">{abstentionEval.value.statusNote}</p>
               </div>
@@ -940,17 +945,17 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
       <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
-              F07 · Vetor Multidimensional das 8 Dimensões da Confusão
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+              Vetor multidimensional das oito dimensões da confusão
             </span>
             <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
-              Preservação do Vetor sem Zerar Desconhecidos nem Somar Unidades Incompatíveis
+              Preservação das oito dimensões sem preencher valores ausentes por zero nem somar unidades incompatíveis
             </h4>
           </div>
-          <div className="flex flex-wrap items-center gap-3 font-mono text-xs">
+          <div className="flex flex-wrap items-center gap-3 text-xs">
             <label className="inline-flex items-center gap-1.5">
               <input type="checkbox" checked={contractDeclared} onChange={(e) => setContractDeclared(e.target.checked)} />
-              <span>Contrato declarado</span>
+              <span>Critério de agregação declarado</span>
             </label>
             <label className="inline-flex items-center gap-1.5">
               <input type="checkbox" checked={contractNormalized} disabled={!contractDeclared} onChange={(e) => setContractNormalized(e.target.checked)} />
@@ -962,12 +967,12 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
         <div className="overflow-x-auto border border-[#e2ddd3]">
           <table className="w-full min-w-[820px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono uppercase text-[#1c1917]">
+              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
                 <th className="px-3 py-2">Dimensão</th>
-                <th className="px-3 py-2">Medida (vazio = NULL)</th>
+                <th className="px-3 py-2">Medida (vazio = ausente)</th>
                 <th className="px-3 py-2">Peso</th>
-                <th className="px-3 py-2">Unidade / Evidência</th>
-                <th className="px-3 py-2">Estado</th>
+                <th className="px-3 py-2">Unidade e evidência</th>
+                <th className="px-3 py-2">Classificação epistêmica</th>
                 <th className="px-3 py-2">Limitação</th>
               </tr>
             </thead>
@@ -979,10 +984,10 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                     <input
                       type="number"
                       step="0.01"
-                      placeholder="NULL (desconhecido)"
+                      placeholder="Ausente"
                       value={d.measure === null ? '' : String(d.measure)}
                       onChange={(e) => updateDimensionMeasure(d.id, e.target.value)}
-                      className="w-36 border border-[#d6d0c4] bg-[#fbf9f5] px-2 py-1 font-mono text-xs tabular-nums"
+                      className="w-36 border border-[#d6d0c4] bg-[#fbf9f5] px-2 py-1 text-xs tabular-nums"
                     />
                   </td>
                   <td className="px-3 py-2 align-top">
@@ -993,14 +998,14 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                       max={1}
                       value={weights[d.id]}
                       onChange={(e) => setWeights((prev) => ({ ...prev, [d.id]: Number(e.target.value) }))}
-                      className="w-20 border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-xs tabular-nums"
+                      className="w-20 border border-[#d6d0c4] bg-white px-2 py-1 text-xs tabular-nums"
                     />
                   </td>
                   <td className="px-3 py-2 align-top text-[#292524]">
-                    <div className="font-mono text-[11px] text-[#57534e]">{d.unit}</div>
+                    <div className="text-[11px] font-medium text-[#57534e]">{d.unit}</div>
                     <div className="mt-0.5">{d.evidence}</div>
                   </td>
-                  <td className="px-3 py-2 align-top font-mono text-[11px] whitespace-nowrap">
+                  <td className="px-3 py-2 align-top text-[11px] whitespace-nowrap">
                     <span
                       className={
                         d.epistemicState === 'CALCULADO'
@@ -1010,7 +1015,7 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                             : 'text-[#8c3b19] font-semibold'
                       }
                     >
-                      {d.epistemicState}
+                      {formatEpistemicLabel(d.epistemicState)}
                     </span>
                   </td>
                   <td className="px-3 py-2 align-top text-[#57534e]">{d.limitation}</td>
@@ -1021,7 +1026,9 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
         </div>
 
         {!vector8Eval.ok ? (
-          <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-xs text-[#b91c1c]">{vector8Eval.reason}</div>
+          <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-xs text-[#b91c1c]">
+            {formatScientificErrorMessage(vector8Eval.reason)}
+          </div>
         ) : (
           <div
             className={`border p-4 text-xs flex flex-wrap items-center justify-between gap-3 ${
@@ -1037,14 +1044,20 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                 <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#8c3b19]" aria-hidden="true" />
               )}
               <div>
-                <div className="font-mono font-semibold">
-                  {vector8Eval.value.aggregationStatus} · Dimensões medidas: {vector8Eval.value.verifiedCount}/8
+                <div className="font-semibold">
+                  {vector8Eval.value.aggregationStatus === 'AGREGADO_SOB_CONTRATO'
+                    ? 'Agregação calculada sob critérios explícitos'
+                    : 'Agregação não autorizada com dimensões ausentes ou escalas incompatíveis'}{' '}
+                  · Dimensões medidas: {vector8Eval.value.verifiedCount}/8
                 </div>
                 <p className="mt-1">{vector8Eval.value.aggregationMessage}</p>
               </div>
             </div>
-            <div className="font-mono text-sm font-semibold tabular-nums">
-              Agregado: {vector8Eval.value.aggregateScore === null ? 'BLOQUEADO / NULL' : vector8Eval.value.aggregateScore.toFixed(4)}
+            <div className="text-sm font-semibold tabular-nums">
+              Índice agregado:{' '}
+              {vector8Eval.value.aggregateScore === null
+                ? 'Indisponível (critérios não atendidos)'
+                : vector8Eval.value.aggregateScore.toFixed(4)}
             </div>
           </div>
         )}
@@ -1128,32 +1141,32 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
           <div className="grid gap-4 lg:grid-cols-12 text-xs">
             <div className="min-w-0 lg:col-span-6 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono font-semibold text-[#1c1917]">Gráfico Comparativo (SINTÉTICO — 11 Pontos)</span>
-                <span className="border border-[#8c3b19] bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#8c3b19]">
-                  {curve11Eval.value.provenance}
+                <span className="font-semibold text-[#1c1917]">Gráfico comparativo (modelo didático de 11 pontos)</span>
+                <span className="border border-[#8c3b19] bg-white px-2 py-0.5 text-[11px] font-semibold text-[#8c3b19]">
+                  {formatProvenanceLabel('SINTÉTICO')}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
-                <span className="text-[#8c3b19] font-semibold">― C₀ Convencional (mín 24,4%)</span>
-                <span className="text-[#1e3a5f] font-semibold">-- C₁ Ajustada (mín 13,0%)</span>
+              <div className="flex flex-wrap items-center gap-4 text-xs">
+                <span className="text-[#8c3b19] font-semibold">― Curva convencional C₀ (mínimo 24,4%)</span>
+                <span className="text-[#1e3a5f] font-semibold">-- Curva ajustada C₁ (mínimo 13,0%)</span>
               </div>
               <svg
                 viewBox="0 0 440 215"
                 role="img"
-                aria-label="Curvas comparativas sintéticas de 11 pontos: convencional C0 versus ajustada C1"
+                aria-label="Curvas comparativas didáticas de 11 pontos: convencional C0 versus ajustada C1"
                 className="w-full border border-[#e2ddd3] bg-white"
               >
-                <line x1="48" y1="20" x2="48" y2="180" stroke="#d6d0c4" strokeWidth="1" />
-                <line x1="48" y1="180" x2="415" y2="180" stroke="#d6d0c4" strokeWidth="1" />
-                <text x="235" y="108" textAnchor="middle" fill="#ebe7df" fontSize="22" fontWeight="bold" fontFamily="monospace">
-                  EXEMPLO SINTÉTICO
+                <line x1="54" y1="20" x2="54" y2="180" stroke="#d6d0c4" strokeWidth="1" />
+                <line x1="54" y1="180" x2="415" y2="180" stroke="#d6d0c4" strokeWidth="1" />
+                <text x="16" y="102" textAnchor="middle" transform="rotate(-90 16 102)" fontSize="9" fill="#57534e">
+                  Taxa de confusão C(τ) (%)
                 </text>
                 {[0, 20, 40, 60].map((pct) => {
                   const yPos = 180 - (pct / 65) * 155;
                   return (
                     <g key={pct}>
-                      <line x1="44" y1={yPos} x2="415" y2={yPos} stroke="#f3efe7" strokeWidth="1" />
-                      <text x="40" y={yPos + 4} textAnchor="end" fontSize="9" fill="#57534e" fontFamily="monospace">
+                      <line x1="50" y1={yPos} x2="415" y2={yPos} stroke="#f3efe7" strokeWidth="1" />
+                      <text x="46" y={yPos + 4} textAnchor="end" fontSize="9" fill="#57534e">
                         {pct}%
                       </text>
                     </g>
@@ -1164,7 +1177,7 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                   stroke="#8c3b19"
                   strokeWidth="2.5"
                   points={curve11Eval.value.points
-                    .map((p) => `${48 + p.tau * 355},${180 - (p.c0ConventionalPct / 65) * 155}`)
+                    .map((p) => `${54 + p.tau * 348},${180 - (p.c0ConventionalPct / 65) * 155}`)
                     .join(' ')}
                 />
                 <polyline
@@ -1173,24 +1186,24 @@ C'(\tau) &= 2\tau - 0{,}84, \qquad C''(\tau) = 2 > 0
                   strokeWidth="2.5"
                   strokeDasharray="5 3"
                   points={curve11Eval.value.points
-                    .map((p) => `${48 + p.tau * 355},${180 - (p.c1AdjustedPct / 65) * 155}`)
+                    .map((p) => `${54 + p.tau * 348},${180 - (p.c1AdjustedPct / 65) * 155}`)
                     .join(' ')}
                 />
                 {curve11Eval.value.points.map((p) => (
                   <g key={p.tau}>
-                    <circle cx={48 + p.tau * 355} cy={180 - (p.c0ConventionalPct / 65) * 155} r="3" fill="#8c3b19" />
-                    <circle cx={48 + p.tau * 355} cy={180 - (p.c1AdjustedPct / 65) * 155} r="3" fill="#1e3a5f" />
+                    <circle cx={54 + p.tau * 348} cy={180 - (p.c0ConventionalPct / 65) * 155} r="3" fill="#8c3b19" />
+                    <circle cx={54 + p.tau * 348} cy={180 - (p.c1AdjustedPct / 65) * 155} r="3" fill="#1e3a5f" />
                   </g>
                 ))}
-                <text x="230" y="202" textAnchor="middle" fontSize="10" fill="#57534e" fontFamily="monospace">Limiar τ ∈ [0,0 ; 1,0]</text>
+                <text x="235" y="202" textAnchor="middle" fontSize="10" fill="#57534e">Limiar de decisão τ ∈ [0,0 ; 1,0]</text>
               </svg>
               <p className="text-[11px] text-[#8c3b19]">{curve11Eval.value.causalDisclaimer}</p>
             </div>
 
             <div className="min-w-0 lg:col-span-6 overflow-x-auto border border-[#e2ddd3]">
               <table className="w-full border-collapse text-right font-mono text-[11px] tabular-nums">
-                <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-semibold text-[#1c1917]">
-                  Tabela de 11 Pontos (Parte II §8 · SINTÉTICO: τ = 0,0 a 1,0)
+                <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left text-xs font-semibold text-[#1c1917]">
+                  Tabela de 11 pontos (modelo didático: τ = 0,0 a 1,0)
                 </caption>
                 <thead>
                   <tr className="border-b border-[#e2ddd3] text-[#57534e]">

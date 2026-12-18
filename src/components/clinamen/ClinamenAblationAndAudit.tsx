@@ -34,6 +34,11 @@ import {
 } from '../../data/clinamenConsolidationData';
 import { evaluateSimulatedCausalRecovery } from '../../math/clinamenConsolidationMath';
 import { sanitizeUrl } from '../../utils/exportAndSecurity';
+import {
+  formatEpistemicLabel,
+  formatIssueCodeLabel,
+  formatScientificErrorMessage,
+} from '../../utils/scientificPresentation';
 import { MathFormula } from '../MathFormula';
 
 const DEFAULT_VAL_SCORES = [
@@ -244,30 +249,30 @@ export function ClinamenAblationAndAudit() {
 
   return (
     <div className="space-y-6">
-      {/* 0. Parte II §11 — Bancada M0–M6 & Recuperação Causal Simulada Separada */}
+      {/* 0. Avaliação comparativa progressiva M0–M6 e recuperação causal simulada */}
       <div className="border border-[#e2ddd3] bg-white p-5 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-              Parte II §§11–12 · Bancada M0–M6 &amp; Recuperação Causal Simulada (Estritamente Separada)
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+              Avaliação comparativa progressiva (M0 a M6) e simulação causal controlada
             </span>
             <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
-              Escalonamento Progressivo M0–M6 (NÃO_PROCESSADO sem base real) e Teste em Mecanismo Simulado
+              Avaliação da contribuição de cada componente e teste em mecanismo simulado
             </h3>
           </div>
-          <span className="border border-[#8c3b19] bg-[#fef2f2] px-3 py-1 font-mono text-xs font-semibold text-[#8c3b19]">
-            M0–M6: NÃO_PROCESSADO
+          <span className="border border-[#8c3b19] bg-[#fef2f2] px-3 py-1 text-xs font-semibold text-[#8c3b19]">
+            {formatEpistemicLabel('NÃO_PROCESSADO')} em dados reais
           </span>
         </div>
 
         <div className="overflow-x-auto border border-[#e2ddd3]">
           <table className="w-full min-w-[740px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono uppercase text-[#1c1917]">
-                <th className="px-3 py-2">Camada / Nível</th>
-                <th className="px-3 py-2">Componentes Ativos</th>
-                <th className="px-3 py-2">Efeito Isolado na Comparação</th>
-                <th className="px-3 py-2">Status Empírico</th>
+              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
+                <th className="px-3 py-2">Camada ou nível</th>
+                <th className="px-3 py-2">Componentes ativos</th>
+                <th className="px-3 py-2">Efeito isolado na comparação</th>
+                <th className="px-3 py-2">Situação empírica</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2ddd3] bg-white">
@@ -276,7 +281,7 @@ export function ClinamenAblationAndAudit() {
                   <td className="px-3 py-2 font-semibold text-[#1c1917] whitespace-nowrap">{tier.name}</td>
                   <td className="px-3 py-2 text-[#292524]">{tier.activeLayers}</td>
                   <td className="px-3 py-2 text-[#57534e]">{tier.isolatesEffect}</td>
-                  <td className="px-3 py-2 font-mono font-semibold text-[#8c3b19] whitespace-nowrap">{tier.status}</td>
+                  <td className="px-3 py-2 font-semibold text-[#8c3b19] whitespace-nowrap">{formatEpistemicLabel(tier.status)}</td>
                 </tr>
               ))}
             </tbody>
@@ -319,30 +324,30 @@ export function ClinamenAblationAndAudit() {
           )}
         </div>
       </div>
-      {/* 1. Protocolo de Ablação (F08 & Apêndice A §9) */}
+      {/* 1. Protocolo de avaliação da contribuição de cada componente */}
       <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-              F08 · Formalização §8 · Protocolo de Ablação, Anti-Vazamento &amp; Refutação
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+              Protocolo comparativo · Proteção contra uso indevido de informações e critério de refutação
             </span>
             <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
-              Comparação Estrutural A0–A3 e Bloqueio Fail-Closed Sem Base Independente
+              Comparação estrutural entre configurações (A0 a A3) sem concluir sem base independente
             </h3>
           </div>
-          <span className="border border-[#8c3b19] bg-[#fef2f2] px-3 py-1 font-mono text-xs font-semibold text-[#8c3b19]">
-            {protocolVerdict.operationalStatus}
+          <span className="border border-[#8c3b19] bg-[#fef2f2] px-3 py-1 text-xs font-semibold text-[#8c3b19]">
+            {formatEpistemicLabel(protocolVerdict.operationalStatus)}
           </span>
         </div>
 
         <div className="overflow-x-auto border border-[#e2ddd3]">
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono uppercase text-[#1c1917]">
+              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
                 <th className="px-3 py-2">Configuração</th>
-                <th className="px-3 py-2">Componentes Ativos</th>
-                <th className="px-3 py-2">O que Isola na Ablação</th>
-                <th className="px-3 py-2">Status Nesta Execução</th>
+                <th className="px-3 py-2">Componentes ativos</th>
+                <th className="px-3 py-2">Contribuição avaliada</th>
+                <th className="px-3 py-2">Situação atual</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2ddd3] bg-white">
@@ -351,8 +356,8 @@ export function ClinamenAblationAndAudit() {
                   <td className="px-3 py-2 font-semibold text-[#1c1917]">{cfg.name}</td>
                   <td className="px-3 py-2 text-[#292524]">{cfg.activeComponents.join(' + ')}</td>
                   <td className="px-3 py-2 text-[#57534e]">{cfg.isolates}</td>
-                  <td className="px-3 py-2 font-mono font-semibold text-[#8c3b19] whitespace-nowrap">
-                    {cfg.status} (Proposta)
+                  <td className="px-3 py-2 font-semibold text-[#8c3b19] whitespace-nowrap">
+                    {formatEpistemicLabel(cfg.status)}
                   </td>
                 </tr>
               ))}
@@ -362,37 +367,37 @@ export function ClinamenAblationAndAudit() {
 
         <div className="grid gap-3 md:grid-cols-3 text-xs border border-[#e2ddd3] bg-[#fbf9f5] p-4">
           <label className="block">
-            <span className="font-mono text-[11px] font-semibold text-[#57534e]">Baseline</span>
+            <span className="text-xs font-semibold text-[#57534e]">Método de referência</span>
             <input type="text" value={protocolCfg.baselineName} onChange={(e) => setProtocolCfg((p) => ({ ...p, baselineName: e.target.value }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5" />
           </label>
           <label className="block">
-            <span className="font-mono text-[11px] font-semibold text-[#57534e]">Referência de Origem</span>
+            <span className="text-xs font-semibold text-[#57534e]">Referência de origem</span>
             <input type="text" value={protocolCfg.originReference} onChange={(e) => setProtocolCfg((p) => ({ ...p, originReference: e.target.value }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5" />
           </label>
           <label className="block">
-            <span className="font-mono text-[11px] font-semibold text-[#57534e]">Validação Externa</span>
+            <span className="text-xs font-semibold text-[#57534e]">Validação externa</span>
             <input type="text" value={protocolCfg.externalSetName} onChange={(e) => setProtocolCfg((p) => ({ ...p, externalSetName: e.target.value }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5" />
           </label>
           <label className="block">
-            <span className="font-mono text-[11px] font-semibold text-[#57534e]">Fim do Treino</span>
-            <input type="date" value={protocolCfg.trainEndDate} onChange={(e) => setProtocolCfg((p) => ({ ...p, trainEndDate: e.target.value }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono" />
+            <span className="text-xs font-semibold text-[#57534e]">Fim do período de ajuste</span>
+            <input type="date" value={protocolCfg.trainEndDate} onChange={(e) => setProtocolCfg((p) => ({ ...p, trainEndDate: e.target.value }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5" />
           </label>
           <label className="block">
-            <span className="font-mono text-[11px] font-semibold text-[#57534e]">Início do Teste Temporal</span>
-            <input type="date" value={protocolCfg.testStartDate} onChange={(e) => setProtocolCfg((p) => ({ ...p, testStartDate: e.target.value }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono" />
+            <span className="text-xs font-semibold text-[#57534e]">Início do período de avaliação</span>
+            <input type="date" value={protocolCfg.testStartDate} onChange={(e) => setProtocolCfg((p) => ({ ...p, testStartDate: e.target.value }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5" />
           </label>
           <label className="block">
-            <span className="font-mono text-[11px] font-semibold text-[#57534e]">Margem Pré-Especificada de Benefício</span>
-            <input type="number" step="0.01" value={protocolCfg.prespecifiedBenefitMargin} onChange={(e) => setProtocolCfg((p) => ({ ...p, prespecifiedBenefitMargin: Number(e.target.value) }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono" />
+            <span className="text-xs font-semibold text-[#57534e]">Margem mínima de benefício</span>
+            <input type="number" step="0.01" value={protocolCfg.prespecifiedBenefitMargin} onChange={(e) => setProtocolCfg((p) => ({ ...p, prespecifiedBenefitMargin: Number(e.target.value) }))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1.5 tabular-nums" />
           </label>
         </div>
 
         <div className="border border-[#8c3b19]/30 bg-[#fef2f2]/70 p-4 text-xs space-y-1.5">
-          <div className="flex items-center gap-2 font-mono font-semibold text-[#8c3b19]">
+          <div className="flex items-center gap-2 font-semibold text-[#8c3b19]">
             <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>
-              Estado do Protocolo: {protocolVerdict.operationalStatus} · Anti-vazamento temporal:{' '}
-              {protocolVerdict.leakageCheckPassed ? 'Íntegro' : 'VIOLADO'}
+              Situação do protocolo: {formatEpistemicLabel(protocolVerdict.operationalStatus)} · Separação temporal:{' '}
+              {protocolVerdict.leakageCheckPassed ? 'Íntegra' : 'Violada'}
             </span>
           </div>
           <p className="text-[#1c1917]">{protocolVerdict.falsifierRule}</p>
@@ -404,21 +409,21 @@ export function ClinamenAblationAndAudit() {
         </div>
       </div>
 
-      {/* 2. F08 — Bancada Operacional: Checagem de Vazamento, AUROC/AUPRC/Brier e Bootstrap Pareado */}
+      {/* 2. Ambiente de validação estatística: separação de amostras, AUROC/AUPRC/Brier e reamostragem pareada */}
       <div className="border border-[#e2ddd3] bg-white p-5 space-y-5">
         <div className="border-b border-[#e2ddd3] pb-3">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
-            F08 · Formalização §8 · Bancada de Validação Operacional
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+            Ambiente de validação estatística
           </span>
           <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
-            Detecção de Vazamento (Pessoa/Instituição/Tempo), AUROC / AUPRC / Brier e Bootstrap Pareado
+            Verificação de uso indevido de informações, métricas probabilísticas (AUROC, AUPRC, Brier) e reamostragem estatística pareada
           </h4>
         </div>
 
-        {/* Checador de vazamento */}
+        {/* Verificador de sobreposição entre partições */}
         <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono font-semibold text-[#1c1917]">1. Checador de Vazamento na Partição</span>
+            <span className="font-semibold text-[#1c1917]">1. Verificador de sobreposição entre amostras de ajuste e avaliação</span>
             <div className="flex flex-wrap gap-1.5">
               <button
                 type="button"
@@ -512,28 +517,28 @@ export function ClinamenAblationAndAudit() {
                 </div>
                 <div>
                   <span className="text-[10px] text-[#57534e] block">AUROC</span>
-                  <strong className="text-sm">{valMetricsEval.value.auroc === null ? 'INDEFINIDO' : valMetricsEval.value.auroc.toFixed(6)}</strong>
+                  <strong className="text-sm">{valMetricsEval.value.auroc === null ? 'Indefinido' : valMetricsEval.value.auroc.toFixed(6)}</strong>
                 </div>
                 <div>
                   <span className="text-[10px] text-[#57534e] block">AUPRC</span>
-                  <strong className="text-sm">{valMetricsEval.value.auprc === null ? 'INDEFINIDO' : valMetricsEval.value.auprc.toFixed(6)}</strong>
+                  <strong className="text-sm">{valMetricsEval.value.auprc === null ? 'Indefinido' : valMetricsEval.value.auprc.toFixed(6)}</strong>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Bootstrap pareado */}
+          {/* Reamostragem estatística pareada */}
           <div className="min-w-0 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-3">
-            <div className="font-mono font-semibold text-[#8c3b19]">
-              3. Bootstrap Pareado para Diferença de Risco (Seed Explícita)
+            <div className="font-semibold text-[#8c3b19]">
+              3. Reamostragem estatística pareada para diferença de risco (semente explícita)
             </div>
-            <div className="grid grid-cols-4 gap-2 font-mono text-[11px]">
+            <div className="grid grid-cols-4 gap-2 text-xs">
               <label className="col-span-2">
-                Unidade reamostragem
+                Unidade de reamostragem
                 <input type="text" value={bootUnit} onChange={(e) => setBootUnit(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
               </label>
               <label>
-                Seed (int)
+                Semente (inteiro)
                 <input type="number" step={1} value={bootSeed} onChange={(e) => setBootSeed(Number(e.target.value))} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1" />
               </label>
               <label>
@@ -557,7 +562,7 @@ export function ClinamenAblationAndAudit() {
                   ΔRisco observado (cand − basal) = {bootEval.value.observedRiskDiff.toFixed(6)} · IC {(bootEval.value.ciLevel * 100).toFixed(0)}% = [{bootEval.value.ciLower.toFixed(6)}, {bootEval.value.ciUpper.toFixed(6)}]
                 </div>
                 <div className="text-[#57534e]">
-                  Unidade: {bootEval.value.resamplingUnit} · Seed={bootEval.value.seed} · B={bootEval.value.replications}
+                  Unidade: {bootEval.value.resamplingUnit} · Semente = {bootEval.value.seed} · B = {bootEval.value.replications}
                 </div>
                 {bootEval.value.subsetComparabilityWarning ? (
                   <p className="font-sans text-[#8c3b19]">{bootEval.value.subsetComparabilityWarning}</p>
@@ -572,17 +577,17 @@ export function ClinamenAblationAndAudit() {
       <div className="grid gap-5 lg:grid-cols-2">
         <div className="min-w-0 border border-[#e2ddd3] bg-white p-5 space-y-3">
           <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-            Avaliador Binário de Ablação (Exemplo Numérico de Fórmula)
+            Avaliador binário de classificação (exemplo numérico)
           </h4>
-          <p className="text-[11px] text-[#57534e]">
-            Verifica precisão, recall, FPR, erro C e custo ponderado; denominações nulas retornam{' '}
-            <code className="font-mono">INDEFINIDO</code>.
+          <p className="text-xs text-[#57534e]">
+            Verifica precisão, sensibilidade, taxa de falso positivo, taxa de confusão C e custo ponderado; denominadores nulos retornam{' '}
+            <strong>indefinido</strong>.
           </p>
           <div className="grid grid-cols-4 gap-2 text-xs">
             {[
-              { lbl: 'TP', v: binTp, set: setBinTp },
+              { lbl: 'VP', v: binTp, set: setBinTp },
               { lbl: 'FP', v: binFp, set: setBinFp },
-              { lbl: 'TN', v: binTn, set: setBinTn },
+              { lbl: 'VN', v: binTn, set: setBinTn },
               { lbl: 'FN', v: binFn, set: setBinFn },
             ].map((c) => (
               <label key={c.lbl} className="block border border-[#e2ddd3] bg-[#fbf9f5] p-2">
@@ -595,9 +600,9 @@ export function ClinamenAblationAndAudit() {
             <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-3 text-xs text-[#b91c1c]">{binaryEval.reason}</div>
           ) : (
             <div className="grid grid-cols-2 gap-2 text-xs font-mono tabular-nums bg-[#fbf9f5] border border-[#e2ddd3] p-3">
-              <div>Precisão: {binaryEval.value.precision === null ? 'INDEFINIDO' : `${(binaryEval.value.precision * 100).toFixed(2)}%`}</div>
-              <div>Recall: {binaryEval.value.recall === null ? 'INDEFINIDO' : `${(binaryEval.value.recall * 100).toFixed(2)}%`}</div>
-              <div>FPR: {binaryEval.value.fpr === null ? 'INDEFINIDO' : `${(binaryEval.value.fpr * 100).toFixed(2)}%`}</div>
+              <div>Precisão: {binaryEval.value.precision === null ? 'Indefinido' : `${(binaryEval.value.precision * 100).toFixed(2)}%`}</div>
+              <div>Sensibilidade: {binaryEval.value.recall === null ? 'Indefinido' : `${(binaryEval.value.recall * 100).toFixed(2)}%`}</div>
+              <div>FPR: {binaryEval.value.fpr === null ? 'Indefinido' : `${(binaryEval.value.fpr * 100).toFixed(2)}%`}</div>
               <div>C=(FP+FN)/N: {(binaryEval.value.confusionC * 100).toFixed(2)}%</div>
               <div className="col-span-2 text-[#8c3b19]">Custo ponderado/obs: {binaryEval.value.weightedCostPerObs.toFixed(4)}</div>
             </div>
@@ -662,13 +667,13 @@ export function ClinamenAblationAndAudit() {
           ) : (
             <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3 text-xs font-mono tabular-nums space-y-1">
               <div className="font-semibold text-[#1e3a5f]">
-                Confusão Global C = {(mcEval.value.overallConfusionC * 100).toFixed(2)}% · Precisão ({aggRule}):{' '}
-                {mcEval.value.aggregatedPrecision === null ? 'INDEFINIDO' : `${(mcEval.value.aggregatedPrecision * 100).toFixed(2)}%`} · Recall ({aggRule}):{' '}
-                {mcEval.value.aggregatedRecall === null ? 'INDEFINIDO' : `${(mcEval.value.aggregatedRecall * 100).toFixed(2)}%`}
+                Confusão Global C = {(mcEval.value.overallConfusionC * 100).toFixed(2)}% · Precisão ({aggRule === 'macro' ? 'macro' : 'ponderada'}):{' '}
+                {mcEval.value.aggregatedPrecision === null ? 'Indefinido' : `${(mcEval.value.aggregatedPrecision * 100).toFixed(2)}%`} · Sensibilidade ({aggRule === 'macro' ? 'macro' : 'ponderada'}):{' '}
+                {mcEval.value.aggregatedRecall === null ? 'Indefinido' : `${(mcEval.value.aggregatedRecall * 100).toFixed(2)}%`}
               </div>
               <div className="text-[11px] text-[#57534e]">
                 {mcEval.value.perClass
-                  .map((pc) => `${pc.className}: P=${pc.precision === null ? 'INDEFINIDO' : (pc.precision * 100).toFixed(1) + '%'} R=${pc.recall === null ? 'INDEFINIDO' : (pc.recall * 100).toFixed(1) + '%'}`)
+                  .map((pc) => `${pc.className}: P=${pc.precision === null ? 'Indefinido' : (pc.precision * 100).toFixed(1) + '%'} R=${pc.recall === null ? 'Indefinido' : (pc.recall * 100).toFixed(1) + '%'}`)
                   .join(' | ')}
               </div>
             </div>
@@ -676,34 +681,36 @@ export function ClinamenAblationAndAudit() {
         </div>
       </div>
 
-      {/* 4. F10–F12 — Metadados Históricos (§§10–12): 4 Repositórios Parciais, 6 Hashes & 412 URLs */}
+      {/* 4. Fontes externas consultadas e catálogo de referências */}
       <div className="border border-[#e2ddd3] bg-white p-5 space-y-5">
         <div className="border-b border-[#e2ddd3] pb-3">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-            F10–F12 · Metadados Históricos Documentais (§§10–12 de LVCRETIVS_formalizacao_cientifica_d935b14d.md)
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+            Documentação de referência e catálogo de endereços citados
           </span>
           <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
-            Verificação Externa Parcial (18/12/2026), 6 Anexos SHA-256 &amp; Catálogo Integral das 412 URLs
+            Fontes consultadas parcialmente, documentos anexos e catálogo de referências externas
           </h4>
         </div>
 
-        {/* §10 — 4 Repositórios ABERTA_PARCIAL */}
+        {/* Quatro repositórios consultados parcialmente */}
         <div className="space-y-2">
-          <div className="font-mono text-xs font-semibold uppercase text-[#1e3a5f]">
-            §10 · Quatro Páginas Iniciais Abertas em 18/12/2026 (Candidatos, NÃO Certificações)
+          <div className="text-xs font-semibold uppercase text-[#1e3a5f]">
+            Quatro repositórios consultados parcialmente (referências candidatas, não certificações)
           </div>
           <div className="grid gap-3 md:grid-cols-2 text-xs">
             {FORMALIZATION_PARTIAL_REPOS_4.map((repo) => (
               <div key={repo.name} className="min-w-0 border border-[#e2ddd3] bg-[#fbf9f5] p-3 space-y-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-[#1c1917]">{repo.name} ({repo.domain})</span>
-                  <span className="font-mono text-[10px] border border-[#8c3b19]/40 px-1.5 py-0.5 text-[#8c3b19]">{repo.status}</span>
+                  <span className="text-[11px] border border-[#8c3b19]/40 px-1.5 py-0.5 text-[#8c3b19]">
+                    {formatEpistemicLabel(repo.status)}
+                  </span>
                 </div>
                 <a
                   href={sanitizeUrl(repo.url)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1e3a5f] hover:underline break-all"
+                  className="inline-flex items-center gap-1 text-xs text-[#1e3a5f] hover:underline break-all"
                 >
                   <span>{repo.url}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -714,38 +721,34 @@ export function ClinamenAblationAndAudit() {
           </div>
         </div>
 
-        {/* §11 — 6 Arquivos SHA-256 */}
+        {/* Inventário dos 6 documentos da formalização (sem hashes ou contagens de bytes) */}
         <div className="overflow-x-auto border border-[#e2ddd3]">
-          <table className="w-full min-w-[740px] border-collapse text-left text-xs tabular-nums">
-            <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-mono font-semibold uppercase text-[#1c1917]">
-              §11 · Inventário SHA-256 dos 6 Anexos Decodificados no Documento de Formalização
+          <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+            <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left text-xs font-semibold uppercase text-[#1c1917]">
+              Documentos incorporados na formalização científica ({FORMALIZATION_6_FILES_SHA256.length} arquivos de referência)
             </caption>
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#faf7f1] font-mono text-[#57534e]">
-                <th className="px-3 py-1.5">Arquivo</th>
-                <th className="px-3 py-1.5 text-right">Bytes</th>
-                <th className="px-3 py-1.5 text-right">Linhas</th>
-                <th className="px-3 py-1.5">SHA-256</th>
+              <tr className="border-b border-[#e2ddd3] bg-[#faf7f1] text-[#57534e]">
+                <th className="px-3 py-1.5">Documento</th>
+                <th className="px-3 py-1.5">Situação de consulta</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e2ddd3] bg-white font-mono text-[11px]">
+            <tbody className="divide-y divide-[#e2ddd3] bg-white">
               {FORMALIZATION_6_FILES_SHA256.map((f) => (
                 <tr key={f.filename}>
-                  <td className="px-3 py-1.5 font-semibold text-[#1c1917] break-words">{f.filename}</td>
-                  <td className="px-3 py-1.5 text-right">{f.bytes.toLocaleString('pt-BR')}</td>
-                  <td className="px-3 py-1.5 text-right">{f.lines.toLocaleString('pt-BR')}</td>
-                  <td className="px-3 py-1.5 break-all text-[#44403c]">{f.sha256}</td>
+                  <td className="px-3 py-1.5 font-medium text-[#1c1917] break-words">{f.filename}</td>
+                  <td className="px-3 py-1.5 text-[#44403c]">Incorporado para consulta documental</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
 
-        {/* §11 — Catálogo Pesquisável & Paginado das 412 URLs */}
+        {/* Catálogo pesquisável das 412 referências externas */}
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="font-mono text-xs font-semibold uppercase text-[#1e3a5f]">
-              §11 · Catálogo Offline das {FORMALIZATION_412_URLS.length} URLs Extraídas (Sem Consulta em Runtime)
+            <div className="text-xs font-semibold uppercase text-[#1e3a5f]">
+              Catálogo das {FORMALIZATION_412_URLS.length} referências externas citadas nos documentos
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs">
               <input
@@ -755,9 +758,9 @@ export function ClinamenAblationAndAudit() {
                   setUrlQuery(e.target.value);
                   setUrlPage(1);
                 }}
-                placeholder="Filtrar URL ou arquivo-fonte..."
-                aria-label="Filtrar URLs extraídas na Seção 11"
-                className="border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 font-mono text-xs"
+                placeholder="Filtrar endereço ou documento de origem..."
+                aria-label="Filtrar endereços externos citados"
+                className="border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 text-xs"
               />
               <select
                 value={urlStatusFilter}
@@ -765,26 +768,26 @@ export function ClinamenAblationAndAudit() {
                   setUrlStatusFilter(e.target.value as 'TODOS' | 'ABERTA_PARCIAL' | 'NÃO_ACESSADA');
                   setUrlPage(1);
                 }}
-                className="border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-xs"
+                className="border border-[#d6d0c4] bg-white px-2 py-1 text-xs"
               >
-                <option value="TODOS">Todos ({FORMALIZATION_412_URLS.length})</option>
-                <option value="ABERTA_PARCIAL">ABERTA_PARCIAL (4)</option>
-                <option value="NÃO_ACESSADA">NÃO_ACESSADA (408)</option>
+                <option value="TODOS">Todas ({FORMALIZATION_412_URLS.length})</option>
+                <option value="ABERTA_PARCIAL">Consultadas parcialmente (4)</option>
+                <option value="NÃO_ACESSADA">Não consultadas (408)</option>
               </select>
             </div>
           </div>
 
           <div className="overflow-x-auto border border-[#e2ddd3]">
-            <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+            <table className="w-full min-w-[680px] border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[11px] uppercase text-[#1c1917]">
+                <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
                   <th className="px-3 py-1.5">#</th>
-                  <th className="px-3 py-1.5">URL Extraída</th>
-                  <th className="px-3 py-1.5">Status</th>
-                  <th className="px-3 py-1.5">Fonte(s)</th>
+                  <th className="px-3 py-1.5">Endereço citado</th>
+                  <th className="px-3 py-1.5">Situação de acesso</th>
+                  <th className="px-3 py-1.5">Documento de origem</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e2ddd3] bg-white font-mono text-[11px]">
+              <tbody className="divide-y divide-[#e2ddd3] bg-white text-xs">
                 {pagedUrls.map((entry, idx) => (
                   <tr key={entry.url}>
                     <td className="px-3 py-1.5 text-[#78716c] tabular-nums">
@@ -801,7 +804,7 @@ export function ClinamenAblationAndAudit() {
                       </a>
                     </td>
                     <td className={`px-3 py-1.5 whitespace-nowrap font-semibold ${entry.status === 'ABERTA_PARCIAL' ? 'text-[#1e3a5f]' : 'text-[#8c3b19]'}`}>
-                      {entry.status}
+                      {formatEpistemicLabel(entry.status)}
                     </td>
                     <td className="px-3 py-1.5 text-[#44403c]">{entry.sources}</td>
                   </tr>
@@ -810,9 +813,9 @@ export function ClinamenAblationAndAudit() {
             </table>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#57534e]">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#57534e]">
             <span>
-              Exibindo {pagedUrls.length} de {filteredUrls.length} URL(s) filtradas · Página {safeUrlPage}/{totalUrlPages}
+              Exibindo {pagedUrls.length} de {filteredUrls.length} referências · Página {safeUrlPage} de {totalUrlPages}
             </span>
             <div className="flex items-center gap-1.5">
               <button
@@ -837,14 +840,14 @@ export function ClinamenAblationAndAudit() {
           </div>
         </div>
 
-        {/* §12 — Limites Finais */}
+        {/* Limites finais */}
         <div className="border border-[#8c3b19]/40 bg-[#fef2f2] p-3.5 text-xs text-[#8c3b19] space-y-1">
-          <div className="font-mono font-semibold uppercase">
-            §12 · Limites Finais &amp; Trava Epistêmica ({FORMALIZATION_HEADER.operationalState} · {FORMALIZATION_HEADER.coverageState})
+          <div className="font-semibold uppercase">
+            Limites declarados · {formatEpistemicLabel(FORMALIZATION_HEADER.operationalState)} · {formatEpistemicLabel(FORMALIZATION_HEADER.coverageState)}
           </div>
           <p>
-            A exigência de varredura exaustiva não foi satisfeita. Não houve leitura integral das 18 mil linhas do corpus nem conferência com PDF original.{' '}
-            <strong>Originalidade, eficácia e superioridade NÃO_VERIFICADAS.</strong>
+            A varredura documental exaustiva não foi concluída e não houve conferência integral com os arquivos originais em PDF.{' '}
+            <strong>Originalidade, eficácia e superioridade empírica permanecem não verificadas.</strong>
           </p>
         </div>
       </div>
@@ -924,35 +927,30 @@ export function ClinamenAblationAndAudit() {
         </div>
       </div>
 
-      {/* 6. Inventário SHA-256 Apêndice A §2 + 3 ISSUE_CODES */}
+      {/* 6. Proveniência documental e alertas de prudência */}
       <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
         <div className="border-b border-[#e2ddd3] pb-3">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-            Apêndice A §2 e §10 · Inventário SHA-256 &amp; ISSUE_CODES Ativos
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+            Proveniência documental e condições para considerar a análise concluída
           </span>
           <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
-            Proveniência dos 6 Arquivos do Relatório Preliminar e Trava de Revisão Humana
+            Documentos de origem do relatório preliminar e alertas metodológicos ativos
           </h4>
         </div>
 
         <div className="overflow-x-auto border border-[#e2ddd3]">
-          <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+          <table className="w-full min-w-[600px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono uppercase text-[#1c1917]">
-                <th className="px-3 py-2">Arquivo citado no Apêndice A §2</th>
-                <th className="px-3 py-2">SHA-256 Relatado em §2</th>
-                <th className="px-3 py-2">Conferência no Workspace Atual</th>
+              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
+                <th className="px-3 py-2">Documento citado</th>
+                <th className="px-3 py-2">Nota sobre duplicação ou equivalência</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2ddd3] bg-white">
               {APPENDIX_6_FILES_INVENTORY.map((row) => (
                 <tr key={row.filename}>
-                  <td className="px-3 py-2 align-top">
-                    <div className="font-mono font-semibold text-[#1c1917] break-all">{row.filename}</div>
-                    <div className="text-[11px] text-[#57534e]">{row.duplicateGroupNote}</div>
-                  </td>
-                  <td className="px-3 py-2 align-top font-mono text-[11px] break-all text-[#44403c]">{row.reportedSha256}</td>
-                  <td className="px-3 py-2 align-top font-mono text-[11px] text-[#8c3b19]">{row.liveWorkspaceCheck}</td>
+                  <td className="px-3 py-2 align-top font-medium text-[#1c1917] break-words">{row.filename}</td>
+                  <td className="px-3 py-2 align-top text-[#57534e]">{row.duplicateGroupNote}</td>
                 </tr>
               ))}
             </tbody>
@@ -962,11 +960,10 @@ export function ClinamenAblationAndAudit() {
         <div className="grid gap-3 md:grid-cols-3 text-xs">
           {CLINAMEN_ISSUE_CODES.map((ic) => (
             <div key={ic.code} className="min-w-0 border border-[#8c3b19]/40 bg-[#fef2f2]/60 p-3.5 space-y-1">
-              <div className="flex items-center gap-1.5 font-mono font-semibold text-[#8c3b19]">
-                <ShieldAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{ic.code}</span>
+              <div className="flex items-start gap-1.5 font-semibold text-[#8c3b19]">
+                <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{formatIssueCodeLabel(ic.code)}</span>
               </div>
-              <div className="font-mono text-[10px] uppercase text-[#57534e]">{ic.severity}</div>
               <p className="text-[#292524]">{ic.meaning}</p>
             </div>
           ))}
@@ -975,22 +972,21 @@ export function ClinamenAblationAndAudit() {
         <div className="border border-[#1c1917]/20 bg-[#f6f2ea] px-4 py-3 text-xs text-[#1c1917] flex items-start gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-[#8c3b19]" aria-hidden="true" />
           <div>
-            <strong>Governança Fail-Closed (§10 / §12):</strong>{' '}
-            <code className="font-mono">submission_ready = false</code> ·{' '}
-            <code className="font-mono">release_allowed = false</code> ·{' '}
-            <code className="font-mono">HUMAN_REVIEW_REQUIRED</code>. Release científico global não autorizado; necessária revisão humana independente.
+            <strong>Condição necessária para considerar a análise concluída:</strong> A validação empírica externa ainda
+            não foi realizada; toda decisão prática ou institucional baseada nestes instrumentos exige revisão humana
+            qualificada e independente.
           </div>
         </div>
       </div>
 
-      {/* 7. Parte II §§1 & 5 — 8 Referências Externas Históricas, Hashes MD & Auditoria 526 Páginas PDF */}
+      {/* 7. Oito referências externas históricas e nota sobre leitura óptica de PDFs */}
       <div className="border border-[#e2ddd3] bg-white p-5 space-y-5">
         <div className="border-b border-[#e2ddd3] pb-3">
-          <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
-            Parte II §§1 &amp; 5 · Apêndice Integral §2 · Apêndice A §10
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+            Referências externas e avaliação da qualidade de transcrição
           </span>
           <h4 className="mt-0.5 font-serif text-xl font-semibold text-[#1c1917]">
-            Oito Referências Externas Históricas (CausalTAD Homônimas Separadas), Hashes Base &amp; Auditoria de 526 Páginas PDF
+            Oito referências externas históricas (com separação de obras homônimas) e revisão de páginas digitalizadas
           </h4>
         </div>
 
@@ -1006,16 +1002,16 @@ export function ClinamenAblationAndAudit() {
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono font-semibold text-[#1c1917]">{ref.id} · {ref.title}</span>
-                  <span className="font-mono text-[10px] border border-[#d6d0c4] bg-white px-1.5 py-0.5 text-[#57534e]">
-                    {ref.verificationStatus}
+                  <span className="font-semibold text-[#1c1917]">{ref.id} · {ref.title}</span>
+                  <span className="text-[11px] border border-[#d6d0c4] bg-white px-1.5 py-0.5 text-[#57534e]">
+                    {formatEpistemicLabel(ref.verificationStatus)}
                   </span>
                 </div>
                 <a
                   href={safeHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1e3a5f] hover:underline break-all"
+                  className="inline-flex items-center gap-1 text-xs text-[#1e3a5f] hover:underline break-all"
                 >
                   <span>{ref.url}</span>
                   <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -1030,25 +1026,21 @@ export function ClinamenAblationAndAudit() {
         </div>
 
         <div className="overflow-x-auto border border-[#e2ddd3]">
-          <table className="w-full min-w-[700px] border-collapse text-left text-xs tabular-nums">
-            <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-mono font-semibold uppercase text-[#1c1917]">
-              Três Documentos-Base Preservados na Consolidação Parte II (Hashes SHA-256 exatos)
+          <table className="w-full min-w-[540px] border-collapse text-left text-xs">
+            <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left text-xs font-semibold uppercase text-[#1c1917]">
+              Documentos-base preservados na consolidação metodológica ({CONSOLIDATION_CORPUS_HASHES.length} documentos)
             </caption>
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#faf7f1] font-mono text-[#57534e]">
-                <th className="px-3 py-1.5">Arquivo</th>
-                <th className="px-3 py-1.5 text-right">Bytes</th>
-                <th className="px-3 py-1.5 text-right">Linhas</th>
-                <th className="px-3 py-1.5">SHA-256</th>
+              <tr className="border-b border-[#e2ddd3] bg-[#faf7f1] text-[#57534e]">
+                <th className="px-3 py-1.5">Documento</th>
+                <th className="px-3 py-1.5">Situação</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#e2ddd3] bg-white font-mono text-[11px]">
+            <tbody className="divide-y divide-[#e2ddd3] bg-white">
               {CONSOLIDATION_CORPUS_HASHES.map((h) => (
                 <tr key={h.id}>
-                  <td className="px-3 py-2 font-semibold text-[#1c1917] break-words">{h.name}</td>
-                  <td className="px-3 py-2 text-right">{h.bytes.toLocaleString('pt-BR')}</td>
-                  <td className="px-3 py-2 text-right">{h.lines.toLocaleString('pt-BR')}</td>
-                  <td className="px-3 py-2 break-all text-[#44403c]">{h.sha256}</td>
+                  <td className="px-3 py-2 font-medium text-[#1c1917] break-words">{h.name}</td>
+                  <td className="px-3 py-2 text-[#44403c]">Preservado como documento de referência</td>
                 </tr>
               ))}
             </tbody>
@@ -1056,15 +1048,15 @@ export function ClinamenAblationAndAudit() {
         </div>
 
         <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2 text-xs">
-          <div className="font-mono font-semibold text-[#8c3b19]">
-            Auditoria Histórica de Extração Textual PDF ({PDF_EXTRACTION_AUDIT_526.totalExtractedPages} páginas · Apêndice A §10)
+          <div className="font-semibold text-[#8c3b19]">
+            Verificação de leitura textual das edições digitalizadas ({PDF_EXTRACTION_AUDIT_526.totalExtractedPages} páginas avaliadas)
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {PDF_EXTRACTION_AUDIT_526.pdfs.map((pdf) => (
               <div key={pdf.title} className="border border-[#e2ddd3] bg-white p-3 space-y-1">
-                <div className="font-semibold text-[#1c1917]">{pdf.title} ({pdf.pages} págs.)</div>
-                <div className="font-mono text-[11px] text-[#57534e]">
-                  Páginas com &lt; 50 caracteres: [{pdf.lowCharPagesUnder50.join(', ')}]
+                <div className="font-semibold text-[#1c1917]">{pdf.title} ({pdf.pages} páginas)</div>
+                <div className="text-[11px] text-[#57534e]">
+                  Páginas com baixo conteúdo textual extraído: {pdf.lowCharPagesUnder50.join(', ')}
                 </div>
               </div>
             ))}

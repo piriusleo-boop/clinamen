@@ -10,17 +10,17 @@ interface PramanaReportSectionsProps {
 export function PramanaReportSections({ onJumpTarget }: PramanaReportSectionsProps) {
   return (
     <div className="space-y-8">
-      {/* Índice horizontal compacto de salto rápido §§1–14 */}
-      <nav aria-label="Índice das seções PRAMANA 5.1 (§§1–14)" className="border border-[#e2ddd3] bg-white p-3">
-        <div className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#57534e]">
-          Navegação Sequencial · RELATORIO_LUCRECIO_PRAMANA_5_1 (§§1–14)
+      {/* Índice compacto de navegação pelas 14 seções */}
+      <nav aria-label="Índice da exposição teórica (§§1–14)" className="border border-[#e2ddd3] bg-white p-3">
+        <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#57534e]">
+          Navegação sequencial das 14 seções formais
         </div>
         <div className="flex flex-wrap gap-1.5">
           {PRAMANA_SECTIONS_DATA.map((sec) => (
             <a
               key={sec.id}
               href={`#${sec.anchor}`}
-              className="border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 font-mono text-xs text-[#1c1917] transition-colors hover:border-[#8c3b19] hover:text-[#8c3b19] whitespace-nowrap shrink-0"
+              className="border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 text-xs font-medium text-[#1c1917] transition-colors hover:border-[#8c3b19] hover:text-[#8c3b19] whitespace-nowrap shrink-0"
             >
               {sec.number}
             </a>
@@ -36,8 +36,8 @@ export function PramanaReportSections({ onJumpTarget }: PramanaReportSectionsPro
         >
           <header className="border-b border-[#e2ddd3] pb-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-                {sec.number} · Relatório PRAMANA 5.1 ({sec.lineRange})
+              <div className="text-xs font-semibold uppercase tracking-wide text-[#8c3b19]">
+                {sec.number} · Formalização matemática e estatística
               </div>
               <EpistemicMeta state={sec.epistemicState} genealogy={sec.genealogy} />
             </div>
@@ -51,7 +51,7 @@ export function PramanaReportSections({ onJumpTarget }: PramanaReportSectionsPro
             {sec.blocks.map((blk, idx) => (
               <div key={idx} className="space-y-2">
                 {blk.subtitle ? (
-                  <h4 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+                  <h4 className="text-xs font-semibold uppercase tracking-wide text-[#1e3a5f]">
                     {blk.subtitle}
                   </h4>
                 ) : null}
@@ -67,11 +67,11 @@ export function PramanaReportSections({ onJumpTarget }: PramanaReportSectionsPro
           {sec.tables?.map((tbl, tIdx) => (
             <div key={tIdx} className="overflow-x-auto border border-[#e2ddd3] bg-[#fbf9f5]">
               <table className="w-full border-collapse text-left text-xs">
-                <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-mono font-semibold uppercase text-[#1c1917]">
+                <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-[#1c1917]">
                   {tbl.caption}
                 </caption>
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] font-mono text-[#57534e]">
+                  <tr className="border-b border-[#e2ddd3] text-[11px] font-semibold text-[#57534e]">
                     {tbl.headers.map((h) => (
                       <th key={h} className="px-3 py-2 font-semibold">
                         {h}
@@ -104,13 +104,13 @@ export function PramanaReportSections({ onJumpTarget }: PramanaReportSectionsPro
           ))}
 
           <div className="flex flex-wrap items-center gap-2 border-t border-[#e2ddd3] pt-3">
-            <span className="font-mono text-[11px] uppercase text-[#57534e]">Conexões cruzadas:</span>
+            <span className="text-xs font-medium text-[#57534e]">Conexões com outras seções:</span>
             {sec.crossLinks.map((lnk) => (
               <button
                 key={lnk.target + lnk.label}
                 type="button"
                 onClick={() => onJumpTarget(lnk.target)}
-                className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#faf7f1] px-2.5 py-1 font-mono text-[11px] text-[#1e3a5f] transition-colors hover:border-[#1e3a5f] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#faf7f1] px-2.5 py-1 text-xs font-medium text-[#1e3a5f] transition-colors hover:border-[#1e3a5f] whitespace-nowrap shrink-0"
               >
                 <span>{lnk.label}</span>
                 <ArrowUpRight className="h-3 w-3" aria-hidden="true" />

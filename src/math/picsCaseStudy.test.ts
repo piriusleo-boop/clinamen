@@ -41,11 +41,6 @@ import {
   PICS_MODULES_25,
   PICS_ORCHESTRATION_MANIFEST_25,
 } from '../data/picsModulesAndManifestData';
-import {
-  serializePicsCaseStudyJsonExport,
-  serializePicsCaseStudyMarkdownExport,
-  serializePicsManifestCsvExport,
-} from '../utils/exportAndSecurity';
 import { buildSafeCsv } from './lvcretivsMath';
 
 test('§24.01 & §24.02 — Núcleo empírico (5 indicadores), incrementos BigInt exatos, CAGR e identidade multiplicativa', () => {
@@ -296,19 +291,7 @@ test('§24.21–§24.24 — 24 Módulos + ETAPA25 (18 campos), Invalidação rea
   const recomputed = recomputeAllInvalidatedNodes(invalidated);
   assert.equal(recomputed.nodes.every((n) => n.status === 'ATUALIZADO'), true);
 
-  // Exportações JSON, MD e CSV sanitizado (sem formula injection)
-  const jsonExport = JSON.parse(serializePicsCaseStudyJsonExport());
-  assert.equal(jsonExport.releaseAllowedGlobal, false);
-  assert.equal(jsonExport.humanReviewRequired, true);
-  assert.equal(jsonExport.modules25.length, 25);
-
-  const mdExport = serializePicsCaseStudyMarkdownExport();
-  assert.ok(mdExport.includes('ESTUDO DE CASO — PICS'));
-  assert.ok(mdExport.includes('ETAPA25'));
-
-  const csvExport = serializePicsManifestCsvExport();
-  assert.ok(csvExport.includes('MOD01') && csvExport.includes('ETAPA25'));
-
+  // Sanitização defensiva contra injeção de fórmulas preservada no motor de validação
   const evilCsv = buildSafeCsv(['col'], [['=CMD()'], ['+1+1'], ['-2'], ['@SUM(A1)']]);
   assert.ok(evilCsv.includes("'=CMD()"));
   assert.ok(evilCsv.includes("'+1+1"));

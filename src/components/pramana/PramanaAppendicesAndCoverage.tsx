@@ -4,8 +4,6 @@ import {
   AlertTriangle,
   ExternalLink,
   Search,
-  Download,
-  FileCode2,
 } from 'lucide-react';
 import {
   PRAMANA_COVERAGE_MATRIX,
@@ -15,13 +13,10 @@ import {
   PRAMANA_ACCESS_RECORDS_219,
   PRAMANA_ANNEXES_A01_A05,
   PRAMANA_APPENDIX_I_ORACLE,
-  PRAMANA_APPENDIX_I_PYTHON,
   PRAMANA_AUDIT_A_L,
   PRAMANA_CLAIMS_C01_C12,
   PRAMANA_COMPLEMENTARY_H09,
-  PRAMANA_FETCH_SCRIPTS,
   PRAMANA_HYPERLINK_GRAPH_STATS,
-  PRAMANA_ISSUE_CODES_NOTE,
   PRAMANA_LIMITATIONS_6,
   PRAMANA_READING_EVIDENCE_19,
   PRAMANA_SOURCE_MANIFEST,
@@ -30,23 +25,22 @@ import {
 import { verifyAgainstAppendixIOracle } from '../../math/pramanaModules';
 import { sanitizeUrl } from '../../utils/exportAndSecurity';
 import { EpistemicMeta } from '../EpistemicMeta';
+import { formatCoverageStatusLabel } from '../../utils/scientificPresentation';
 
 export type AppendixSubView = 'coverage' | 'appendix1' | 'appendix2' | 'audit14';
 
 interface PramanaAppendicesAndCoverageProps {
   initialView?: AppendixSubView;
   onJumpTarget: (target: string) => void;
-  onDownloadCoverageCsv: () => void;
-  onDownloadPramanaJson: () => void;
 }
 
 const COVERAGE_STATUS_LABELS: { id: 'ALL' | PramanaCoverageStatus; label: string }[] = [
   { id: 'ALL', label: 'Todos' },
-  { id: 'presente', label: 'presente' },
-  { id: 'parcial', label: 'parcial' },
-  { id: 'conflitante', label: 'conflitante' },
-  { id: 'ausente', label: 'ausente' },
-  { id: 'não verificado', label: 'não verificado' },
+  { id: 'presente', label: 'Presente' },
+  { id: 'parcial', label: 'Parcial' },
+  { id: 'conflitante', label: 'Divergente' },
+  { id: 'ausente', label: 'Ausente' },
+  { id: 'não verificado', label: 'Não verificada' },
 ];
 
 function getStatusBadgeStyle(status: PramanaCoverageStatus): string {
@@ -65,23 +59,9 @@ function getStatusBadgeStyle(status: PramanaCoverageStatus): string {
   }
 }
 
-function downloadJsonFile(filename: string, data: unknown) {
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
 export function PramanaAppendicesAndCoverage({
   initialView = 'coverage',
   onJumpTarget,
-  onDownloadCoverageCsv,
-  onDownloadPramanaJson,
 }: PramanaAppendicesAndCoverageProps) {
   const [subView, setSubView] = useState<AppendixSubView>(initialView);
   const [coverageFilter, setCoverageFilter] = useState<'ALL' | PramanaCoverageStatus>('ALL');
@@ -89,9 +69,6 @@ export function PramanaAppendicesAndCoverage({
   const [accessQuery, setAccessQuery] = useState('');
   const [accessGroupFilter, setAccessGroupFilter] = useState<'ALL' | 'roots' | 'additional'>('ALL');
   const [accessStatusFilter, setAccessStatusFilter] = useState<'ALL' | '200' | 'FAIL'>('ALL');
-  const [showPythonScript, setShowPythonScript] = useState(false);
-  const [showOracleJson, setShowOracleJson] = useState(false);
-  const [selectedFetchScript, setSelectedFetchScript] = useState<'none' | 'fetch_roots' | 'fetch_sub' | 'fetch_more'>('none');
 
   const oracleCheck = useMemo(
     () => verifyAgainstAppendixIOracle(PRAMANA_APPENDIX_I_ORACLE.results as unknown as Record<string, unknown>),
@@ -152,85 +129,62 @@ export function PramanaAppendicesAndCoverage({
 
   return (
     <div id="pramana-coverage" className="space-y-6">
-      {/* Barra de subvisões dos Apêndices & Cobertura */}
+      {/* Barra de subvisões dos apêndices e validação */}
       <div className="border border-[#e2ddd3] bg-white p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-3">
           <div>
-            <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-              Auditoria, Apêndices I–II &amp; Rastreamento Integral
+            <span className="text-xs font-semibold uppercase tracking-wide text-[#8c3b19]">
+              Apêndices, fontes consultadas e validação matemática
             </span>
             <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-              Cobertura PRAMANA 5.1, Oráculo Python e Apêndice Documental W001–W219
+              Cobertura temática, conferência numérica e registro de fontes
             </h3>
           </div>
           <EpistemicMeta
             state="OBSERVADO"
-            genealogy={`SHA-256 ${PRAMANA_SOURCE_MANIFEST.sha256.slice(0, 12)}… · ${PRAMANA_ACCESS_RECORDS_219.length} ACCESS_RECORDs`}
+            genealogy={`${PRAMANA_ACCESS_RECORDS_219.length} registros bibliográficos e documentais inventariados`}
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Subseções de Apêndices e Cobertura">
-            {(
-              [
-                { id: 'coverage', label: `Matriz de Cobertura (${PRAMANA_COVERAGE_MATRIX.length})` },
-                { id: 'appendix1', label: `Apêndice I · Python & Oráculo (${oracleMatchedCount}/${oracleTotalCount})` },
-                { id: 'appendix2', label: `§13 & Apêndice II · W001–W219 (${PRAMANA_ACCESS_RECORDS_219.length})` },
-                { id: 'audit14', label: '§14 Claims C01–C12, Limites & Auditoria A–L' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={subView === tab.id}
-                onClick={() => setSubView(tab.id)}
-                className={`border px-3 py-1.5 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
-                  subView === tab.id
-                    ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
-                    : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#1c1917] hover:border-[#8c3b19]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Subseções de apêndices e validação">
+          {(
+            [
+              { id: 'coverage', label: `Cobertura documental (${PRAMANA_COVERAGE_MATRIX.length})` },
+              { id: 'appendix1', label: `Conferência matemática (${oracleMatchedCount}/${oracleTotalCount})` },
+              { id: 'appendix2', label: `Fontes e referências (${PRAMANA_ACCESS_RECORDS_219.length})` },
+              { id: 'audit14', label: 'Proposições, limitações e verificação' },
+            ] as const
+          ).map((tab) => (
             <button
+              key={tab.id}
               type="button"
-              onClick={onDownloadCoverageCsv}
-              className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#1c1917] hover:border-[#1e3a5f] whitespace-nowrap shrink-0"
+              role="tab"
+              aria-selected={subView === tab.id}
+              onClick={() => setSubView(tab.id)}
+              className={`border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                subView === tab.id
+                  ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
+                  : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#1c1917] hover:border-[#8c3b19]'
+              }`}
             >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>CSV Cobertura</span>
+              {tab.label}
             </button>
-            <button
-              type="button"
-              onClick={onDownloadPramanaJson}
-              className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#1c1917] hover:border-[#1e3a5f] whitespace-nowrap shrink-0"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>JSON Completo</span>
-            </button>
-          </div>
+          ))}
         </div>
       </div>
 
-      {/* 1. MATRIZ DE COBERTURA PRAMANA 5.1 */}
+      {/* 1. COBERTURA DOCUMENTAL */}
       {subView === 'coverage' ? (
         <section className="border border-[#e2ddd3] bg-white p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-                Inventário Explícito de Cobertura (RELATORIO_LUCRECIO_PRAMANA_5_1.md)
+                Inventário de cobertura dos requisitos formais
               </h4>
               <p className="mt-1 text-xs text-[#57534e]">
-                Taxonomia fechada por item: <code className="font-mono">presente</code> ({coverageCounts.presente}) ·{' '}
-                <code className="font-mono">parcial</code> ({coverageCounts.parcial}) ·{' '}
-                <code className="font-mono">conflitante</code> ({coverageCounts.conflitante}) ·{' '}
-                <code className="font-mono">ausente</code> ({coverageCounts.ausente}) ·{' '}
-                <code className="font-mono">não verificado</code> ({coverageCounts['não verificado']}).
+                Distribuição por situação: Presente ({coverageCounts.presente}) · Parcial ({coverageCounts.parcial}) ·
+                Divergente ({coverageCounts.conflitante}) · Ausente ({coverageCounts.ausente}) · Não verificada (
+                {coverageCounts['não verificado']}).
               </p>
             </div>
             <div className="flex flex-wrap gap-1">
@@ -239,7 +193,7 @@ export function PramanaAppendicesAndCoverage({
                   key={st.id}
                   type="button"
                   onClick={() => setCoverageFilter(st.id)}
-                  className={`border px-2.5 py-1 font-mono text-[11px] whitespace-nowrap shrink-0 ${
+                  className={`border px-2.5 py-1 text-xs whitespace-nowrap shrink-0 ${
                     coverageFilter === st.id
                       ? 'border-[#8c3b19] bg-[#8c3b19] text-white'
                       : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c] hover:border-[#8c3b19]'
@@ -252,40 +206,31 @@ export function PramanaAppendicesAndCoverage({
           </div>
 
           <div className="overflow-x-auto border border-[#e2ddd3]">
-            <table className="w-full min-w-[920px] border-collapse text-left text-xs">
-              <thead className="bg-[#f3efe7] font-mono text-[11px] uppercase tracking-wider text-[#44403c]">
+            <table className="w-full min-w-[780px] border-collapse text-left text-xs">
+              <thead className="bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                 <tr>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Seção / Linhas</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Requisito &amp; Natureza</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Componente &amp; Função</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Teste &amp; Resultado</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Pendência Declarada</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Status</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Seção</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Requisito e natureza</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Resultado verificado</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Limitação ou pendência</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Situação</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e2ddd3]">
                 {filteredCoverage.map((row, idx) => (
                   <tr key={`${row.secao}-${idx}`} className="align-top hover:bg-[#faf7f1]">
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#1c1917]">
-                      <div className="font-semibold text-[#8c3b19]">{row.secao}</div>
-                      <div className="text-[#78716c] tabular-nums">{row.linhas}</div>
+                    <td className="px-3 py-2.5 font-semibold text-[#8c3b19] whitespace-nowrap">
+                      {row.secao}
                     </td>
                     <td className="px-3 py-2.5 text-[#292524]">
                       <div>{row.requisito}</div>
-                      <div className="mt-0.5 font-mono text-[10px] text-[#57534e]">{row.natureza}</div>
+                      <div className="mt-0.5 text-[11px] text-[#57534e]">{row.natureza}</div>
                     </td>
-                    <td className="px-3 py-2.5 font-mono text-[11px] text-[#1e3a5f]">
-                      <div>{row.componente}</div>
-                      <div className="text-[#57534e]">{row.funcao}</div>
-                    </td>
-                    <td className="px-3 py-2.5 text-[#292524]">
-                      <div className="font-mono text-[11px] text-[#57534e]">{row.teste}</div>
-                      <div className="mt-0.5">{row.resultado}</div>
-                    </td>
+                    <td className="px-3 py-2.5 text-[#292524]">{row.resultado}</td>
                     <td className="px-3 py-2.5 text-[#57534e]">{row.pendencia}</td>
                     <td className="px-3 py-2.5">
-                      <span className={`inline-block border px-2 py-0.5 font-mono text-[11px] ${getStatusBadgeStyle(row.status)}`}>
-                        {row.status}
+                      <span className={`inline-block border px-2 py-0.5 text-[11px] font-medium ${getStatusBadgeStyle(row.status)}`}>
+                        {formatCoverageStatusLabel(row.status)}
                       </span>
                     </td>
                   </tr>
@@ -296,55 +241,45 @@ export function PramanaAppendicesAndCoverage({
         </section>
       ) : null}
 
-      {/* 2. APÊNDICE TÉCNICO I */}
+      {/* 2. CONFERÊNCIA MATEMÁTICA */}
       {subView === 'appendix1' ? (
         <section id="pramana-appendix-1" className="border border-[#e2ddd3] bg-white p-5 space-y-5">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
             <div>
               <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-                Apêndice Técnico I — Reconciliação Determinística TypeScript vs. Python {PRAMANA_APPENDIX_I_ORACLE.python}
+                Conferência independente dos 15 módulos de referência
               </h4>
-              <p className="mt-1 font-mono text-[11px] text-[#57534e]">
-                code_sha256: {PRAMANA_APPENDIX_I_ORACLE.code_sha256} · synthetic_only:{' '}
-                {String(PRAMANA_APPENDIX_I_ORACLE.synthetic_only)}
+              <p className="mt-1 text-xs text-[#57534e]">
+                Compara os resultados obtidos pelos cálculos interativos com a solução analítica de referência sobre
+                conjuntos didáticos controlados.
               </p>
             </div>
-            <div className="flex items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-xs ${
-                  oracleCheck.allMatched
-                    ? 'border-[#166534]/30 bg-[#f0fdf4] text-[#166534]'
-                    : 'border-[#8c3b19]/30 bg-[#fef2f2] text-[#8c3b19]'
-                }`}
-              >
-                {oracleCheck.allMatched ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                <span className="tabular-nums">
-                  {oracleMatchedCount}/{oracleTotalCount} casos reconciliados
-                </span>
+            <span
+              className={`inline-flex items-center gap-1.5 border px-2.5 py-1 text-xs font-medium ${
+                oracleCheck.allMatched
+                  ? 'border-[#166534]/30 bg-[#f0fdf4] text-[#166534]'
+                  : 'border-[#8c3b19]/30 bg-[#fef2f2] text-[#8c3b19]'
+              }`}
+            >
+              {oracleCheck.allMatched ? (
+                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span className="tabular-nums">
+                {oracleMatchedCount} de {oracleTotalCount} casos concordantes
               </span>
-              <button
-                type="button"
-                onClick={() => downloadJsonFile('pramana_calculos_oracle.json', PRAMANA_APPENDIX_I_ORACLE)}
-                className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 font-mono text-[11px] text-[#1c1917] hover:border-[#1e3a5f]"
-              >
-                <Download className="h-3 w-3" aria-hidden="true" />
-                <span>calculos.json</span>
-              </button>
-            </div>
+            </span>
           </div>
 
           <div className="overflow-x-auto border border-[#e2ddd3]">
-            <table className="w-full min-w-[760px] border-collapse text-left text-xs">
-              <thead className="bg-[#f3efe7] font-mono text-[11px] uppercase tracking-wider text-[#44403c]">
+            <table className="w-full min-w-[720px] border-collapse text-left text-xs">
+              <thead className="bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                 <tr>
                   <th className="border-b border-[#e2ddd3] px-3 py-2">Módulo</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Reconciliação Determinística (TS vs. Python 3.12.16)</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Status</th>
-                  <th className="border-b border-[#e2ddd3] px-3 py-2">Ação</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Resultado conferido</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Situação</th>
+                  <th className="border-b border-[#e2ddd3] px-3 py-2">Consulta</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e2ddd3]">
@@ -352,20 +287,20 @@ export function PramanaAppendicesAndCoverage({
                   const modTarget = r.moduleId.slice(0, 3);
                   return (
                     <tr key={r.moduleId} className="hover:bg-[#faf7f1]">
-                      <td className="px-3 py-2 font-mono font-semibold text-[#1c1917]">{r.moduleId}</td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-[#1e3a5f] tabular-nums">{r.detail}</td>
-                      <td className="px-3 py-2 font-mono text-[11px]">
+                      <td className="px-3 py-2 font-semibold text-[#1c1917]">{r.moduleId}</td>
+                      <td className="px-3 py-2 text-[#1e3a5f] tabular-nums">{r.detail}</td>
+                      <td className="px-3 py-2 text-xs">
                         <span className={r.matches ? 'text-[#166534] font-semibold' : 'text-[#8c3b19] font-semibold'}>
-                          {r.matches ? 'EXACT_MATCH' : 'DIVERGENTE'}
+                          {r.matches ? 'Verificação concordante' : 'Divergência identificada'}
                         </span>
                       </td>
                       <td className="px-3 py-2">
                         <button
                           type="button"
                           onClick={() => onJumpTarget(`pramana:modules:${modTarget}`)}
-                          className="font-mono text-[11px] text-[#8c3b19] hover:underline"
+                          className="text-xs font-medium text-[#8c3b19] hover:underline"
                         >
-                          Abrir {modTarget}
+                          Abrir módulo
                         </button>
                       </td>
                     </tr>
@@ -374,70 +309,35 @@ export function PramanaAppendicesAndCoverage({
               </tbody>
             </table>
           </div>
-
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => setShowPythonScript((v) => !v)}
-              className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-[#fbf9f5] px-3 py-1.5 font-mono text-xs text-[#1c1917] hover:border-[#1e3a5f]"
-            >
-              <FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{showPythonScript ? 'Ocultar Script Python de Referência' : 'Ver Script Python de Referência (Apêndice I)'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowOracleJson((v) => !v)}
-              className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-[#fbf9f5] px-3 py-1.5 font-mono text-xs text-[#1c1917] hover:border-[#1e3a5f]"
-            >
-              <FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>{showOracleJson ? 'Ocultar calculos.json Bruto' : 'Ver calculos.json Bruto'}</span>
-            </button>
-          </div>
-
-          {showPythonScript ? (
-            <pre className="max-h-96 overflow-auto border border-[#e2ddd3] bg-[#1c1917] p-4 font-mono text-[11px] leading-relaxed text-[#f5f5f4]">
-              {PRAMANA_APPENDIX_I_PYTHON}
-            </pre>
-          ) : null}
-
-          {showOracleJson ? (
-            <pre className="max-h-96 overflow-auto border border-[#e2ddd3] bg-[#1c1917] p-4 font-mono text-[11px] leading-relaxed text-[#f5f5f4]">
-              {JSON.stringify(PRAMANA_APPENDIX_I_ORACLE, null, 2)}
-            </pre>
-          ) : null}
         </section>
       ) : null}
 
-      {/* 3. §13 & APÊNDICE TÉCNICO II */}
+      {/* 3. FONTES E REFERÊNCIAS */}
       {subView === 'appendix2' ? (
         <div id="pramana-appendix-2" className="space-y-6">
-          {/* Anexos Locais A01–A05 */}
+          {/* Obras e documentos-base A01–A05 */}
           <section className="border border-[#e2ddd3] bg-white p-5 space-y-3">
             <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-              §13.1 Inventário Local e Hashes SHA-256 (A01–A05)
+              Documentos-base consultados (A01–A05)
             </h4>
             <p className="text-xs text-[#57534e]">
               {PRAMANA_SOURCE_MANIFEST.copyrightExclusionNote}
             </p>
             <div className="overflow-x-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-                <thead className="bg-[#f3efe7] font-mono text-[11px] uppercase tracking-wider text-[#44403c]">
+              <table className="w-full min-w-[640px] border-collapse text-left text-xs">
+                <thead className="bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                   <tr>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">ID</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Arquivo</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Bytes</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Extensão e Nível</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">SHA-256</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Código</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Documento</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Extensão e nível de leitura</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3]">
                   {PRAMANA_ANNEXES_A01_A05.map((a) => (
                     <tr key={a.id} className="hover:bg-[#faf7f1]">
-                      <td className="px-3 py-2 font-mono font-semibold text-[#8c3b19]">{a.id}</td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-[#1c1917]">{a.nomeExato}</td>
-                      <td className="px-3 py-2 font-mono text-[11px] tabular-nums">{a.bytes.toLocaleString('pt-BR')}</td>
+                      <td className="px-3 py-2 font-semibold text-[#8c3b19]">{a.id}</td>
+                      <td className="px-3 py-2 font-medium text-[#1c1917]">{a.nomeExato}</td>
                       <td className="px-3 py-2 text-[#44403c]">{a.extensaoENivel}</td>
-                      <td className="px-3 py-2 font-mono text-[10px] text-[#57534e]">{a.sha256}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -445,11 +345,11 @@ export function PramanaAppendicesAndCoverage({
             </div>
           </section>
 
-          {/* §13.3 Confronto W001–W106 */}
+          {/* Quadro de confronto das fontes W001–W106 */}
           <section className="border border-[#e2ddd3] bg-white p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-                §13.3 Quadro Completo de Confronto das Fontes W001–W106 ({filteredConfronto.length}/{PRAMANA_W_CONFRONTO_106.length})
+                Quadro de confronto bibliográfico ({filteredConfronto.length} de {PRAMANA_W_CONFRONTO_106.length})
               </h4>
               <div className="relative w-full sm:w-72">
                 <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#78716c]" aria-hidden="true" />
@@ -457,30 +357,30 @@ export function PramanaAppendicesAndCoverage({
                   type="search"
                   value={confrontoQuery}
                   onChange={(e) => setConfrontoQuery(e.target.value)}
-                  placeholder="Filtrar W001–W106..."
+                  placeholder="Filtrar por código, título ou tema..."
                   className="w-full border border-[#d6d0c4] bg-[#fbf9f5] py-1.5 pl-8 pr-2 text-xs text-[#1c1917]"
                 />
               </div>
             </div>
             <div className="max-h-96 overflow-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[760px] border-collapse text-left text-xs">
-                <thead className="sticky top-0 bg-[#f3efe7] font-mono text-[11px] uppercase tracking-wider text-[#44403c]">
+              <table className="w-full min-w-[740px] border-collapse text-left text-xs">
+                <thead className="sticky top-0 bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                   <tr>
                     <th className="border-b border-[#e2ddd3] px-3 py-2">Fonte</th>
                     <th className="border-b border-[#e2ddd3] px-3 py-2">Título</th>
                     <th className="border-b border-[#e2ddd3] px-3 py-2">Tema</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Relação e Restrição</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Relação e restrição</th>
                     <th className="border-b border-[#e2ddd3] px-3 py-2">Seção</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3]">
                   {filteredConfronto.map((r) => (
                     <tr key={r.fonte} className="hover:bg-[#faf7f1]">
-                      <td className="px-3 py-2 font-mono font-semibold text-[#1e3a5f]">{r.fonte}</td>
+                      <td className="px-3 py-2 font-semibold text-[#1e3a5f]">{r.fonte}</td>
                       <td className="px-3 py-2 text-[#1c1917]">{r.titulo}</td>
                       <td className="px-3 py-2 text-[#44403c]">{r.tema}</td>
                       <td className="px-3 py-2 text-[#292524]">{r.relacaoERestricao}</td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-[#8c3b19]">{r.secao}</td>
+                      <td className="px-3 py-2 font-medium text-[#8c3b19]">{r.secao}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -488,28 +388,28 @@ export function PramanaAppendicesAndCoverage({
             </div>
           </section>
 
-          {/* §13.4 (19) & §13.5 (H01–H09) */}
+          {/* Sub-fontes específicas e complementares */}
           <div className="grid gap-6 lg:grid-cols-2">
             <section className="border border-[#e2ddd3] bg-white p-5 space-y-3">
               <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-                §13.4 Sub-fontes com Leitura por Retorno Específico ({PRAMANA_READING_EVIDENCE_19.length})
+                Subfontes com consulta específica ({PRAMANA_READING_EVIDENCE_19.length})
               </h4>
               <div className="max-h-80 overflow-auto border border-[#e2ddd3]">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="sticky top-0 bg-[#f3efe7] font-mono text-[10px] uppercase tracking-wider text-[#44403c]">
+                  <thead className="sticky top-0 bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                     <tr>
-                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">ID</th>
-                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Âncora &amp; Localizador</th>
-                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Entailment Limitado</th>
+                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Código</th>
+                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Referência e localizador</th>
+                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Alcance da evidência</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#e2ddd3]">
                     {PRAMANA_READING_EVIDENCE_19.map((item) => (
                       <tr key={item.id}>
-                        <td className="px-2.5 py-2 font-mono font-semibold text-[#8c3b19]">{item.id}</td>
+                        <td className="px-2.5 py-2 font-semibold text-[#8c3b19]">{item.id}</td>
                         <td className="px-2.5 py-2">
                           <div className="font-medium text-[#1c1917]">{item.ancora}</div>
-                          <div className="font-mono text-[10px] text-[#57534e] break-all">{item.acessoELocalizador}</div>
+                          <div className="text-[11px] text-[#57534e] break-all">{item.acessoELocalizador}</div>
                         </td>
                         <td className="px-2.5 py-2 text-[#44403c]">{item.entailmentLimitado}</td>
                       </tr>
@@ -521,15 +421,15 @@ export function PramanaAppendicesAndCoverage({
 
             <section className="border border-[#e2ddd3] bg-white p-5 space-y-3">
               <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-                §13.5 Fontes Humanísticas e Epistêmicas Complementares (H01–H09)
+                Fontes humanísticas e epistemológicas complementares (H01–H09)
               </h4>
               <div className="max-h-80 overflow-auto border border-[#e2ddd3]">
                 <table className="w-full border-collapse text-left text-xs">
-                  <thead className="sticky top-0 bg-[#f3efe7] font-mono text-[10px] uppercase tracking-wider text-[#44403c]">
+                  <thead className="sticky top-0 bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                     <tr>
-                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">ID</th>
-                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Âncora / URL</th>
-                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Papel e Limitação</th>
+                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Código</th>
+                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Referência / Endereço</th>
+                      <th className="border-b border-[#e2ddd3] px-2.5 py-2">Papel e limitação</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#e2ddd3]">
@@ -538,7 +438,7 @@ export function PramanaAppendicesAndCoverage({
                       const safe = sanitizeUrl(rawUrl);
                       return (
                         <tr key={h.id}>
-                          <td className="px-2.5 py-2 font-mono font-semibold text-[#1e3a5f]">{h.id}</td>
+                          <td className="px-2.5 py-2 font-semibold text-[#1e3a5f]">{h.id}</td>
                           <td className="px-2.5 py-2">
                             <div className="font-medium text-[#1c1917]">{h.ancora}</div>
                             {safe !== '#' ? (
@@ -546,13 +446,13 @@ export function PramanaAppendicesAndCoverage({
                                 href={safe}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 font-mono text-[10px] text-[#1e3a5f] hover:underline break-all"
+                                className="inline-flex items-center gap-1 text-[11px] text-[#1e3a5f] hover:underline break-all"
                               >
                                 <span>{rawUrl}</span>
                                 <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                               </a>
                             ) : (
-                              <span className="font-mono text-[10px] text-[#57534e]">{h.urlERetorno}</span>
+                              <span className="text-[11px] text-[#57534e]">{h.urlERetorno}</span>
                             )}
                           </td>
                           <td className="px-2.5 py-2 text-[#44403c]">{h.papelELimitacao}</td>
@@ -565,37 +465,37 @@ export function PramanaAppendicesAndCoverage({
             </section>
           </div>
 
-          {/* Apêndice II: 219 ACCESS_RECORDs */}
+          {/* Registro de consultas externas */}
           <section className="border border-[#e2ddd3] bg-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-                  Apêndice Técnico II — Registro Integral de Acessos Web W001–W219 ({filteredAccessRecords.length}/{PRAMANA_ACCESS_RECORDS_219.length})
+                  Registro histórico de fontes externas ({filteredAccessRecords.length} de {PRAMANA_ACCESS_RECORDS_219.length})
                 </h4>
                 <p className="text-xs text-[#57534e]">
-                  106 raízes do catálogo + 113 descendentes. Todas as URLs são sanitizadas por <code className="font-mono">sanitizeUrl()</code>; nenhuma é buscada pelo cliente.
+                  Catálogo de 106 fontes principais e 113 referências vinculadas documentadas no levantamento histórico.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <select
-                  aria-label="Filtrar grupo de acesso"
+                  aria-label="Filtrar grupo de fontes"
                   value={accessGroupFilter}
                   onChange={(e) => setAccessGroupFilter(e.target.value as 'ALL' | 'roots' | 'additional')}
-                  className="border border-[#d6d0c4] bg-[#fbf9f5] px-2 py-1 font-mono text-xs"
+                  className="border border-[#d6d0c4] bg-[#fbf9f5] px-2 py-1 text-xs"
                 >
-                  <option value="ALL">Todos (219)</option>
-                  <option value="roots">Raízes W001–W106 (106)</option>
-                  <option value="additional">Adicionais W107–W219 (113)</option>
+                  <option value="ALL">Todas (219)</option>
+                  <option value="roots">Principais W001–W106 (106)</option>
+                  <option value="additional">Vinculadas W107–W219 (113)</option>
                 </select>
                 <select
-                  aria-label="Filtrar HTTP status"
+                  aria-label="Filtrar situação de consulta"
                   value={accessStatusFilter}
                   onChange={(e) => setAccessStatusFilter(e.target.value as 'ALL' | '200' | 'FAIL')}
-                  className="border border-[#d6d0c4] bg-[#fbf9f5] px-2 py-1 font-mono text-xs"
+                  className="border border-[#d6d0c4] bg-[#fbf9f5] px-2 py-1 text-xs"
                 >
-                  <option value="ALL">Todos HTTP</option>
-                  <option value="200">HTTP 200</option>
-                  <option value="FAIL">Falhas / Bloqueios</option>
+                  <option value="ALL">Todas as situações</option>
+                  <option value="200">Consulta concluída</option>
+                  <option value="FAIL">Indisponíveis ou restritas</option>
                 </select>
                 <div className="relative w-56">
                   <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#78716c]" aria-hidden="true" />
@@ -603,7 +503,7 @@ export function PramanaAppendicesAndCoverage({
                     type="search"
                     value={accessQuery}
                     onChange={(e) => setAccessQuery(e.target.value)}
-                    placeholder="Buscar W-ID, URL, âncora..."
+                    placeholder="Buscar código, endereço ou tema..."
                     className="w-full border border-[#d6d0c4] bg-[#fbf9f5] py-1 pl-8 pr-2 text-xs"
                   />
                 </div>
@@ -611,15 +511,13 @@ export function PramanaAppendicesAndCoverage({
             </div>
 
             <div className="max-h-[420px] overflow-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[960px] border-collapse text-left text-xs">
-                <thead className="sticky top-0 bg-[#f3efe7] font-mono text-[10px] uppercase tracking-wider text-[#44403c]">
+              <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+                <thead className="sticky top-0 bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                   <tr>
-                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">ID / Pai</th>
-                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">HTTP / Acesso</th>
-                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">Bytes / Links</th>
-                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">URL Solicitada</th>
-                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">Âncora / Retorno Web</th>
-                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">SHA-256</th>
+                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">Código / Origem</th>
+                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">Situação da consulta</th>
+                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">Endereço de referência</th>
+                    <th className="border-b border-[#e2ddd3] px-2.5 py-2">Descrição</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3]">
@@ -627,19 +525,15 @@ export function PramanaAppendicesAndCoverage({
                     const safeHref = sanitizeUrl(rec.url);
                     return (
                       <tr key={rec.id} className="align-top hover:bg-[#faf7f1]">
-                        <td className="px-2.5 py-2 font-mono text-[11px]">
+                        <td className="px-2.5 py-2 text-xs">
                           <div className="font-semibold text-[#8c3b19]">{rec.id}</div>
-                          <div className="text-[#78716c]">{rec.pai}</div>
+                          <div className="text-[11px] text-[#78716c]">{rec.pai}</div>
                         </td>
-                        <td className="px-2.5 py-2 font-mono text-[11px]">
+                        <td className="px-2.5 py-2 text-xs">
                           <div className={rec.httpStatus === '200' ? 'text-[#166534] font-semibold' : 'text-[#8c3b19] font-semibold'}>
-                            {rec.httpStatus}
+                            {rec.httpStatus === '200' ? 'Consultada' : 'Indisponível ou restrita'}
                           </div>
-                          <div className="text-[#44403c]">{rec.acessoDireto}</div>
-                        </td>
-                        <td className="px-2.5 py-2 font-mono text-[11px] tabular-nums text-[#44403c]">
-                          <div>{rec.bytes !== null ? `${rec.bytes.toLocaleString('pt-BR')} B` : '—'}</div>
-                          <div className="text-[#78716c]">{rec.links !== null ? `${rec.links} links` : '—'}</div>
+                          <div className="text-[11px] text-[#44403c]">{rec.acessoDireto}</div>
                         </td>
                         <td className="px-2.5 py-2 max-w-xs break-all">
                           {safeHref !== '#' ? (
@@ -647,21 +541,18 @@ export function PramanaAppendicesAndCoverage({
                               href={safeHref}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 font-mono text-[10px] text-[#1e3a5f] hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] text-[#1e3a5f] hover:underline"
                             >
                               <span>{rec.url}</span>
                               <ExternalLink className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                             </a>
                           ) : (
-                            <span className="font-mono text-[10px] text-[#78716c]">{rec.url}</span>
+                            <span className="text-[11px] text-[#78716c]">{rec.url}</span>
                           )}
                         </td>
                         <td className="px-2.5 py-2 text-[#292524]">
                           <div className="font-medium">{rec.ancora}</div>
-                          <div className="font-mono text-[10px] text-[#78716c]">{rec.retornoWeb}</div>
-                        </td>
-                        <td className="px-2.5 py-2 font-mono text-[10px] text-[#57534e]">
-                          {rec.sha256 ? `${rec.sha256.slice(0, 16)}…` : '—'}
+                          <div className="text-[11px] text-[#78716c]">{rec.retornoWeb}</div>
                         </td>
                       </tr>
                     );
@@ -671,145 +562,65 @@ export function PramanaAppendicesAndCoverage({
             </div>
           </section>
 
-          {/* Grafo TSV de Hiperlinks (14.373 URLs distintas) & Scripts fetch_*.py */}
+          {/* Resumo quantitativo da rede de citações externas */}
           <section className="border border-[#e2ddd3] bg-white p-5 space-y-4">
             <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-              Grafo Completo de Hiperlinks Extraídos (TSV · Apêndice II) &amp; Scripts de Coleta
+              Panorama quantitativo da rede de referências citadas
             </h4>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 font-mono text-xs">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
               <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                <div className="text-[10px] uppercase text-[#57534e]">Ocorrências brutas (todas as rodadas)</div>
+                <div className="text-[11px] text-[#57534e]">Ocorrências registradas</div>
                 <div className="mt-1 text-lg font-semibold text-[#1c1917] tabular-nums">
                   {PRAMANA_HYPERLINK_GRAPH_STATS.rawOccurrencesAllRounds.toLocaleString('pt-BR')}
                 </div>
               </div>
               <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                <div className="text-[10px] uppercase text-[#57534e]">URLs distintas (TSV)</div>
+                <div className="text-[11px] text-[#57534e]">Referências distintas</div>
                 <div className="mt-1 text-lg font-semibold text-[#1c1917] tabular-nums">
                   {PRAMANA_HYPERLINK_GRAPH_STATS.distinctUrlsAllRounds.toLocaleString('pt-BR')}
                 </div>
               </div>
               <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                <div className="text-[10px] uppercase text-[#57534e]">Tentativas diretas casadas</div>
+                <div className="text-[11px] text-[#57534e]">Consultas diretas registradas</div>
                 <div className="mt-1 text-lg font-semibold text-[#1e3a5f] tabular-nums">
                   {PRAMANA_HYPERLINK_GRAPH_STATS.matchedDirectAttempts.toLocaleString('pt-BR')}
                 </div>
               </div>
               <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3">
-                <div className="text-[10px] uppercase text-[#57534e]">Candidatas não visitadas</div>
+                <div className="text-[11px] text-[#57534e]">Referências ainda não consultadas</div>
                 <div className="mt-1 text-lg font-semibold text-[#8c3b19] tabular-nums">
                   {PRAMANA_HYPERLINK_GRAPH_STATS.unvisitedCandidates.toLocaleString('pt-BR')}
                 </div>
               </div>
             </div>
-
-            <div className="grid gap-4 lg:grid-cols-2">
-              <div className="border border-[#e2ddd3]">
-                <div className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 font-mono text-[11px] font-semibold uppercase text-[#44403c]">
-                  Top 12 Origens por Grau de Saída ({PRAMANA_HYPERLINK_GRAPH_STATS.distinctOriginCount} origens)
-                </div>
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead className="bg-[#fbf9f5] font-mono text-[10px] text-[#57534e]">
-                    <tr>
-                      <th className="border-b border-[#e2ddd3] px-3 py-1.5">Origem</th>
-                      <th className="border-b border-[#e2ddd3] px-3 py-1.5">Links Distintos</th>
-                      <th className="border-b border-[#e2ddd3] px-3 py-1.5">Tentados</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#e2ddd3] font-mono text-[11px] tabular-nums">
-                    {PRAMANA_HYPERLINK_GRAPH_STATS.topOriginsByOutdegree.slice(0, 12).map((o) => (
-                      <tr key={o.originId}>
-                        <td className="px-3 py-1.5 font-semibold text-[#8c3b19]">{o.originId}</td>
-                        <td className="px-3 py-1.5">{o.total.toLocaleString('pt-BR')}</td>
-                        <td className="px-3 py-1.5 text-[#1e3a5f]">{o.attempted}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div className="border border-[#e2ddd3]">
-                <div className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 font-mono text-[11px] font-semibold uppercase text-[#44403c]">
-                  Top 12 Hosts Distintos ({PRAMANA_HYPERLINK_GRAPH_STATS.distinctHostCount} hosts)
-                </div>
-                <table className="w-full border-collapse text-left text-xs">
-                  <thead className="bg-[#fbf9f5] font-mono text-[10px] text-[#57534e]">
-                    <tr>
-                      <th className="border-b border-[#e2ddd3] px-3 py-1.5">Host</th>
-                      <th className="border-b border-[#e2ddd3] px-3 py-1.5">URLs Distintas</th>
-                      <th className="border-b border-[#e2ddd3] px-3 py-1.5">Tentadas</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#e2ddd3] font-mono text-[11px] tabular-nums">
-                    {PRAMANA_HYPERLINK_GRAPH_STATS.topHostsByDistinctUrls.slice(0, 12).map((h) => (
-                      <tr key={h.host}>
-                        <td className="px-3 py-1.5 font-semibold text-[#1c1917]">{h.host}</td>
-                        <td className="px-3 py-1.5">{h.total.toLocaleString('pt-BR')}</td>
-                        <td className="px-3 py-1.5 text-[#1e3a5f]">{h.attempted}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {(
-                [
-                  { id: 'fetch_roots', label: 'fetch_roots.py' },
-                  { id: 'fetch_sub', label: 'fetch_sub.py' },
-                  { id: 'fetch_more', label: 'fetch_more.py' },
-                ] as const
-              ).map((sc) => (
-                <button
-                  key={sc.id}
-                  type="button"
-                  onClick={() => setSelectedFetchScript((prev) => (prev === sc.id ? 'none' : sc.id))}
-                  className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs ${
-                    selectedFetchScript === sc.id
-                      ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
-                      : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#1c1917] hover:border-[#1e3a5f]'
-                  }`}
-                >
-                  <FileCode2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{selectedFetchScript === sc.id ? `Ocultar ${sc.label}` : `Ver ${sc.label}`}</span>
-                </button>
-              ))}
-            </div>
-
-            {selectedFetchScript !== 'none' ? (
-              <pre className="max-h-96 overflow-auto border border-[#e2ddd3] bg-[#1c1917] p-4 font-mono text-[11px] leading-relaxed text-[#f5f5f4]">
-                {PRAMANA_FETCH_SCRIPTS[selectedFetchScript]}
-              </pre>
-            ) : null}
           </section>
         </div>
       ) : null}
 
-      {/* 4. §14 CLAIMS C01–C12, 6 LIMITAÇÕES E AUDITORIA A–L */}
+      {/* 4. PROPOSIÇÕES, LIMITAÇÕES E VERIFICAÇÃO */}
       {subView === 'audit14' ? (
         <div id="pramana-audit-14" className="space-y-6">
           <section className="border border-[#e2ddd3] bg-white p-5 space-y-3">
             <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-              §14.1 Quadro de Afirmações e Falseabilidade (C01–C12)
+              Quadro de proposições e critérios de falseabilidade (C01–C12)
             </h4>
             <div className="overflow-x-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[780px] border-collapse text-left text-xs">
-                <thead className="bg-[#f3efe7] font-mono text-[11px] uppercase tracking-wider text-[#44403c]">
+              <table className="w-full min-w-[760px] border-collapse text-left text-xs">
+                <thead className="bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                   <tr>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Claim</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Enunciado</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Estado / Origem</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Suporte e Condição</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Falseador ou Situação</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Código</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Proposição</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Estatuto e origem</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Suporte e condição</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Critério de refutação ou situação</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3]">
                   {PRAMANA_CLAIMS_C01_C12.map((c) => (
                     <tr key={c.claim} className="align-top hover:bg-[#faf7f1]">
-                      <td className="px-3 py-2 font-mono font-semibold text-[#8c3b19]">{c.claim}</td>
+                      <td className="px-3 py-2 font-semibold text-[#8c3b19]">{c.claim}</td>
                       <td className="px-3 py-2 text-[#1c1917]">{c.enunciado}</td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-[#1e3a5f]">{c.estadoOrigem}</td>
+                      <td className="px-3 py-2 text-[11px] text-[#1e3a5f]">{c.estadoOrigem}</td>
                       <td className="px-3 py-2 text-[#44403c]">{c.suporteECondicao}</td>
                       <td className="px-3 py-2 text-[#8c3b19]">{c.falseadorOuSituacao}</td>
                     </tr>
@@ -821,22 +632,22 @@ export function PramanaAppendicesAndCoverage({
 
           <section className="border border-[#e2ddd3] bg-white p-5 space-y-3">
             <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-              §14.2 Limitações Estruturais Declaradas (6 Requisitos Materiais)
+              Limitações estruturais declaradas (6 requisitos materiais)
             </h4>
             <div className="overflow-x-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[700px] border-collapse text-left text-xs">
-                <thead className="bg-[#f3efe7] font-mono text-[11px] uppercase tracking-wider text-[#44403c]">
+              <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+                <thead className="bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                   <tr>
                     <th className="border-b border-[#e2ddd3] px-3 py-2">Requisito</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Status</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Condição Concreta para Admissibilidade</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Situação</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Condição concreta para admissibilidade</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3]">
                   {PRAMANA_LIMITATIONS_6.map((l, i) => (
                     <tr key={i} className="align-top hover:bg-[#faf7f1]">
                       <td className="px-3 py-2 font-medium text-[#1c1917]">{l.requisito}</td>
-                      <td className="px-3 py-2 font-mono text-[11px] text-[#8c3b19]">{l.status}</td>
+                      <td className="px-3 py-2 text-xs text-[#8c3b19]">{l.status}</td>
                       <td className="px-3 py-2 text-[#44403c]">{l.condicaoConcreta}</td>
                     </tr>
                   ))}
@@ -847,30 +658,27 @@ export function PramanaAppendicesAndCoverage({
 
           <section className="border border-[#e2ddd3] bg-white p-5 space-y-3">
             <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-              §14.3 Verificação Estrutural A–L e Códigos de Pendência (ISSUE_CODES)
+              Verificação estrutural e lacunas materiais (A–L)
             </h4>
             <div className="overflow-x-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[700px] border-collapse text-left text-xs">
-                <thead className="bg-[#f3efe7] font-mono text-[11px] uppercase tracking-wider text-[#44403c]">
+              <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+                <thead className="bg-[#f3efe7] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                   <tr>
                     <th className="border-b border-[#e2ddd3] px-3 py-2">Dimensão</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Verificação &amp; Ponteiro</th>
-                    <th className="border-b border-[#e2ddd3] px-3 py-2">Lacuna Material</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Verificação e referência</th>
+                    <th className="border-b border-[#e2ddd3] px-3 py-2">Lacuna material</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3]">
                   {PRAMANA_AUDIT_A_L.map((row) => (
                     <tr key={row.item} className="align-top hover:bg-[#faf7f1]">
-                      <td className="px-3 py-2 font-mono font-semibold text-[#1e3a5f]">{row.item}</td>
+                      <td className="px-3 py-2 font-semibold text-[#1e3a5f]">{row.item}</td>
                       <td className="px-3 py-2 text-[#292524]">{row.verificacaoEPonteiro}</td>
                       <td className="px-3 py-2 text-[#8c3b19]">{row.lacunaMaterial}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>
-            <div className="border border-[#e2ddd3] bg-[#fef2f2]/60 p-3 text-xs leading-relaxed text-[#44403c]">
-              {PRAMANA_ISSUE_CODES_NOTE}
             </div>
           </section>
         </div>

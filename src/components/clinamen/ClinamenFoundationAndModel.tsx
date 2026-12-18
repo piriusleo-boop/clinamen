@@ -47,6 +47,7 @@ import {
   type DagEdge,
   type ForbiddenOrAllowedEValueMetric,
 } from '../../math/clinamenConsolidationMath';
+import { formatScientificErrorMessage } from '../../utils/scientificPresentation';
 import { EpistemicMeta } from '../EpistemicMeta';
 import { MathFormula } from '../MathFormula';
 
@@ -619,15 +620,15 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
               Contrato Analítico de 12 Atributos &amp; Importador CSV/Tabela com Mapeamento Explícito
             </h3>
           </div>
-          <EpistemicMeta state="CALCULADO" genealogy="parseAndAuditCsvTable (§2 / Parte II §6)" />
+          <EpistemicMeta state="CALCULADO" genealogy="Verificação de qualidade de tabela de dados" />
         </div>
 
-        {/* 5 Camadas de Governança (Parte II §6) */}
+        {/* 5 Camadas de Governança */}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5 text-[11px]">
           {FIVE_GOVERNANCE_LAYERS.map((g) => (
             <div key={g.layer} className="border border-[#e2ddd3] bg-[#fbf9f5] p-2.5 flex flex-col justify-between gap-1.5">
               <div>
-                <div className="font-mono font-semibold text-[#1e3a5f]">{g.layer}</div>
+                <div className="font-semibold text-[#1e3a5f]">{g.layer}</div>
                 <p className="mt-1 text-[#292524]">{g.attributes}</p>
               </div>
               <p className="border-t border-[#e2ddd3] pt-1 text-[#8c3b19] font-medium">{g.blockRule}</p>
@@ -635,7 +636,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
           ))}
         </div>
 
-        {/* Contrato de 12 atributos + checkboxes de governança */}
+        {/* Contrato de 12 atributos + verificações de governança */}
         <div className="space-y-3 border border-[#e2ddd3] bg-[#faf7f1] p-4 text-xs">
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             {(
@@ -665,7 +666,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
               </label>
             ))}
           </div>
-          <div className="flex flex-wrap items-center gap-4 border-t border-[#e2ddd3] pt-2.5 text-[11px] font-mono">
+          <div className="flex flex-wrap items-center gap-4 border-t border-[#e2ddd3] pt-2.5 text-xs">
             <label className="inline-flex items-center gap-2 text-[#1c1917]">
               <input
                 type="checkbox"
@@ -674,7 +675,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                   setAnalyticContract12((p) => ({ ...p, privacidadeMinimizacao: e.target.checked }))
                 }
               />
-              <span>Minimização e privacidade verificadas (sem exposição de PII)</span>
+              <span>Minimização e privacidade verificadas (sem exposição de dados pessoais identificáveis)</span>
             </label>
             <label className="inline-flex items-center gap-2 text-[#1c1917]">
               <input
@@ -684,7 +685,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                   setAnalyticContract12((p) => ({ ...p, controleAcessoAuditado: e.target.checked }))
                 }
               />
-              <span>Controle de acesso auditado (hash SHA-256 comprova identidade digital, não verdade)</span>
+              <span>Controle de acesso verificado (integridade do arquivo não equivale a verdade empírica)</span>
             </label>
           </div>
         </div>
@@ -816,7 +817,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
 
                 {csvAudit.value.conflicts.length > 0 ? (
                   <div className="border border-[#8c3b19]/30 bg-[#fef2f2] p-2.5 text-[11px] text-[#8c3b19]">
-                    <strong>Conflitos preservados em RAW:</strong> {csvAudit.value.conflicts.join(' · ')}
+                    <strong>Conflitos preservados nos dados originais:</strong> {csvAudit.value.conflicts.join(' · ')}
                   </div>
                 ) : null}
 
@@ -826,7 +827,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                       <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono">
                         <th className="px-2 py-1.5">Linha</th>
                         <th className="px-2 py-1.5">Chave</th>
-                        <th className="px-2 py-1.5 text-right">Valor RAW</th>
+                        <th className="px-2 py-1.5 text-right">Valor original</th>
                         <th className="px-2 py-1.5">Unidade · Período</th>
                         <th className="px-2 py-1.5">Conflito</th>
                       </tr>
@@ -839,7 +840,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                             {r.entityKey || '(vazio)'}
                           </td>
                           <td className="px-2 py-1 text-right font-mono">
-                            {r.isMissing ? <span className="text-[#8c3b19]">NULL (ausente)</span> : r.value}
+                            {r.isMissing ? <span className="text-[#8c3b19]">Ausente</span> : r.value}
                           </td>
                           <td className="px-2 py-1 font-mono">{r.unit} · {r.period}</td>
                           <td className="px-2 py-1 text-[#8c3b19]">{r.conflictNote ?? '—'}</td>
@@ -861,17 +862,17 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
             Contrato de Dado Elementar <span className="font-mono text-lg">d = (valor, significado, tempo, unidade, proveniência, contexto)</span>
           </h3>
           <p className="mt-1 text-xs text-[#57534e]">
-            Separa registros brutos imutáveis (RAW) de transformações derivadas versionadas e preserva valores ausentes (<code className="font-mono">NULL ≠ 0</code>).
+            Separa registros originais imutáveis de transformações derivadas versionadas e preserva valores ausentes (dado ausente nunca equivale a zero).
           </p>
         </div>
 
         <div className="grid gap-3 border border-[#e2ddd3] bg-[#faf7f1] p-4 text-xs sm:grid-cols-2 lg:grid-cols-4">
           <label className="font-medium">
-            ID Bruto
+            Identificador do registro
             <input type="text" value={newId} onChange={(e) => setNewId(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono" />
           </label>
           <label className="font-medium">
-            Valor (vazio ou NULL = ausente)
+            Valor (deixe em branco para dado ausente)
             <input type="text" value={newValStr} onChange={(e) => setNewValStr(e.target.value)} className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono" />
           </label>
           <label className="font-medium">
@@ -928,8 +929,8 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
         <div className="grid gap-4 lg:grid-cols-2">
           <div className="overflow-x-auto border border-[#e2ddd3]">
             <table className="w-full border-collapse text-left text-xs tabular-nums">
-              <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-mono font-semibold uppercase text-[#1c1917]">
-                Camada RAW Imutável ({rawRecords.length} registros)
+              <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left text-xs font-semibold text-[#1c1917]">
+                Dados originais imutáveis ({rawRecords.length} registros)
               </caption>
               <thead>
                 <tr className="border-b border-[#e2ddd3] font-mono text-[#57534e]">
@@ -947,7 +948,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                     </td>
                     <td className="px-2.5 py-2 text-right font-mono font-semibold">
                       {r.isMissing ? (
-                        <span className="text-[#8c3b19]">NULL (ausente)</span>
+                        <span className="text-[#8c3b19]">Ausente</span>
                       ) : (
                         r.valor?.toLocaleString('pt-BR')
                       )}
@@ -963,14 +964,14 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
 
           <div className="overflow-x-auto border border-[#e2ddd3]">
             <table className="w-full border-collapse text-left text-xs tabular-nums">
-              <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left font-mono font-semibold uppercase text-[#1c1917]">
-                Transformações Derivadas Versionadas ({transforms.length})
+              <caption className="border-b border-[#e2ddd3] bg-[#f3efe7] px-3 py-2 text-left text-xs font-semibold text-[#1c1917]">
+                Transformações derivadas versionadas ({transforms.length})
               </caption>
               <thead>
                 <tr className="border-b border-[#e2ddd3] font-mono text-[#57534e]">
                   <th className="px-2.5 py-1.5">Origem · Regra</th>
                   <th className="px-2.5 py-1.5 text-right">Saída</th>
-                  <th className="px-2.5 py-1.5">Nota de Linhagem</th>
+                  <th className="px-2.5 py-1.5">Nota de linhagem</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e2ddd3]">
@@ -981,7 +982,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                     </td>
                     <td className="px-2.5 py-2 text-right font-mono font-semibold">
                       {tr.preservedMissing ? (
-                        <span className="text-[#8c3b19]">NULL preservado</span>
+                        <span className="text-[#8c3b19]">Ausente preservado</span>
                       ) : (
                         tr.computedValue?.toLocaleString('pt-BR', { maximumFractionDigits: 3 })
                       )}
@@ -1006,7 +1007,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
               Equações Acopladas <span className="font-mono text-lg">(F_t, X_t)</span> &amp; Escore Robusto MAD com Bloqueio
             </h3>
           </div>
-          <EpistemicMeta state="CALCULADO" genealogy="simulateTwoEquationSystem · evaluateTrainTestResidualsMad" />
+          <EpistemicMeta state="CALCULADO" genealogy="Simulação de processo, observação e desvio robusto (MAD)" />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-12 text-xs">
@@ -1134,7 +1135,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                 <div className="grid grid-cols-3 gap-2 tabular-nums bg-white border border-[#e2ddd3] p-2.5 font-mono text-[11px]">
                   <div>Mediana treino: <strong>{madEval.value.trainMedian.toFixed(3)}</strong></div>
                   <div>MAD treino: <strong>{madEval.value.trainMad.toFixed(3)}</strong></div>
-                  <div>1,4826·MAD: <strong>{madEval.value.scaleSigma === null ? 'INDEFINIDO' : madEval.value.scaleSigma.toFixed(4)}</strong></div>
+                  <div>1,4826·MAD: <strong>{madEval.value.scaleSigma === null ? 'Indefinido' : madEval.value.scaleSigma.toFixed(4)}</strong></div>
                 </div>
                 {madEval.value.madZeroBlocked ? (
                   <div className="border border-[#8c3b19]/40 bg-[#fef2f2] p-2.5 text-[11px] font-medium text-[#8c3b19]">
@@ -1158,7 +1159,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                           <td className="px-2 py-1">{it.delta >= 0 ? '+' : ''}{it.delta.toFixed(3)}</td>
                           <td className="px-2 py-1">{it.absDevFromTrainMed.toFixed(3)}</td>
                           <td className="px-2 py-1 font-semibold text-[#8c3b19]">
-                            {it.robustScoreS === null ? 'INDEFINIDO (MAD=0)' : it.robustScoreS.toFixed(4)}
+                            {it.robustScoreS === null ? 'Indefinido (MAD = 0)' : it.robustScoreS.toFixed(4)}
                           </td>
                         </tr>
                       ))}
@@ -1177,8 +1178,8 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
         <section className="min-w-0 border border-[#e2ddd3] bg-white p-5 space-y-3 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
             <div>
-              <span className="font-mono text-[11px] font-semibold uppercase text-[#8c3b19]">
-                Simulação Direcional SINTÉTICA (atraso + censura)
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8c3b19]">
+                Simulação didática direcional (atraso e censura)
               </span>
               <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
                 Modelo Observacional <span className="font-mono text-base">X_t = M_t(F_t) + ε_t</span>
@@ -1230,7 +1231,7 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                         <td className="px-2 py-1">{pt.mediatedVal !== null ? pt.mediatedVal.toFixed(2) : pt.censored ? 'CENSURADO' : 'ATRASO'}</td>
                         <td className="px-2 py-1">{pt.noiseVal.toFixed(2)}</td>
                         <td className="px-2 py-1 font-semibold text-[#1e3a5f]">
-                          {pt.xObserved !== null ? pt.xObserved.toFixed(2) : 'NULL'}
+                          {pt.xObserved !== null ? pt.xObserved.toFixed(2) : 'Ausente'}
                         </td>
                       </tr>
                     ))}
@@ -1317,8 +1318,8 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
             </h3>
           </div>
           <div className="flex flex-wrap gap-1.5 text-xs">
-            <button type="button" onClick={() => onNavigateHash('#lab-a')} className="border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 font-mono text-[11px] text-[#1e3a5f] hover:border-[#1e3a5f]">
-              Lab (a) DAG
+            <button type="button" onClick={() => onNavigateHash('#lab-a')} className="border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 text-xs font-medium text-[#1e3a5f] hover:border-[#1e3a5f]">
+              Lab (a) Diagrama causal
             </button>
             <button type="button" onClick={() => onNavigateHash('#lab-b')} className="border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 font-mono text-[11px] text-[#1e3a5f] hover:border-[#1e3a5f]">
               Lab (b) Simpson
@@ -1543,46 +1544,46 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                     onChange={(e) => setEValueMetricType(e.target.value as ForbiddenOrAllowedEValueMetric)}
                     className="mt-1 block border border-[#d6d0c4] bg-white px-2 py-1 font-mono"
                   >
-                    <option value="RR">RR — Razão de Riscos causal (permitido)</option>
-                    <option value="AUC">AUC (proibido — bloqueio fail-closed)</option>
-                    <option value="RESIDUO">RESIDUO δ (proibido — bloqueio fail-closed)</option>
-                    <option value="SCORE">SCORE S (proibido — bloqueio fail-closed)</option>
+                    <option value="RR">Razão de riscos causal (permitida)</option>
+                    <option value="AUC">Área sob a curva (não permitida para este cálculo)</option>
+                    <option value="RESIDUO">Resíduo δ (não permitido para este cálculo)</option>
+                    <option value="SCORE">Pontuação arbitrária (não permitida para este cálculo)</option>
                   </select>
                 </label>
-                <label className="block font-mono text-[11px]">
-                  Valor (RR ≥ 1)
-                  <input type="number" step={0.1} min={1} value={rrInput} onChange={(e) => setRrInput(Number(e.target.value))} className="mt-1 block w-32 border border-[#d6d0c4] bg-white px-2 py-1 font-mono" />
+                <label className="block text-xs font-medium">
+                  Valor (razão de riscos ≥ 1)
+                  <input type="number" step={0.1} min={1} value={rrInput} onChange={(e) => setRrInput(Number(e.target.value))} className="mt-1 block w-32 border border-[#d6d0c4] bg-white px-2 py-1 tabular-nums" />
                 </label>
               </div>
               {eValEval.ok ? (
-                <div className="border border-[#e2ddd3] bg-white p-3 space-y-1 font-mono tabular-nums">
+                <div className="border border-[#e2ddd3] bg-white p-3 space-y-1 tabular-nums">
                   <div className="text-base font-semibold text-[#1e3a5f]">
-                    E-value = {eValEval.value.eValue.toFixed(8)}
+                    Valor E = {eValEval.value.eValue.toFixed(4)}
                   </div>
-                  <p className="font-sans text-[11px] text-[#57534e]">Válido apenas para Razão de Riscos causal RR ≥ 1; nunca aplicar a AUC, escores arbitrários ou resíduos δ.</p>
+                  <p className="text-xs text-[#57534e]">Válido apenas para razão de riscos causal (RR ≥ 1); não se aplica a áreas sob curva, pontuações arbitrárias ou resíduos.</p>
                 </div>
               ) : (
-                <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[#b91c1c] font-mono text-[11px]">{eValEval.reason}</div>
+                <div className="border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[#b91c1c] text-xs">{formatScientificErrorMessage(eValEval.reason)}</div>
               )}
             </div>
           </div>
         ) : null}
 
-        {/* Bancada Editável de Hipóteses Concorrentes H_E & DAG Causal {A, Y, Z, U, M, K} (Parte II §§4, 7.2–7.3) */}
+        {/* Bancada Editável de Hipóteses Concorrentes e Diagrama Causal */}
         <div className="grid gap-6 lg:grid-cols-12 border-t border-[#e2ddd3] pt-5 text-xs">
-          {/* Quadro de Hipóteses H_E */}
+          {/* Quadro de Hipóteses */}
           <div className="min-w-0 lg:col-span-5 space-y-3 border border-[#e2ddd3] bg-[#fbf9f5] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
               <div>
-                <div className="font-mono text-[11px] font-semibold uppercase text-[#8c3b19]">
-                  Parte II §4 · Pluralidade Causal H_E
+                <div className="text-[11px] font-semibold uppercase text-[#8c3b19]">
+                  Pluralidade causal
                 </div>
                 <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-                  Quadro Editável de Hipóteses Concorrentes
+                  Quadro editável de hipóteses concorrentes
                 </h4>
               </div>
               {hypothesesEval.ok ? (
-                <EpistemicMeta state={hypothesesEval.value.epistemicState} genealogy="evaluateCompetingHypotheses" />
+                <EpistemicMeta state={hypothesesEval.value.epistemicState} genealogy="Avaliação de hipóteses concorrentes" />
               ) : null}
             </div>
 
@@ -1664,25 +1665,25 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
             )}
           </div>
 
-          {/* DAG Causal Editável {A, Y, Z, U, M, K} */}
+          {/* Diagrama causal direcionado e sem ciclos */}
           <div className="min-w-0 lg:col-span-7 space-y-3 border border-[#e2ddd3] bg-[#fbf9f5] p-4">
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#e2ddd3] pb-2">
               <div>
-                <div className="font-mono text-[11px] font-semibold uppercase text-[#1e3a5f]">
-                  Parte II §§7.2–7.3 · Validador Editável de DAG Causal
+                <div className="text-[11px] font-semibold uppercase text-[#1e3a5f]">
+                  Verificador editável de diagrama causal direcionado e sem ciclos
                 </div>
                 <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-                  Estrutura &#123;A, Y, Z, U, M, K&#125;: Caminhos, Colisores, Mediadores &amp; Ciclos
+                  Estrutura &#123;A, Y, Z, U, M, K&#125;: caminhos, colisores, mediadores e ciclos
                 </h4>
               </div>
               <select
-                aria-label="Estimando alvo do DAG"
+                aria-label="Estimando alvo do diagrama causal"
                 value={dagEstimand}
                 onChange={(e) => setDagEstimand(e.target.value as 'ATE_TOTAL' | 'EFEITO_DIRETO')}
-                className="border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-[11px]"
+                className="border border-[#d6d0c4] bg-white px-2 py-1 text-xs"
               >
-                <option value="ATE_TOTAL">Estimando: ATE Total</option>
-                <option value="EFEITO_DIRETO">Estimando: Efeito Direto</option>
+                <option value="ATE_TOTAL">Estimando: efeito médio total</option>
+                <option value="EFEITO_DIRETO">Estimando: efeito direto</option>
               </select>
             </div>
 
@@ -1695,9 +1696,9 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
                   setDagAdjustmentIds(['Z']);
                   setDagEstimand('ATE_TOTAL');
                 }}
-                className="border border-[#d6d0c4] bg-white px-2.5 py-1 font-mono text-[11px] hover:border-[#1e3a5f] whitespace-nowrap shrink-0"
+                className="border border-[#d6d0c4] bg-white px-2.5 py-1 text-xs hover:border-[#1e3a5f] whitespace-nowrap shrink-0"
               >
-                DAG Padrão (ajuste Z)
+                Diagrama padrão (ajuste em Z)
               </button>
               <button
                 type="button"
@@ -1858,27 +1859,27 @@ export function ClinamenFoundationAndModel({ onNavigateHash }: ClinamenFoundatio
           </div>
         </div>
 
-        {/* Catálogo Completo de Métodos Causais Candidatos (Parte II §7.3) */}
+        {/* Catálogo de Métodos Causais Candidatos */}
         <div className="space-y-2 border-t border-[#e2ddd3] pt-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-semibold uppercase text-[#57534e]">
-              Parte II §7.3 · Catálogo de Métodos Causais Candidatos &amp; Limites (Não Imputar Causas por IA)
+            <span className="text-xs font-semibold uppercase text-[#57534e]">
+              Catálogo de métodos causais candidatos e seus limites interpretativos
             </span>
-            <EpistemicMeta state="NÃO_VERIFICADO" genealogy="CAUSAL_CANDIDATE_METHODS_CATALOG" />
+            <EpistemicMeta state="NÃO_VERIFICADO" genealogy="Catálogo conceitual de métodos causais" />
           </div>
           <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 text-xs">
             {CAUSAL_CANDIDATE_METHODS_CATALOG.map((card) => (
               <div key={card.id} className="border border-[#e2ddd3] bg-[#fbf9f5] p-3 flex flex-col justify-between gap-1.5">
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="font-mono font-semibold text-[#1c1917]">{card.name}</span>
+                    <span className="font-semibold text-[#1c1917]">{card.name}</span>
                   </div>
                   <p className="mt-1 text-[11px] text-[#292524]">{card.applicability}</p>
                   <p className="mt-1 text-[10px] text-[#57534e]"><strong>Premissas:</strong> {card.assumptions}</p>
                   <p className="mt-1 text-[10px] text-[#8c3b19]"><strong>Limites:</strong> {card.limits}</p>
                 </div>
-                <div className="border-t border-[#e2ddd3] pt-1 font-mono text-[10px] font-semibold text-[#1e3a5f]">
-                  Estado: {card.executionStatus}
+                <div className="border-t border-[#e2ddd3] pt-1 text-[11px] font-medium text-[#1e3a5f]">
+                  Situação: {card.executionStatus}
                 </div>
               </div>
             ))}

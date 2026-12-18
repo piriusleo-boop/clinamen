@@ -40,6 +40,10 @@ import {
   PICS_METAMATRIX_MM01_MM24,
 } from '../data/picsCaseStudyData';
 import { PICS_MODULES_25 } from '../data/picsModulesAndManifestData';
+import {
+  formatCoverageStatusLabel,
+  formatEpistemicLabel,
+} from '../utils/scientificPresentation';
 
 interface GlossaryAndSearchModalProps {
   open: boolean;
@@ -71,7 +75,7 @@ export function GlossaryAndSearchModal({
     const chEntries: SearchableEntry[] = CHAPTERS_DATA.map((c) => ({
       id: c.id,
       title: `${c.numberLabel} — ${c.title}`,
-      category: 'Capítulo',
+      category: 'Exposição teórica',
       origin: `Monografia · ${c.numberLabel}`,
       keywords: `${c.subtitle} ${c.genealogyTag} ${c.referencias.join(' ')}`,
       summary: c.pergunta,
@@ -80,9 +84,9 @@ export function GlossaryAndSearchModal({
 
     const pramanaSecEntries: SearchableEntry[] = PRAMANA_SECTIONS_DATA.map((s) => ({
       id: `pramana-${s.id}`,
-      title: `PRAMANA ${s.number} — ${s.title}`,
-      category: 'PRAMANA 5.1',
-      origin: `RELATORIO_LUCRECIO_PRAMANA_5_1 · ${s.lineRange}`,
+      title: `Formalização ${s.number} — ${s.title}`,
+      category: 'Formalização matemática e estatística',
+      origin: `Formalização · ${s.number}`,
       keywords: `${s.genealogy} ${s.crossLinks.map((cl) => cl.label).join(' ')}`,
       summary: s.summary,
       hashTarget: `#${s.anchor}`,
@@ -90,10 +94,10 @@ export function GlossaryAndSearchModal({
 
     const pramanaCovEntries: SearchableEntry[] = PRAMANA_COVERAGE_MATRIX.map((c, idx) => ({
       id: `pramana-cov-${idx}`,
-      title: `Cobertura PRAMANA · ${c.secao}`,
-      category: `Cobertura (${c.status})`,
-      origin: `${c.componente} · ${c.linhas}`,
-      keywords: `${c.funcao} ${c.teste} ${c.natureza}`,
+      title: `Cobertura formal · ${c.secao}`,
+      category: `Cobertura (${formatCoverageStatusLabel(c.status)})`,
+      origin: `Formalização · ${c.secao}`,
+      keywords: `${c.natureza} ${c.requisito}`,
       summary: c.requisito,
       hashTarget: '#pramana-coverage',
     }));
@@ -101,8 +105,8 @@ export function GlossaryAndSearchModal({
     const bookEntries: SearchableEntry[] = METAMATRIX_101.map((m) => ({
       id: m.id,
       title: `${m.id} · ${m.title}`,
-      category: `Livro ${m.book}`,
-      origin: `Lucrecio_De_Rerum_Natura.md · L${m.lineInCorpus}`,
+      category: `Livro ${m.book} de De rerum natura`,
+      origin: `De rerum natura · Livro ${m.book}`,
       keywords: `${m.route} ${m.contemporaryApplication}`,
       summary: `${m.textSummary} ${m.nexusAndLimit}`,
       hashTarget: `#livro-${m.book}`,
@@ -110,9 +114,9 @@ export function GlossaryAndSearchModal({
 
     const labEntries: SearchableEntry[] = LAB_DEFINITIONS.map((l) => ({
       id: `lab-${l.key}`,
-      title: `Lab ${l.label} — ${l.shortTitle}`,
-      category: 'Laboratório',
-      origin: 'Simulador determinístico local',
+      title: `Laboratório ${l.label} — ${l.shortTitle}`,
+      category: 'Laboratórios',
+      origin: 'Simulação determinística',
       keywords: 'simulador calculo interativo grafico formula',
       summary: l.shortTitle,
       hashTarget: `#lab-${l.key}`,
@@ -122,7 +126,7 @@ export function GlossaryAndSearchModal({
       id: `gloss-${idx}`,
       title: g.term,
       category: g.category,
-      origin: 'Glossário Epistêmico',
+      origin: 'Glossário científico',
       keywords: g.restriction,
       summary: g.definition,
       hashTarget: g.deepLink,
@@ -130,20 +134,20 @@ export function GlossaryAndSearchModal({
 
     const clinamenAppendixEntries: SearchableEntry[] = APPENDIX_A_SECTIONS.map((s) => ({
       id: `clinamen-${s.id}`,
-      title: `CLINAMEN Apêndice A §${s.number} — ${s.title}`,
-      category: 'CLINAMEN · Apêndice A',
-      origin: `LVCRETIVS_metodo_fenomenologico_preliminar.md · §${s.number}`,
-      keywords: `${s.operationalSummary} ${s.epistemicState} ${s.verbatimBody.slice(0, 120)}`,
+      title: `Método fenomenológico preliminar (§${s.number}) — ${s.title}`,
+      category: 'Terapêutica do confundimento',
+      origin: `Apêndice metodológico · §${s.number}`,
+      keywords: `${s.operationalSummary} ${s.verbatimBody.slice(0, 120)}`,
       summary: s.verbatimBody,
       hashTarget: `#${s.anchor}`,
     }));
 
     const clinamenCovEntries: SearchableEntry[] = CLINAMEN_COVERAGE_MATRIX.map((row) => ({
       id: `clinamen-cov-${row.id}`,
-      title: `Cobertura CLINAMEN ${row.id} · ${row.sectionRef}`,
-      category: `CLINAMEN (${row.status})`,
-      origin: row.functionalRef,
-      keywords: `${row.explanationRef} ${row.testRef}`,
+      title: `Cobertura terapêutica ${row.id} · ${row.sectionRef}`,
+      category: `Terapêutica (${formatCoverageStatusLabel(row.status)})`,
+      origin: row.sectionRef,
+      keywords: `${row.requirement} ${row.limitationNote}`,
       summary: `${row.requirement} — ${row.limitationNote}`,
       hashTarget: '#clinamen-coverage',
     }));
@@ -151,17 +155,17 @@ export function GlossaryAndSearchModal({
     const clinamenExtras: SearchableEntry[] = [
       ...ANOMALY_CATEGORIES_10.map((cat) => ({
         id: `clinamen-cat-${cat.id}`,
-        title: `Categoria de Anomalia · ${cat.label}`,
-        category: 'CLINAMEN · Anomalias',
-        origin: 'Apêndice A §6 (categoria de investigação, não estado epistêmico)',
+        title: `Categoria de anomalia · ${cat.label}`,
+        category: 'Terapêutica · Anomalias',
+        origin: 'Taxonomia investigativa de anomalias',
         keywords: cat.exampleHint,
-        summary: `${cat.focus} Ex.: ${cat.exampleHint}`,
+        summary: `${cat.focus} Exemplo: ${cat.exampleHint}`,
         hashTarget: '#clinamen-anomalies',
       })),
       ...CANDIDATE_METHODS_10.map((m) => ({
         id: `clinamen-meth-${m.id}`,
-        title: `Método Candidato · ${m.name}`,
-        category: `CLINAMEN (${m.implementationStatus})`,
+        title: `Método candidato · ${m.name}`,
+        category: `Terapêutica (${formatCoverageStatusLabel(m.implementationStatus)})`,
         origin: m.linkedAppLabel,
         keywords: `${m.inputs} ${m.assumptions}`,
         summary: `${m.purpose} Limite: ${m.limits}`,
@@ -169,9 +173,9 @@ export function GlossaryAndSearchModal({
       })),
       ...GENERALIZATION_DOMAINS_7.map((d) => ({
         id: `clinamen-dom-${d.id}`,
-        title: `Domínio CLINAMEN · ${d.domain}`,
-        category: 'CLINAMEN · 7 Domínios',
-        origin: 'Apêndice A §7',
+        title: `Domínio de aplicação · ${d.domain}`,
+        category: 'Terapêutica · 7 Domínios',
+        origin: 'Generalização para políticas públicas',
         keywords: `${d.phenomenonExample} ${d.mediationExample}`,
         summary: `Fenômeno: ${d.phenomenonExample} Risco: ${d.confusionRisk}`,
         hashTarget: '#clinamen-pics',
@@ -179,109 +183,109 @@ export function GlossaryAndSearchModal({
       ...BIBLIOGRAPHY_P1_P6.map((b) => ({
         id: `clinamen-bib-${b.priority}`,
         title: `Bibliografia ${b.priority} — ${b.title}`,
-        category: b.isCriticalControl ? 'CLINAMEN · Controle Crítico' : 'CLINAMEN · Bibliografia',
-        origin: 'Apêndice A §8',
+        category: b.isCriticalControl ? 'Terapêutica · Controle crítico' : 'Terapêutica · Bibliografia',
+        origin: 'Referências prioritárias',
         keywords: b.entries.join(' '),
         summary: `${b.entries.join('; ')} — ${b.epistemicNote}`,
         hashTarget: '#clinamen-ablation',
       })),
       ...FORMALIZATION_SECTIONS_1_12.map((s) => ({
         id: `clinamen-form-${s.id}`,
-        title: `CLINAMEN Formalização §${s.number} — ${s.title}`,
-        category: s.scopeKind === 'NÚCLEO_CIENTÍFICO' ? 'CLINAMEN · Formalização' : 'CLINAMEN · Histórico',
-        origin: `LVCRETIVS_formalizacao_cientifica.md · §${s.number}`,
-        keywords: `${s.operationalSummary} ${s.epistemicState} Mahalanobis CUSUM IPW AIPW Bootstrap`,
+        title: `Formalização científica (§${s.number}) — ${s.title}`,
+        category: s.scopeKind === 'NÚCLEO_CIENTÍFICO' ? 'Terapêutica · Formalização' : 'Terapêutica · Histórico',
+        origin: `Formalização científica · §${s.number}`,
+        keywords: `${s.operationalSummary} Mahalanobis CUSUM IPW AIPW reamostragem`,
         summary: s.verbatimBody,
         hashTarget: `#${s.anchor}`,
       })),
       ...F01_F12_COVERAGE_MATRIX.map((r) => ({
         id: `clinamen-f-${r.reqId}`,
-        title: `Matriz ${r.reqId} · ${r.titulo}`,
-        category: `CLINAMEN (${r.coberturaFuncional})`,
-        origin: `${r.componente} · ${r.secaoFonte}`,
-        keywords: `${r.funcao} ${r.teste} ${r.resultadoObservado}`,
+        title: `Verificação ${r.reqId} · ${r.titulo}`,
+        category: `Terapêutica (${formatCoverageStatusLabel(r.coberturaFuncional)})`,
+        origin: r.secaoFonte,
+        keywords: `${r.resultadoObservado} ${r.lacuna}`,
         summary: `${r.resultadoObservado} — Lacuna: ${r.lacuna}`,
         hashTarget: '#clinamen-f01-f12',
       })),
       ...CONSOLIDATION_PART2_SECTIONS_1_12.map((s) => ({
         id: `clinamen-p2-${s.id}`,
-        title: `CLINAMEN Parte II §${s.number} — ${s.title}`,
-        category: 'CLINAMEN · Parte II Consolidada',
-        origin: `LVCRETIVS_consolidacao_ampliada_f8c05340.md · §${s.number}`,
-        keywords: `${s.operationalSummary} ${s.epistemicState} M0 M6 20 etapas CausalTAD minimax 9/22`,
+        title: `Consolidação ampliada (§${s.number}) — ${s.title}`,
+        category: 'Terapêutica · Consolidação',
+        origin: `Consolidação ampliada · §${s.number}`,
+        keywords: `${s.operationalSummary} M0 M6 20 etapas`,
         summary: s.body,
         hashTarget: `#${s.anchor}`,
       })),
       ...APENDICE_INTEGRAL_SECTIONS_1_14.map((s) => ({
         id: `clinamen-p2int-${s.id}`,
-        title: `CLINAMEN Apêndice Integral §${s.number} — ${s.title}`,
-        category: 'CLINAMEN · Apêndice Integral',
-        origin: `LVCRETIVS_metodologia_consolidada.md · §${s.number}`,
-        keywords: `${s.operationalSummary} ${s.epistemicState}`,
+        title: `Metodologia consolidada (§${s.number}) — ${s.title}`,
+        category: 'Terapêutica · Metodologia consolidada',
+        origin: `Metodologia consolidada · §${s.number}`,
+        keywords: s.operationalSummary,
         summary: s.body,
         hashTarget: `#${s.anchor}`,
       })),
       ...APENDICE_A_CURVA_SECTIONS_1_10.map((s) => ({
         id: `clinamen-p2curva-${s.id}`,
-        title: `CLINAMEN Apêndice A (Curva) §${s.number} — ${s.title}`,
-        category: 'CLINAMEN · Apêndice A Curva',
-        origin: `LVCRETIVS_curva_de_confusao.md · §${s.number}`,
-        keywords: `${s.operationalSummary} ${s.epistemicState} 526 páginas Romele Tsouna`,
+        title: `Curva de confusão (§${s.number}) — ${s.title}`,
+        category: 'Terapêutica · Curva de confusão',
+        origin: `Curva de confusão · §${s.number}`,
+        keywords: `${s.operationalSummary} 526 páginas Romele Tsouna`,
         summary: s.body,
         hashTarget: `#${s.anchor}`,
       })),
       ...CONSOLIDATION_EXTERNAL_REFS_8.map((r) => ({
         id: `clinamen-ext8-${r.id}`,
         title: `${r.id} · ${r.title}`,
-        category: 'CLINAMEN · Ref. Externa Histórica',
-        origin: r.verificationStatus,
+        category: 'Terapêutica · Referência externa',
+        origin: formatEpistemicLabel(r.verificationStatus),
         keywords: `${r.url} ${r.criticalNote}`,
         summary: `${r.scopeSummary} ${r.criticalNote}`,
         hashTarget: '#clinamen-ablation',
       })),
       ...VALIDATION_M0_M6_CONFIGS.map((m) => ({
         id: `clinamen-m-${m.id}`,
-        title: `${m.name}`,
-        category: `CLINAMEN · Bancada ${m.status}`,
-        origin: 'Parte II §11 M0–M6',
+        title: m.name,
+        category: `Terapêutica · Validação (${formatCoverageStatusLabel(m.status)})`,
+        origin: 'Avaliação da contribuição de cada componente (M0–M6)',
         keywords: `${m.activeLayers} ${m.isolatesEffect}`,
         summary: `${m.activeLayers} — Isola: ${m.isolatesEffect}`,
         hashTarget: '#clinamen-ablation',
       })),
       ...PART2_COVERAGE_MATRIX.map((p) => ({
         id: `clinamen-p2m-${p.id}`,
-        title: `Matriz ${p.id} · ${p.topic}`,
-        category: `CLINAMEN Parte II (${p.statusExecucao})`,
-        origin: `${p.part2Ref} · ${p.component}`,
-        keywords: `${p.logicFunction} ${p.testRef}`,
+        title: `Cobertura ${p.id} · ${p.topic}`,
+        category: `Terapêutica (${formatCoverageStatusLabel(p.statusExecucao)})`,
+        origin: p.part2Ref,
+        keywords: `${p.topic} ${p.gapNote}`,
         summary: `${p.topic} — Lacuna: ${p.gapNote}`,
         hashTarget: '#clinamen-part2-matrix',
       })),
       ...THERAPEUTIC_SYNTHESIS_SECTIONS.map((s) => ({
         id: `ter-syn-${s.id}`,
-        title: `Terapêutica ${s.id} — ${s.title}`,
-        category: 'Relatório Terapêutico (§§1–15)',
-        origin: `RELATORIO_TERAPEUTICA_INTEGRAL · L${s.startLine}–L${s.endLine}`,
-        keywords: `terapeutica consolidado ${s.id} ${s.title} T_B Delta C Delta S OVB E-value`,
+        title: `Síntese terapêutica ${s.id} — ${s.title}`,
+        category: 'Terapêutica · Síntese (§§1–15)',
+        origin: `Síntese terapêutica · ${s.id}`,
+        keywords: `terapeutica consolidado ${s.id} ${s.title} OVB E-value`,
         summary: s.markdownBody.slice(0, 220),
         hashTarget: `#${s.anchor}`,
       })),
       ...THERAPEUTIC_FORMULA_CARDS.map((f) => ({
         id: `ter-form-${f.id}`,
         title: `Fórmula ${f.id} (${f.sectionRef}) — ${f.title}`,
-        category: 'Cartão de Fórmula (§4)',
-        origin: `Terapêutica · ${f.sectionRef}`,
+        category: 'Terapêutica · Fórmulas',
+        origin: `Fórmulas terapêuticas · ${f.sectionRef}`,
         keywords: `${f.latex} ${f.meaning} ${f.example} ${f.limit}`,
-        summary: `${f.meaning} Ex.: ${f.example}`,
+        summary: `${f.meaning} Exemplo: ${f.example}`,
         hashTarget: '#clinamen-ter-formulas',
       })),
       ...THERAPEUTIC_CORRESPONDENCE_MATRIX.map((r) => ({
         id: `ter-cor-${r.id}`,
-        title: `Correspondência ${r.id} (${r.status}) — ${r.documentTitle}`,
-        category: `Matriz §2 (${r.status})`,
-        origin: `${r.unitRange} · ${r.lineRange}`,
-        keywords: `${r.renderedComponent} ${r.executableFunction} ${r.testEvidence}`,
-        summary: `${r.gapOrConflictNote}`,
+        title: `Correspondência ${r.id} — ${r.documentTitle}`,
+        category: `Terapêutica (${formatCoverageStatusLabel(r.status)})`,
+        origin: r.unitRange,
+        keywords: `${r.documentTitle} ${r.gapOrConflictNote}`,
+        summary: r.gapOrConflictNote,
         hashTarget: r.targetHash,
       })),
     ];
@@ -290,8 +294,8 @@ export function GlossaryAndSearchModal({
       ...PICS_MODULES_25.map((m) => ({
         id: `pics-mod-${m.id}`,
         title: m.title,
-        category: `Estudo PICS (${m.estadoEpistemologico})`,
-        origin: `Estudo de Caso PICS · ${m.id}`,
+        category: `Estudo de caso das PICS (${formatEpistemicLabel(m.estadoEpistemologico)})`,
+        origin: `Estudo de caso das PICS · Módulo ${m.order}`,
         keywords: `${m.objetoInvestigacao} ${m.fundamentoLucreciano} ${m.formalizacaoMatematica}`,
         summary: m.perguntaCientifica,
         hashTarget:
@@ -310,8 +314,8 @@ export function GlossaryAndSearchModal({
       ...PICS_19_CONCEPTS_REGISTRY.map((c) => ({
         id: `pics-con-${c.id}`,
         title: `Conceito PICS · ${c.name}`,
-        category: 'Estudo PICS · 19 Conceitos',
-        origin: 'Contrato Semântico (§3 e §21)',
+        category: 'Estudo de caso das PICS · 19 Conceitos',
+        origin: 'Compatibilidade de grandezas',
         keywords: `${c.allowedProxyInCase} ${c.forbiddenSubstitutions} ${c.requiredInstrument}`,
         summary: `${c.definition} ${c.forbiddenSubstitutions}`,
         hashTarget: '#pics-numericos',
@@ -319,17 +323,17 @@ export function GlossaryAndSearchModal({
       ...COMPETING_HYPOTHESES_H01_H13.map((h) => ({
         id: `pics-hyp-${h.id}`,
         title: `Hipótese PICS ${h.id} — ${h.title}`,
-        category: 'Estudo PICS · H01–H13',
-        origin: `Alvo: ${h.parameterTarget}`,
+        category: 'Estudo de caso das PICS · H01–H13',
+        origin: `Parâmetro-alvo: ${h.parameterTarget}`,
         keywords: `${h.discriminatingEvidence} ${h.refutationCriterion}`,
         summary: h.mechanism,
         hashTarget: '#pics-identificabilidade',
       })),
       ...PICS_METAMATRIX_MM01_MM24.map((mm) => ({
         id: `pics-mm-${mm.id}`,
-        title: `Metamatriz ${mm.id} — ${mm.name}`,
-        category: `Metamatriz PICS (${mm.documentaryStatus})`,
-        origin: `${mm.linkedModule} · ${mm.cellTypes.join('/')}`,
+        title: `Quadro integrado ${mm.id} — ${mm.name}`,
+        category: `Estudo de caso das PICS (${formatEpistemicLabel(mm.documentaryStatus)})`,
+        origin: mm.linkedModule,
         keywords: `${mm.blockingRule} ${mm.contentSummary}`,
         summary: `${mm.contentSummary} ${mm.blockingRule}`,
         hashTarget: '#pics-causal',
@@ -356,7 +360,7 @@ export function GlossaryAndSearchModal({
         id: sec.id,
         title: sec.sectionTitle,
         category: sec.fileId,
-        origin: `${sec.sourceFile} · L${sec.startLine}–L${sec.endLine}`,
+        origin: sec.sourceFile,
         keywords: `${sec.sourceFile} ${sec.keywords}`,
         summary: sec.excerpt,
         hashTarget: sec.hashTarget,
@@ -383,7 +387,7 @@ export function GlossaryAndSearchModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-search-title"
-      className="no-print fixed inset-0 z-50 flex items-start justify-center bg-[#1c1917]/50 p-4 pt-10 sm:pt-14"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#1c1917]/50 p-4 pt-10 sm:pt-14"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -392,10 +396,11 @@ export function GlossaryAndSearchModal({
         <div className="flex items-center justify-between border-b border-[#e2ddd3] px-5 py-3.5">
           <div>
             <h2 id="modal-search-title" className="font-serif text-xl font-semibold text-[#1c1917]">
-              Busca Integral Paginada e Glossário Epistêmico
+              Busca temática e glossário científico
             </h2>
-            <p className="font-mono text-[11px] text-[#57534e]">
-              {editorialEntries.length} entradas editoriais · {CORPUS_INGESTION_METADATA.totalIndexedSections} seções indexadas nos 7 arquivos locais (com arquivo e intervalo de linhas)
+            <p className="text-xs text-[#57534e]">
+              {editorialEntries.length} entradas temáticas · {CORPUS_INGESTION_METADATA.totalIndexedSections} seções
+              indexadas nas obras e relatórios consultados
             </p>
           </div>
           <button
@@ -424,7 +429,7 @@ export function GlossaryAndSearchModal({
                   setPage(1);
                   if (activeTab === 'glossario') setActiveTab('editorial');
                 }}
-                placeholder="Pesquisar capítulos, 101 tópicos (VI.11, clinâmen), seções dos 7 arquivos, fórmulas ou labs..."
+                placeholder="Pesquisar capítulos, livros de Lucrécio, PICS, fórmulas ou laboratórios..."
                 className="w-full border border-[#d6d0c4] bg-[#fbf9f5] py-2 pl-9 pr-3 text-sm text-[#1c1917] focus:border-[#1e3a5f] focus:outline-none"
               />
             </div>
@@ -436,11 +441,11 @@ export function GlossaryAndSearchModal({
                   setActiveTab('editorial');
                   setPage(1);
                 }}
-                className={`px-3 py-2 font-mono text-xs ${
+                className={`px-3 py-2 text-xs font-medium ${
                   activeTab === 'editorial' ? 'bg-[#1e3a5f] text-white' : 'bg-white text-[#44403c]'
                 }`}
               >
-                Editorial ({editorialPage.total})
+                Conteúdo ({editorialPage.total})
               </button>
               <button
                 type="button"
@@ -448,16 +453,16 @@ export function GlossaryAndSearchModal({
                   setActiveTab('corpus');
                   setPage(1);
                 }}
-                className={`border-l border-[#d6d0c4] px-3 py-2 font-mono text-xs ${
+                className={`border-l border-[#d6d0c4] px-3 py-2 text-xs font-medium ${
                   activeTab === 'corpus' ? 'bg-[#1e3a5f] text-white' : 'bg-white text-[#44403c]'
                 }`}
               >
-                7 Arquivos ({corpusPage.total})
+                Documentos ({corpusPage.total})
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('glossario')}
-                className={`border-l border-[#d6d0c4] px-3 py-2 font-mono text-xs ${
+                className={`border-l border-[#d6d0c4] px-3 py-2 text-xs font-medium ${
                   activeTab === 'glossario' ? 'bg-[#8c3b19] text-white' : 'bg-white text-[#44403c]'
                 }`}
               >
@@ -472,8 +477,8 @@ export function GlossaryAndSearchModal({
             <div className="space-y-3">
               {activeTab === 'corpus' ? (
                 <p className="border border-[#e2ddd3] bg-[#faf7f1] px-3 py-2 text-xs text-[#57534e]">
-                  Índice gerado por <code className="font-mono">scripts/buildCorpusArtifacts.ts</code> a partir de{' '}
-                  <code className="font-mono">private_corpus/</code>. Para F06/F07, exibem-se apenas cabeçalhos, linhas e âncoras curtas em respeito a direitos autorais.
+                  Índice temático dos sete documentos consultados. Para obras com restrição autoral, exibem-se apenas
+                  títulos de seção e referências breves.
                 </p>
               ) : null}
 
@@ -490,8 +495,8 @@ export function GlossaryAndSearchModal({
                     >
                       <div className="flex w-full flex-wrap items-baseline justify-between gap-2">
                         <span className="font-medium text-sm text-[#1c1917]">{item.title}</span>
-                        <span className="font-mono text-[11px] text-[#8c3b19] shrink-0">
-                          {item.origin ?? item.category} · {item.hashTarget}
+                        <span className="text-[11px] font-medium text-[#8c3b19] shrink-0">
+                          {item.origin ?? item.category}
                         </span>
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-[#57534e]">{item.summary}</p>
@@ -507,7 +512,7 @@ export function GlossaryAndSearchModal({
 
               {currentResult.total > PAGE_SIZE ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 border border-[#e2ddd3] bg-white px-4 py-2.5 text-xs">
-                  <span className="font-mono text-[#57534e] tabular-nums">
+                  <span className="text-[#57534e] tabular-nums">
                     Exibindo {(currentResult.page - 1) * currentResult.pageSize + 1}–
                     {Math.min(currentResult.page * currentResult.pageSize, currentResult.total)} de{' '}
                     {currentResult.total} resultados · Página {currentResult.page} de {currentResult.totalPages}
@@ -517,7 +522,7 @@ export function GlossaryAndSearchModal({
                       type="button"
                       disabled={currentResult.page <= 1}
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
-                      className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 font-mono text-xs text-[#1c1917] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#1e3a5f]"
+                      className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 text-xs text-[#1c1917] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#1e3a5f]"
                     >
                       <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Anterior</span>
@@ -526,7 +531,7 @@ export function GlossaryAndSearchModal({
                       type="button"
                       disabled={currentResult.page >= currentResult.totalPages}
                       onClick={() => setPage((p) => Math.min(currentResult.totalPages, p + 1))}
-                      className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 font-mono text-xs text-[#1c1917] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#1e3a5f]"
+                      className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1 text-xs text-[#1c1917] disabled:cursor-not-allowed disabled:opacity-40 hover:border-[#1e3a5f]"
                     >
                       <span>Próxima</span>
                       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -547,17 +552,15 @@ export function GlossaryAndSearchModal({
                         onNavigateHash(g.deepLink);
                         onClose();
                       }}
-                      className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1e3a5f] hover:underline"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#1e3a5f] hover:underline"
                     >
                       <BookOpen className="h-3 w-3" aria-hidden="true" />
-                      <span>
-                        {g.category} · {g.deepLink}
-                      </span>
+                      <span>{g.category}</span>
                     </button>
                   </div>
                   <p className="mt-1 text-sm text-[#292524]">{g.definition}</p>
                   <p className="mt-1 text-xs text-[#8c3b19]">
-                    <strong>Restrição:</strong> {g.restriction}
+                    <strong>Restrição metodológica:</strong> {g.restriction}
                   </p>
                 </div>
               ))}

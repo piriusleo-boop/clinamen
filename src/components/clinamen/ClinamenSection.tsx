@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Download, ShieldAlert, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Check, ShieldAlert } from 'lucide-react';
 import {
   APPENDIX_A_HEADER,
   APPENDIX_A_SECTIONS,
@@ -19,6 +19,11 @@ import {
   PART2_COVERAGE_MATRIX,
   type MatrixExecStatus,
 } from '../../data/clinamenConsolidationData';
+import {
+  formatCoverageStatusLabel,
+  formatEpistemicLabel,
+  sanitizeScientificProse,
+} from '../../utils/scientificPresentation';
 import { ClinamenFoundationAndModel } from './ClinamenFoundationAndModel';
 import { ClinamenWorkflowTenStages } from './ClinamenWorkflowTenStages';
 import { ClinamenCurveAndDimensions } from './ClinamenCurveAndDimensions';
@@ -32,22 +37,32 @@ interface ClinamenSectionProps {
   activeHash?: string;
   onSelectTab: (tab: ClinamenTabKey) => void;
   onNavigateHash: (hash: string) => void;
-  onExportClinamenJson: () => void;
-  onExportClinamenF01F12Csv: () => void;
-  onExportClinamenPart2Csv?: () => void;
   isVisited: boolean;
   onMarkVisited: (id: string) => void;
 }
 
 const TABS: { key: ClinamenTabKey; label: string }[] = [
-  { key: 'overview', label: 'Consolidação Parte II & Matrizes' },
-  { key: 'terapeutica', label: 'Relatório Terapêutico (§§1–15 · Latim)' },
-  { key: 'foundation', label: 'Fundamento, Contrato 12 & DAG' },
-  { key: 'workflow', label: 'Fluxo Reversível (20 Etapas)' },
-  { key: 'curve', label: 'Curvas (11 pts), S0/S1 & 8D' },
-  { key: 'anomalies', label: 'Anomalias, Contexto & Detectores' },
-  { key: 'pics', label: 'PICS & 7 Domínios' },
-  { key: 'ablation', label: 'M0–M6, Ref. Externas & Hashes' },
+  { key: 'overview', label: 'Visão geral e documentação' },
+  { key: 'terapeutica', label: 'Relatório terapêutico e texto latino' },
+  { key: 'foundation', label: 'Fundamentos, modelo e causalidade' },
+  { key: 'workflow', label: 'Etapas da análise (20 etapas)' },
+  { key: 'curve', label: 'Curva de confusão e oito dimensões' },
+  { key: 'anomalies', label: 'Anomalias, contexto e métodos' },
+  { key: 'pics', label: 'Caso PICS e sete domínios' },
+  { key: 'ablation', label: 'Avaliação comparativa e referências' },
+];
+
+const ANALYTICAL_PROGRESSION_10 = [
+  'Fenômeno',
+  'Manifestação',
+  'Observação',
+  'Registro',
+  'Interpretação',
+  'Hipóteses',
+  'Investigação causal',
+  'Cálculo',
+  'Verificação',
+  'Conclusão',
 ];
 
 export function ClinamenSection({
@@ -55,15 +70,14 @@ export function ClinamenSection({
   activeHash,
   onSelectTab,
   onNavigateHash,
-  onExportClinamenJson,
-  onExportClinamenF01F12Csv,
-  onExportClinamenPart2Csv,
   isVisited,
   onMarkVisited,
 }: ClinamenSectionProps) {
   const [part2Filter, setPart2Filter] = useState<'ALL' | MatrixExecStatus>('ALL');
   const [fFilter, setFFilter] = useState<'ALL' | 'CORE' | 'HIST'>('ALL');
-  const [docSubView, setDocSubView] = useState<'part2' | 'apendiceIntegral' | 'apendiceA' | 'formalization' | 'appendixA'>('part2');
+  const [docSubView, setDocSubView] = useState<
+    'part2' | 'apendiceIntegral' | 'apendiceA' | 'formalization' | 'appendixA'
+  >('part2');
 
   const filteredPart2Matrix = useMemo(() => {
     if (part2Filter === 'ALL') return PART2_COVERAGE_MATRIX;
@@ -86,85 +100,80 @@ export function ClinamenSection({
       aria-labelledby="clinamen-heading"
       className="scroll-mt-24 space-y-6 border-t-2 border-[#8c3b19] pt-8"
     >
-      {/* Cabeçalho Normativo CLINAMEN (Fail-Closed) */}
-      <header className="border border-[#e2ddd3] bg-white p-5 sm:p-6 space-y-4">
+      {/* Cabeçalho Científico da Seção Terapêutica do Confundimento */}
+      <header className="space-y-4 border border-[#e2ddd3] bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 flex-1 space-y-1">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#8c3b19]">
-              COMANDO MESTRE CLINAMEN · Consolidação Ampliada Parte II (§§1–12), Apêndice Integral (§§1–14) &amp; Curva (§§1–10)
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#8c3b19]">
+              Terapêutica do confundimento · Síntese metodológica e formalização
             </p>
             <h2 id="clinamen-heading" className="font-serif text-3xl font-semibold text-[#1c1917]">
               Método fenomenológico-causal, detecção de anomalias e confusão multidimensional
             </h2>
-            <p className="text-sm text-[#44403c]">{CONSOLIDATION_PART2_HEADER.statusLine}</p>
-            <p className="font-mono text-[11px] text-[#57534e] break-all">
-              Fonte Parte II: {CONSOLIDATION_PART2_HEADER.sourceFile} · SHA-256: {CONSOLIDATION_PART2_HEADER.sha256Local} · Validação empírica: {CONSOLIDATION_PART2_HEADER.empiricalValidationStatus} · Originalidade/Superioridade: {CONSOLIDATION_PART2_HEADER.noveltyAndSuperiorityStatus}
+            <p className="text-sm leading-relaxed text-[#44403c]">
+              {CONSOLIDATION_PART2_HEADER.statusLine}
             </p>
-            <p className="font-mono text-[11px] text-[#78716c] break-all">
-              Fonte Formalização prévia: private_corpus/{FORMALIZATION_HEADER.sourceFile} · SHA-256: {FORMALIZATION_HEADER.sha256Local}
+            <p className="text-xs text-[#57534e]">
+              Situação da validação empírica:{' '}
+              <strong>{formatEpistemicLabel(CONSOLIDATION_PART2_HEADER.empiricalValidationStatus)}</strong> ·
+              Originalidade e desempenho comparativo:{' '}
+              <strong>{formatEpistemicLabel(CONSOLIDATION_PART2_HEADER.noveltyAndSuperiorityStatus)}</strong>.
             </p>
           </div>
 
           <button
             type="button"
             onClick={() => onMarkVisited('clinamen')}
-            className={`no-print inline-flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-xs font-medium transition-colors ${
               isVisited
                 ? 'border-[#166534]/40 bg-[#f0fdf4] text-[#166534]'
                 : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c] hover:border-[#8c3b19]'
             }`}
           >
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isVisited ? 'Módulo CLINAMEN marcado como lido' : 'Marcar módulo como lido'}</span>
+            <span>{isVisited ? 'Seção marcada como lida' : 'Marcar seção como lida'}</span>
           </button>
         </div>
 
-        {/* Faixa Fail-Closed */}
-        <div className="flex flex-col gap-3 border border-[#8c3b19]/30 bg-[#fef2f2]/60 px-4 py-3 text-xs lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 flex-1 items-start gap-2.5 text-[#1c1917]">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8c3b19]" aria-hidden="true" />
-            <div>
-              <span className="font-mono font-semibold text-[#8c3b19]">
-                {APPENDIX_A_HEADER.operationalState} · {APPENDIX_A_HEADER.coverageState}
-              </span>{' '}
-              — <code className="font-mono">submission_ready = false</code> ·{' '}
-              <code className="font-mono">release_allowed = false</code> ·{' '}
-              <code className="font-mono">HUMAN_REVIEW_REQUIRED</code> · Sem certificação empírica nem envio de dados a LLM.
-            </div>
-          </div>
-
-          <div className="no-print flex flex-wrap items-center gap-2 shrink-0">
-            {onExportClinamenPart2Csv ? (
-              <button
-                type="button"
-                onClick={onExportClinamenPart2Csv}
-                className="inline-flex items-center gap-1.5 border border-[#8c3b19]/50 bg-white px-2.5 py-1 font-mono text-[11px] text-[#8c3b19] hover:border-[#8c3b19] whitespace-nowrap shrink-0"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Exportar Matriz Parte II (CSV)</span>
-              </button>
-            ) : null}
-            <button
-              type="button"
-              onClick={onExportClinamenF01F12Csv}
-              className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-2.5 py-1 font-mono text-[11px] text-[#1c1917] hover:border-[#8c3b19] whitespace-nowrap shrink-0"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Exportar Matriz F01–F12 (CSV)</span>
-            </button>
-            <button
-              type="button"
-              onClick={onExportClinamenJson}
-              className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-2.5 py-1 font-mono text-[11px] text-[#1c1917] hover:border-[#8c3b19] whitespace-nowrap shrink-0"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Exportar CLINAMEN JSON</span>
-            </button>
+        {/* Progressão analítica de dez elos (§18) */}
+        <div className="border border-[#e2ddd3] bg-[#fbf9f5] p-3.5">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#1e3a5f]">
+            Sequência analítica da terapêutica epistemológica
+          </p>
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#1c1917]">
+            {ANALYTICAL_PROGRESSION_10.map((step, idx) => (
+              <div key={step} className="inline-flex items-center gap-1.5">
+                <span className="border border-[#d6d0c4] bg-white px-2.5 py-1 font-medium">
+                  {idx + 1}. {step}
+                </span>
+                {idx < ANALYTICAL_PROGRESSION_10.length - 1 ? (
+                  <ArrowRight className="h-3 w-3 shrink-0 text-[#8c3b19]" aria-hidden="true" />
+                ) : null}
+              </div>
+            ))}
           </div>
         </div>
 
+        {/* Aviso metodológico de prudência científica */}
+        <div className="flex items-start gap-2.5 border border-[#8c3b19]/30 bg-[#fef2f2]/60 px-4 py-3 text-xs text-[#1c1917]">
+          <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#8c3b19]" aria-hidden="true" />
+          <p className="leading-relaxed">
+            <strong className="text-[#8c3b19]">
+              {formatEpistemicLabel(APPENDIX_A_HEADER.operationalState)} ·{' '}
+              {formatEpistemicLabel(APPENDIX_A_HEADER.coverageState)}:
+            </strong>{' '}
+            As ferramentas desta seção estruturam o exame metodológico e permitem simulações controladas, mas não
+            substituem a validação empírica em dados primários nem a revisão humana qualificada antes de decisões
+            práticas ou institucionais.
+          </p>
+        </div>
+
         {/* Navegação de Abas */}
-        <div className="no-print flex flex-wrap gap-1.5 border-t border-[#e2ddd3] pt-3" role="tablist" aria-label="Subáreas do módulo CLINAMEN">
+        <div
+          className="flex flex-wrap gap-1.5 border-t border-[#e2ddd3] pt-3"
+          role="tablist"
+          aria-label="Subáreas da terapêutica do confundimento"
+        >
           {TABS.map((tab) => {
             const isActive = activeTab === tab.key;
             return (
@@ -174,7 +183,7 @@ export function ClinamenSection({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => onSelectTab(tab.key)}
-                className={`border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                className={`shrink-0 whitespace-nowrap border px-3 py-1.5 text-xs font-medium transition-colors ${
                   isActive
                     ? 'border-[#8c3b19] bg-[#8c3b19] text-white'
                     : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c] hover:border-[#8c3b19] hover:text-[#1c1917]'
@@ -190,32 +199,32 @@ export function ClinamenSection({
       {/* Conteúdo por Aba */}
       {activeTab === 'overview' ? (
         <div className="space-y-6">
-          {/* Matriz Bidirecional da Consolidação Parte II (P2-01..P2-12) */}
-          <div id="clinamen-part2-matrix" className="scroll-mt-24 border border-[#e2ddd3] bg-white p-5 space-y-4">
+          {/* Quadro de Cobertura da Consolidação Parte II */}
+          <div id="clinamen-part2-matrix" className="scroll-mt-24 space-y-4 border border-[#e2ddd3] bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
               <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-                  Rastreabilidade Bidirecional Integral · Matriz Parte II (P2-01 a P2-12)
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+                  Mapeamento metodológico · Parte II (§§1–12)
                 </span>
                 <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
-                  Documento Consolidado Parte II → Rota → Componente → Função → Teste → Status
+                  Correspondência entre seções conceituais, recursos de análise e limites declarados
                 </h3>
               </div>
-              <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+              <div className="flex flex-wrap gap-1.5 text-xs">
                 {(
                   [
                     { id: 'ALL', label: `Todas (${PART2_COVERAGE_MATRIX.length})` },
-                    { id: 'testada', label: 'testada' },
-                    { id: 'documental', label: 'documental' },
-                    { id: 'computacional', label: 'computacional' },
-                    { id: 'pendente', label: 'pendente' },
+                    { id: 'testada', label: 'Verificadas' },
+                    { id: 'documental', label: 'Documentadas' },
+                    { id: 'computacional', label: 'Cálculo operacional' },
+                    { id: 'pendente', label: 'Pendentes' },
                   ] as const
                 ).map((st) => (
                   <button
                     key={st.id}
                     type="button"
                     onClick={() => setPart2Filter(st.id)}
-                    className={`border px-2.5 py-1 transition-colors whitespace-nowrap shrink-0 ${
+                    className={`shrink-0 whitespace-nowrap border px-2.5 py-1 transition-colors ${
                       part2Filter === st.id
                         ? 'border-[#8c3b19] bg-[#8c3b19] text-white'
                         : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c] hover:border-[#8c3b19]'
@@ -228,34 +237,34 @@ export function ClinamenSection({
             </div>
 
             <div className="overflow-x-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[740px] lg:min-w-0 border-collapse text-left text-xs">
+              <table className="w-full min-w-[680px] border-collapse text-left text-xs lg:min-w-0">
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[11px] uppercase text-[#1c1917]">
-                    <th className="px-2 py-2">ID · Parte II</th>
-                    <th className="px-2 py-2">Tópico / Rota</th>
-                    <th className="px-2 py-2">Status</th>
-                    <th className="px-2 py-2">Componente · Função Lógica</th>
-                    <th className="px-2 py-2">Teste · Lacuna</th>
+                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
+                    <th className="px-3 py-2">Seção de referência</th>
+                    <th className="px-3 py-2">Tema científico</th>
+                    <th className="px-3 py-2">Situação</th>
+                    <th className="px-3 py-2">Limitação ou pendência declarada</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3] bg-white">
                   {filteredPart2Matrix.map((row) => (
                     <tr key={row.id} className="hover:bg-[#fbf9f5]">
-                      <td className="px-2 py-2.5 align-top font-mono whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3 py-2.5 align-top">
                         <div className="font-semibold text-[#8c3b19]">{row.id}</div>
                         <div className="text-[11px] text-[#57534e]">{row.part2Ref}</div>
                       </td>
-                      <td className="px-2 py-2.5 align-top break-words">
+                      <td className="break-words px-3 py-2.5 align-top">
                         <div className="font-medium text-[#1c1917]">{row.topic}</div>
                         <button
                           type="button"
                           onClick={() => onNavigateHash(row.routeOrTab.split(' ')[0])}
-                          className="mt-0.5 font-mono text-[11px] text-[#1e3a5f] hover:underline break-all text-left"
+                          className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#1e3a5f] hover:underline"
                         >
-                          {row.routeOrTab}
+                          <span>Acessar seção correspondente</span>
+                          <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </td>
-                      <td className="px-2 py-2.5 align-top font-mono text-[11px] whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3 py-2.5 align-top text-[11px]">
                         <span
                           className={`font-semibold ${
                             row.statusExecucao === 'testada'
@@ -265,16 +274,11 @@ export function ClinamenSection({
                                 : 'text-[#8c3b19]'
                           }`}
                         >
-                          {row.statusExecucao}
+                          {formatCoverageStatusLabel(row.statusExecucao)}
                         </span>
                       </td>
-                      <td className="px-2 py-2.5 align-top break-words max-w-[230px]">
-                        <div className="font-mono text-[11px] text-[#1e3a5f] break-all">{row.component}</div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#44403c] break-all">{row.logicFunction}</div>
-                      </td>
-                      <td className="px-2 py-2.5 align-top break-words max-w-[250px]">
-                        <div className="font-mono text-[11px] text-[#166534] break-all">{row.testRef}</div>
-                        <div className="mt-0.5 text-[#8c3b19]">{row.gapNote}</div>
+                      <td className="break-words px-3 py-2.5 align-top text-[#44403c]">
+                        {sanitizeScientificProse(row.gapNote)}
                       </td>
                     </tr>
                   ))}
@@ -283,30 +287,30 @@ export function ClinamenSection({
             </div>
           </div>
 
-          {/* Matriz Bidirecional F01–F12 */}
-          <div id="clinamen-f01-f12" className="scroll-mt-24 border border-[#e2ddd3] bg-white p-5 space-y-4">
+          {/* Separação entre documentação, operacionalização e validação empírica */}
+          <div id="clinamen-f01-f12" className="scroll-mt-24 space-y-4 border border-[#e2ddd3] bg-white p-5">
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
               <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
-                  Orquestração &amp; Rastreabilidade Bidirecional · Matriz F01–F12
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#8c3b19]">
+                  Escopo da formalização científica · Requisitos F01–F12
                 </span>
                 <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
-                  Separação Estrita: Cobertura Documental vs. Funcional vs. Validação Empírica
+                  Distinção entre cobertura documental, recursos de cálculo e validação empírica
                 </h3>
               </div>
-              <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+              <div className="flex flex-wrap gap-1.5 text-xs">
                 {(
                   [
                     { id: 'ALL', label: 'Todos (F01–F12)' },
-                    { id: 'CORE', label: 'Núcleo Científico (§§1–9)' },
-                    { id: 'HIST', label: 'Metadados Históricos (§§10–12)' },
+                    { id: 'CORE', label: 'Núcleo científico (§§1–9)' },
+                    { id: 'HIST', label: 'Registros históricos (§§10–12)' },
                   ] as const
                 ).map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setFFilter(item.id)}
-                    className={`border px-2.5 py-1 transition-colors whitespace-nowrap shrink-0 ${
+                    className={`shrink-0 whitespace-nowrap border px-2.5 py-1 transition-colors ${
                       fFilter === item.id
                         ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
                         : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c] hover:border-[#1e3a5f]'
@@ -319,32 +323,39 @@ export function ClinamenSection({
             </div>
 
             <div className="overflow-x-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[680px] lg:min-w-0 border-collapse text-left text-xs">
+              <table className="w-full min-w-[680px] border-collapse text-left text-xs lg:min-w-0">
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[11px] uppercase text-[#1c1917]">
-                    <th className="px-2 py-2">ID · Seção</th>
-                    <th className="px-2 py-2">Requisito</th>
-                    <th className="px-2 py-2">Documental</th>
-                    <th className="px-2 py-2">Funcional</th>
-                    <th className="px-2 py-2">Empírica</th>
-                    <th className="px-2 py-2">Componente · Função</th>
-                    <th className="px-2 py-2">Teste · Resultado · Lacuna</th>
+                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
+                    <th className="px-3 py-2">Referência</th>
+                    <th className="px-3 py-2">Requisito metodológico</th>
+                    <th className="px-3 py-2">Documentação</th>
+                    <th className="px-3 py-2">Operacionalização</th>
+                    <th className="px-3 py-2">Validação empírica</th>
+                    <th className="px-3 py-2">Resultado observado e limite</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3] bg-white">
                   {filteredFMatrix.map((row) => (
                     <tr key={row.reqId} className="hover:bg-[#fbf9f5]">
-                      <td className="px-2 py-2.5 align-top font-mono whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3 py-2.5 align-top">
                         <div className="font-semibold text-[#8c3b19]">{row.reqId}</div>
                         <div className="text-[11px] text-[#57534e]">{row.secaoFonte}</div>
                       </td>
-                      <td className="px-2 py-2.5 align-top font-medium text-[#1c1917] break-words">{row.titulo}</td>
-                      <td className="px-2 py-2.5 align-top font-mono text-[10px]">
-                        <span className={row.coberturaDocumental === 'COMPLETA' ? 'text-[#166534] font-semibold' : 'text-[#57534e]'}>
-                          {row.coberturaDocumental}
+                      <td className="break-words px-3 py-2.5 align-top font-medium text-[#1c1917]">
+                        {row.titulo}
+                      </td>
+                      <td className="px-3 py-2.5 align-top text-[11px]">
+                        <span
+                          className={
+                            row.coberturaDocumental === 'COMPLETA'
+                              ? 'font-semibold text-[#166534]'
+                              : 'text-[#57534e]'
+                          }
+                        >
+                          {formatCoverageStatusLabel(row.coberturaDocumental)}
                         </span>
                       </td>
-                      <td className="px-2 py-2.5 align-top font-mono text-[10px]">
+                      <td className="px-3 py-2.5 align-top text-[11px]">
                         <span
                           className={`font-semibold ${
                             row.coberturaFuncional === 'IMPLEMENTADA'
@@ -354,20 +365,15 @@ export function ClinamenSection({
                                 : 'text-[#57534e]'
                           }`}
                         >
-                          {row.coberturaFuncional}
+                          {formatCoverageStatusLabel(row.coberturaFuncional)}
                         </span>
                       </td>
-                      <td className="px-2 py-2.5 align-top font-mono text-[10px] font-semibold text-[#8c3b19]">
-                        {row.validacaoEmpirica}
+                      <td className="px-3 py-2.5 align-top text-[11px] font-semibold text-[#8c3b19]">
+                        {formatCoverageStatusLabel(row.validacaoEmpirica)}
                       </td>
-                      <td className="px-2 py-2.5 align-top break-words max-w-[200px]">
-                        <div className="font-mono text-[11px] text-[#1e3a5f] break-all">{row.componente}</div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#44403c] break-all">{row.funcao}</div>
-                      </td>
-                      <td className="px-2 py-2.5 align-top break-words max-w-[240px]">
-                        <div className="font-mono text-[11px] text-[#166534] break-all">{row.teste}</div>
-                        <div className="mt-0.5 text-[#1c1917]">{row.resultadoObservado}</div>
-                        <div className="mt-0.5 text-[#8c3b19]">Lacuna: {row.lacuna}</div>
+                      <td className="break-words px-3 py-2.5 align-top">
+                        <div className="text-[#1c1917]">{sanitizeScientificProse(row.resultadoObservado)}</div>
+                        <div className="mt-0.5 text-[#8c3b19]">Limite: {sanitizeScientificProse(row.lacuna)}</div>
                       </td>
                     </tr>
                   ))}
@@ -376,40 +382,40 @@ export function ClinamenSection({
             </div>
           </div>
 
-          {/* Seletor entre Corpus Literal: Parte II §§1–12, Apêndice Integral §§1–14, Apêndice A Curva §§1–10, Formalização §§1–12 e Apêndice B */}
-          <div className="border border-[#e2ddd3] bg-white p-5 space-y-4">
+          {/* Consulta estruturada aos textos de referência */}
+          <div className="space-y-4 border border-[#e2ddd3] bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e2ddd3] pb-3">
               <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
-                  Texto Integral Estruturado dos Documentos-Fonte
+                <span className="text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+                  Textos de referência metodológica
                 </span>
                 <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
                   {docSubView === 'part2'
-                    ? 'Consolidação Ampliada — Parte II (§§1–12)'
+                    ? 'Consolidação ampliada — Parte II (§§1–12)'
                     : docSubView === 'apendiceIntegral'
-                      ? 'Apêndice Integral Preservado — LVCRETIVS_metodologia_consolidada.md (§§1–14)'
+                      ? 'Metodologia consolidada — Apêndice integral (§§1–14)'
                       : docSubView === 'apendiceA'
-                        ? 'Apêndice A Original — LVCRETIVS_curva_de_confusao.md (§§1–10)'
+                        ? 'Curva de confusão — Apêndice A (§§1–10)'
                         : docSubView === 'formalization'
                           ? FORMALIZATION_HEADER.title
-                          : `Apêndice B / Preliminar — ${APPENDIX_A_HEADER.title}`}
+                          : `Método fenomenológico preliminar — ${APPENDIX_A_HEADER.title}`}
                 </h3>
               </div>
-              <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+              <div className="flex flex-wrap gap-1.5 text-xs">
                 {(
                   [
                     { id: 'part2', label: 'Parte II (§§1–12)' },
-                    { id: 'apendiceIntegral', label: 'Apêndice Integral (§§1–14)' },
-                    { id: 'apendiceA', label: 'Apêndice A Curva (§§1–10)' },
+                    { id: 'apendiceIntegral', label: 'Metodologia (§§1–14)' },
+                    { id: 'apendiceA', label: 'Curva de confusão (§§1–10)' },
                     { id: 'formalization', label: 'Formalização (§§1–12)' },
-                    { id: 'appendixA', label: 'Apêndice B Preliminar (§§1–10)' },
+                    { id: 'appendixA', label: 'Método preliminar (§§1–10)' },
                   ] as const
                 ).map((item) => (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => setDocSubView(item.id)}
-                    className={`border px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 ${
+                    className={`shrink-0 whitespace-nowrap border px-3 py-1.5 transition-colors ${
                       docSubView === item.id
                         ? 'border-[#8c3b19] bg-[#8c3b19] text-white'
                         : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#44403c] hover:border-[#8c3b19]'
@@ -432,34 +438,30 @@ export function ClinamenSection({
                   <article
                     key={sec.id}
                     id={sec.anchor}
-                    className="min-w-0 scroll-mt-24 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2"
+                    className="min-w-0 scroll-mt-24 space-y-2 border border-[#e2ddd3] bg-[#fbf9f5] p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#8c3b19]">
-                          §{sec.number}
-                        </span>
-                        <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-                          {sec.title}
-                        </h4>
-                        <span className="font-mono text-[10px] border border-[#d6d0c4] bg-white px-2 py-0.5 text-[#1e3a5f]">
-                          {sec.epistemicState}
+                        <span className="text-xs font-semibold text-[#8c3b19]">§{sec.number}</span>
+                        <h4 className="font-serif text-lg font-semibold text-[#1c1917]">{sec.title}</h4>
+                        <span className="border border-[#d6d0c4] bg-white px-2 py-0.5 text-[11px] font-medium text-[#1e3a5f]">
+                          {formatEpistemicLabel(sec.epistemicState)}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => onSelectTab(sec.functionalTargetTab)}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1e3a5f] hover:underline whitespace-nowrap shrink-0"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-[#1e3a5f] hover:underline"
                       >
-                        <span>Abrir bancada operacional</span>
+                        <span>Abrir ambiente de análise</span>
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </div>
                     <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#1c1917]">
-                      {sec.body}
+                      {sanitizeScientificProse(sec.body)}
                     </pre>
-                    <p className="text-xs text-[#57534e] break-words">
-                      <strong>Operacionalização:</strong> {sec.operationalSummary}
+                    <p className="break-words text-xs text-[#57534e]">
+                      <strong>Aplicação nesta seção:</strong> {sanitizeScientificProse(sec.operationalSummary)}
                     </p>
                   </article>
                 ))}
@@ -470,37 +472,30 @@ export function ClinamenSection({
                   <article
                     key={sec.id}
                     id={sec.anchor}
-                    className="scroll-mt-24 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2"
+                    className="scroll-mt-24 space-y-2 border border-[#e2ddd3] bg-[#fbf9f5] p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#8c3b19]">
-                          Seção {sec.number}
-                        </span>
-                        <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-                          {sec.title}
-                        </h4>
-                        <span className="font-mono text-[10px] border border-[#d6d0c4] bg-white px-2 py-0.5 text-[#1e3a5f]">
-                          {sec.epistemicState}
-                        </span>
-                        <span className="font-mono text-[10px] text-[#57534e]">
-                          · {sec.scopeKind}
+                        <span className="text-xs font-semibold text-[#8c3b19]">Seção {sec.number}</span>
+                        <h4 className="font-serif text-lg font-semibold text-[#1c1917]">{sec.title}</h4>
+                        <span className="border border-[#d6d0c4] bg-white px-2 py-0.5 text-[11px] font-medium text-[#1e3a5f]">
+                          {formatEpistemicLabel(sec.epistemicState)}
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => onSelectTab(sec.functionalTargetTab)}
-                        className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1e3a5f] hover:underline whitespace-nowrap shrink-0"
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-[#1e3a5f] hover:underline"
                       >
-                        <span>Abrir bancada operacional</span>
+                        <span>Abrir ambiente de análise</span>
                         <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                       </button>
                     </div>
-                    <p className="font-sans text-sm leading-relaxed text-[#1c1917] break-words">
-                      {sec.verbatimBody}
+                    <p className="break-words font-sans text-sm leading-relaxed text-[#1c1917]">
+                      {sanitizeScientificProse(sec.verbatimBody)}
                     </p>
-                    <p className="text-xs text-[#57534e] break-words">
-                      <strong>Operacionalização:</strong> {sec.operationalSummary}
+                    <p className="break-words text-xs text-[#57534e]">
+                      <strong>Aplicação nesta seção:</strong> {sec.operationalSummary}
                     </p>
                   </article>
                 ))}
@@ -511,27 +506,23 @@ export function ClinamenSection({
                   <article
                     key={sec.id}
                     id={sec.anchor}
-                    className="scroll-mt-24 border border-[#e2ddd3] bg-[#fbf9f5] p-4 space-y-2"
+                    className="scroll-mt-24 space-y-2 border border-[#e2ddd3] bg-[#fbf9f5] p-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[#8c3b19]">
-                          §{sec.number}
-                        </span>
-                        <h4 className="font-serif text-lg font-semibold text-[#1c1917]">
-                          {sec.title}
-                        </h4>
-                        <span className="font-mono text-[10px] border border-[#d6d0c4] bg-white px-2 py-0.5 text-[#1e3a5f]">
-                          {sec.epistemicState}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-[#8c3b19]">§{sec.number}</span>
+                        <h4 className="font-serif text-lg font-semibold text-[#1c1917]">{sec.title}</h4>
+                        <span className="border border-[#d6d0c4] bg-white px-2 py-0.5 text-[11px] font-medium text-[#1e3a5f]">
+                          {formatEpistemicLabel(sec.epistemicState)}
                         </span>
                       </div>
                       {sec.functionalTargetTab !== 'overview' ? (
                         <button
                           type="button"
                           onClick={() => onSelectTab(sec.functionalTargetTab)}
-                          className="inline-flex items-center gap-1 font-mono text-[11px] text-[#1e3a5f] hover:underline whitespace-nowrap shrink-0"
+                          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium text-[#1e3a5f] hover:underline"
                         >
-                          <span>Abrir módulo operacional</span>
+                          <span>Abrir ambiente de análise</span>
                           <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                         </button>
                       ) : null}
@@ -539,8 +530,8 @@ export function ClinamenSection({
                     <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed text-[#1c1917]">
                       {sec.verbatimBody}
                     </pre>
-                    <p className="text-xs text-[#57534e] break-words">
-                      <strong>Função neste módulo:</strong> {sec.operationalSummary}
+                    <p className="break-words text-xs text-[#57534e]">
+                      <strong>Função metodológica:</strong> {sec.operationalSummary}
                     </p>
                   </article>
                 ))}
@@ -548,36 +539,36 @@ export function ClinamenSection({
             )}
           </div>
 
-          {/* Matriz de Cobertura COV-01..COV-09 (preservada) */}
-          <div id="clinamen-coverage" className="scroll-mt-24 border border-[#e2ddd3] bg-white p-5 space-y-3">
+          {/* Quadro de Cobertura Preliminar (COV-01 a COV-09) */}
+          <div id="clinamen-coverage" className="scroll-mt-24 space-y-3 border border-[#e2ddd3] bg-white p-5">
             <div className="border-b border-[#e2ddd3] pb-3">
-              <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
-                Matriz de Cobertura Apêndice A (COV-01 a COV-09)
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#1e3a5f]">
+                Síntese de cobertura do método preliminar
               </span>
               <h3 className="mt-0.5 font-serif text-2xl font-semibold text-[#1c1917]">
-                Coexistência de Status Canônico (existente | parcial | ausente | não verificado)
+                Situação dos requisitos metodológicos e limitações declaradas
               </h3>
             </div>
             <div className="overflow-x-auto border border-[#e2ddd3]">
-              <table className="w-full min-w-[640px] lg:min-w-0 border-collapse text-left text-xs">
+              <table className="w-full min-w-[640px] border-collapse text-left text-xs lg:min-w-0">
                 <thead>
-                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[11px] uppercase text-[#1c1917]">
-                    <th className="px-2.5 py-2">ID · Seção</th>
-                    <th className="px-2.5 py-2">Requisito Normativo</th>
-                    <th className="px-2.5 py-2">Status</th>
-                    <th className="px-2.5 py-2">Explicação &amp; Módulo Funcional</th>
-                    <th className="px-2.5 py-2">Teste &amp; Limitação Declarada</th>
+                  <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] text-[11px] font-semibold uppercase text-[#1c1917]">
+                    <th className="px-3 py-2">Referência</th>
+                    <th className="px-3 py-2">Requisito metodológico</th>
+                    <th className="px-3 py-2">Situação</th>
+                    <th className="px-3 py-2">Descrição</th>
+                    <th className="px-3 py-2">Limitação declarada</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#e2ddd3] bg-white">
                   {CLINAMEN_COVERAGE_MATRIX.map((row) => (
                     <tr key={row.id} className="hover:bg-[#fbf9f5]">
-                      <td className="px-2.5 py-2.5 align-top font-mono whitespace-nowrap">
+                      <td className="whitespace-nowrap px-3 py-2.5 align-top">
                         <div className="font-semibold text-[#1c1917]">{row.id}</div>
                         <div className="text-[11px] text-[#57534e]">{row.sectionRef}</div>
                       </td>
-                      <td className="px-2.5 py-2.5 align-top font-medium text-[#1c1917]">{row.requirement}</td>
-                      <td className="px-2.5 py-2.5 align-top font-mono whitespace-nowrap">
+                      <td className="px-3 py-2.5 align-top font-medium text-[#1c1917]">{row.requirement}</td>
+                      <td className="whitespace-nowrap px-3 py-2.5 align-top">
                         <span
                           className={`font-semibold ${
                             row.status === 'existente'
@@ -587,17 +578,11 @@ export function ClinamenSection({
                                 : 'text-[#8c3b19]'
                           }`}
                         >
-                          {row.status}
+                          {formatCoverageStatusLabel(row.status)}
                         </span>
                       </td>
-                      <td className="px-2.5 py-2.5 align-top text-[#292524] break-words">
-                        <div>{row.explanationRef}</div>
-                        <div className="mt-0.5 font-mono text-[11px] text-[#1e3a5f] break-all">{row.functionalRef}</div>
-                      </td>
-                      <td className="px-2.5 py-2.5 align-top break-words">
-                        <div className="font-mono text-[11px] text-[#166534] break-all">{row.testRef}</div>
-                        <div className="mt-0.5 text-[#8c3b19]">{row.limitationNote}</div>
-                      </td>
+                      <td className="break-words px-3 py-2.5 align-top text-[#292524]">{row.explanationRef}</td>
+                      <td className="break-words px-3 py-2.5 align-top text-[#8c3b19]">{row.limitationNote}</td>
                     </tr>
                   ))}
                 </tbody>

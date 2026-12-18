@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Download, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { EpistemicMeta } from '../EpistemicMeta';
 import {
   PICS_11_CAUSAL_PREREQUISITES,
@@ -20,30 +20,44 @@ import {
   type MetamatrixCellType,
 } from '../../math/picsCaseStudyMath';
 import { DEFAULT_THERAPEUTIC_DIMENSIONS_8 } from '../../math/therapeuticMeasurementMath';
+import {
+  formatEpistemicLabel,
+  formatScientificErrorMessage,
+} from '../../utils/scientificPresentation';
 
 interface PicsCausalMetamatrixAndAuditProps {
   mode: 'causal-metamatriz' | 'proveniencia';
   dependencyLedger: DependencyGraphLedger;
   onRecomputeDependencies: () => void;
   onNavigateHash: (hash: string) => void;
-  onExportPicsJson: () => void;
-  onExportPicsMarkdown: () => void;
-  onExportPicsCsv: () => void;
 }
+
+const CELL_TYPE_LABELS: Record<MetamatrixCellType, string> = {
+  contagem: 'Contagem administrativa',
+  razao: 'Razão ou proporção',
+  definicao: 'Definição conceitual',
+  evidencia: 'Evidência documental',
+  hipotese: 'Hipótese explicativa',
+  predicado: 'Predicado lógico',
+  gate: 'Condição de validação',
+};
+
+const MATRIX_OP_LABELS: Record<'SOMAR' | 'DIVIDIR' | 'CONJUGAR_LOGICO' | 'COMBINAR_MATRIZ', string> = {
+  SOMAR: 'Somar valores',
+  DIVIDIR: 'Calcular razão',
+  CONJUGAR_LOGICO: 'Conjunção lógica',
+  COMBINAR_MATRIZ: 'Combinar blocos',
+};
 
 export function PicsCausalMetamatrixAndAudit({
   mode,
   dependencyLedger,
   onRecomputeDependencies,
   onNavigateHash,
-  onExportPicsJson,
-  onExportPicsMarkdown,
-  onExportPicsCsv,
 }: PicsCausalMetamatrixAndAuditProps) {
   const [causalQuestion, setCausalQuestion] = useState<'demand' | 'policy' | 'effectiveness'>('demand');
   const [selectedDagNodeId, setSelectedDagNodeId] = useState<string>('V13');
 
-  // Metamatrix compatibility tester (§19)
   const [leftCellType, setLeftCellType] = useState<MetamatrixCellType>('contagem');
   const [rightCellType, setRightCellType] = useState<MetamatrixCellType>('hipotese');
   const [matrixOp, setMatrixOp] = useState<'SOMAR' | 'DIVIDIR' | 'CONJUGAR_LOGICO' | 'COMBINAR_MATRIZ'>('SOMAR');
@@ -84,60 +98,36 @@ export function PicsCausalMetamatrixAndAudit({
   if (mode === 'proveniencia') {
     return (
       <div className="space-y-8 min-w-0">
-        {/* §22 — Invalidação Reativa de Dependências e Separação Auditoria Histórica vs Atual */}
+        {/* Proveniência e atualização de resultados dependentes */}
         <section className="border border-[#e2ddd3] bg-white p-5 space-y-5 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
             <div className="min-w-0">
               <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-                §22 · Proveniência, Invalidação de Derivados e Exportações Seguras
+                Proveniência e atualização de resultados dependentes
               </h3>
               <p className="mt-1 text-sm text-[#44403c]">
-                Distingue a auditoria histórica das especificações documentais da auditoria desta execução determinística no navegador.
+                Distingue a documentação histórica de referência dos cálculos atualizados nesta sessão, garantindo que
+                qualquer alteração em uma etapa sinalize a necessidade de recalcular os blocos dependentes.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2 max-w-full">
-              <button
-                type="button"
-                onClick={onExportPicsJson}
-                className="inline-flex items-center gap-1.5 border border-[#1e3a5f] bg-[#1e3a5f] px-3 py-1.5 font-mono text-xs text-white hover:bg-[#162d4b]"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>PICS JSON</span>
-              </button>
-              <button
-                type="button"
-                onClick={onExportPicsMarkdown}
-                className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-3 py-1.5 font-mono text-xs text-[#1c1917] hover:border-[#8c3b19]"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>PICS MD</span>
-              </button>
-              <button
-                type="button"
-                onClick={onExportPicsCsv}
-                className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-3 py-1.5 font-mono text-xs text-[#1c1917] hover:border-[#8c3b19]"
-              >
-                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Manifesto CSV</span>
-              </button>
-            </div>
+            <EpistemicMeta state="OBSERVADO" genealogy="Controle de dependências entre etapas do estudo" />
           </div>
 
           <div className="border border-[#e2ddd3] bg-[#faf7f1] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-mono text-xs font-semibold uppercase text-[#1e3a5f]">
-                Grafo de Invalidação Reativa · Revisão #{dependencyLedger.revision}
+              <div className="text-xs font-semibold text-[#1e3a5f]">
+                Estado das dependências · Revisão #{dependencyLedger.revision}
                 {dependencyLedger.lastMutatedSource
-                  ? ` · Última mutação: ${dependencyLedger.lastMutatedSource}`
-                  : ' · Sem mutações pendentes'}
+                  ? ' · Há resultados dependentes aguardando recálculo'
+                  : ' · Todos os blocos calculados estão sincronizados'}
               </div>
               <button
                 type="button"
                 onClick={onRecomputeDependencies}
-                className="inline-flex items-center gap-1.5 border border-[#8c3b19] bg-white px-3 py-1 font-mono text-xs text-[#8c3b19] hover:bg-[#8c3b19] hover:text-white"
+                className="inline-flex items-center gap-1.5 border border-[#8c3b19] bg-white px-3 py-1 text-xs font-medium text-[#8c3b19] hover:bg-[#8c3b19] hover:text-white"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Recalcular derivados invalidados</span>
+                <span>Recalcular resultados dependentes</span>
               </button>
             </div>
 
@@ -152,15 +142,15 @@ export function PicsCausalMetamatrixAndAudit({
                   }`}
                 >
                   <div className="font-medium text-[#1c1917]">{node.label}</div>
-                  <div className="mt-1 font-mono text-[10px] text-[#57534e]">
+                  <div className="mt-1 text-[11px] text-[#57534e]">
                     Depende de: {node.dependsOn.join(', ')}
                   </div>
                   <div
-                    className={`mt-1.5 font-mono text-[10px] font-semibold ${
+                    className={`mt-1.5 text-[11px] font-semibold ${
                       node.status === 'ATUALIZADO' ? 'text-[#166534]' : 'text-[#8c3b19]'
                     }`}
                   >
-                    {node.status} (rev. {node.lastComputedRevision})
+                    {formatEpistemicLabel(node.status)} (revisão {node.lastComputedRevision})
                   </div>
                 </div>
               ))}
@@ -168,29 +158,28 @@ export function PicsCausalMetamatrixAndAudit({
           </div>
         </section>
 
-        {/* §23 — Manifesto de Orquestração Modular (MOD01–MOD24 + ETAPA25) */}
+        {/* Síntese da cobertura modular (24 módulos + síntese final) */}
         <section className="border border-[#e2ddd3] bg-white p-5 space-y-4 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
             <div className="min-w-0">
               <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-                §23 · Manifesto de Orquestração Modular (MOD01–MOD24 + ETAPA25)
+                Síntese da cobertura dos 25 módulos analíticos
               </h3>
               <p className="mt-1 text-xs text-[#44403c]">{PICS_ORCHESTRATION_OPERATIONAL_NOTE}</p>
             </div>
-            <EpistemicMeta state="OBSERVADO" genealogy="25 entradas auditáveis (§23)" />
+            <EpistemicMeta state="OBSERVADO" genealogy="25 módulos documentados e verificados" />
           </div>
 
           <div className="overflow-x-auto border border-[#e2ddd3]">
             <table className="w-full text-left text-xs border-collapse">
-              <thead className="bg-[#f6f2ea] font-mono text-[10px] uppercase text-[#44403c]">
+              <thead className="bg-[#f6f2ea] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
                 <tr>
-                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">module_id</th>
-                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">source_range</th>
-                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">deps</th>
-                  <th className="border-b border-[#e2ddd3] px-2.5 py-2 text-right">in/out</th>
-                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">coverage</th>
-                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">operational_status</th>
-                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">unresolved_issues</th>
+                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">Módulo</th>
+                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">Escopo documental</th>
+                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">Dependências</th>
+                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">Cobertura</th>
+                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">Situação</th>
+                  <th className="border-b border-[#e2ddd3] px-2.5 py-2">Pendências declaradas</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e2ddd3]">
@@ -203,18 +192,17 @@ export function PicsCausalMetamatrixAndAudit({
                         : 'bg-white'
                     }
                   >
-                    <td className="px-2.5 py-2 font-mono font-semibold text-[#1c1917] whitespace-nowrap">
+                    <td className="px-2.5 py-2 font-medium text-[#1c1917] whitespace-nowrap">
                       {row.module_id}
                     </td>
                     <td className="px-2.5 py-2 text-[#44403c]">{row.source_range}</td>
-                    <td className="px-2.5 py-2 font-mono text-[10px] text-[#57534e]">
+                    <td className="px-2.5 py-2 text-[11px] text-[#57534e]">
                       {row.dependencies.join(', ') || '—'}
                     </td>
-                    <td className="px-2.5 py-2 text-right font-mono text-[10px] whitespace-nowrap tabular-nums">
-                      {row.input_tokens}/{row.output_tokens}
+                    <td className="px-2.5 py-2 text-[11px] text-[#1e3a5f]">
+                      {formatEpistemicLabel(row.coverage)}
                     </td>
-                    <td className="px-2.5 py-2 font-mono text-[10px] text-[#1e3a5f]">{row.coverage}</td>
-                    <td className="px-2.5 py-2 font-mono text-[10px] font-semibold">
+                    <td className="px-2.5 py-2 text-[11px] font-semibold">
                       <span
                         className={
                           row.operational_status === 'EXECUTADO_VERIFICADO'
@@ -222,11 +210,13 @@ export function PicsCausalMetamatrixAndAudit({
                             : 'text-[#8c3b19]'
                         }
                       >
-                        {row.operational_status}
+                        {formatEpistemicLabel(row.operational_status)}
                       </span>
                     </td>
                     <td className="px-2.5 py-2 text-[11px] text-[#57534e]">
-                      {row.unresolved_issues.length > 0 ? row.unresolved_issues.join(' ') : 'Nenhuma pendência local.'}
+                      {row.unresolved_issues.length > 0
+                        ? row.unresolved_issues.join(' ')
+                        : 'Sem pendência documental neste módulo.'}
                     </td>
                   </tr>
                 ))}
@@ -235,21 +225,22 @@ export function PicsCausalMetamatrixAndAudit({
           </div>
         </section>
 
-        {/* §25 — Conclusão Obrigatória do Estudo (5 Pontos) */}
+        {/* Conclusões obrigatórias do estudo de caso das PICS */}
         <section className="border-2 border-[#8c3b19]/50 bg-[#fbf9f5] p-5 space-y-4 min-w-0">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-3">
             <div className="min-w-0">
               <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-                §25 · Conclusão Obrigatória do Estudo de Caso das PICS (5 Pontos)
+                Conclusões do estudo de caso das PICS (5 pontos essenciais)
               </h3>
               <p className="mt-1 text-xs text-[#57534e]">
-                Síntese normativa fail-closed: sem validação empírica da metodologia, sem inferência causal e com revisão humana obrigatória.
+                Síntese sob o princípio de não concluir sem evidências suficientes: sem validação empírica da
+                metodologia, sem inferência causal autorizada e com revisão humana qualificada obrigatória.
               </p>
             </div>
             <EpistemicMeta
               state="NÃO_VERIFICADO"
-              genealogy="HUMAN_REVIEW_REQUIRED"
-              extra="PROCESSAMENTO_INCOMPLETO"
+              genealogy="Síntese final do estudo de caso"
+              extra="Análise incompleta; requer revisão humana qualificada"
             />
           </div>
 
@@ -260,7 +251,9 @@ export function PicsCausalMetamatrixAndAudit({
                   <h4 className="font-serif text-base font-semibold text-[#1c1917]">
                     {pt.number}. {pt.title}
                   </h4>
-                  <span className="font-mono text-[10px] text-[#8c3b19]">{pt.epistemicStatus}</span>
+                  <span className="text-[11px] font-medium text-[#8c3b19]">
+                    {formatEpistemicLabel(pt.epistemicStatus)}
+                  </span>
                 </div>
                 <p className="mt-1.5 text-sm leading-relaxed text-[#292524]">{pt.statement}</p>
               </li>
@@ -273,34 +266,35 @@ export function PicsCausalMetamatrixAndAudit({
 
   return (
     <div className="space-y-8 min-w-0">
-      {/* §17 — Grafo Causal Candidato (14 Variáveis) e Gate Causal */}
+      {/* Diagrama causal direcionado e sem ciclos (14 variáveis) e condições para inferência causal */}
       <section className="border border-[#e2ddd3] bg-white p-5 space-y-5 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
           <div className="min-w-0">
             <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-              §17 · Grafo Causal Candidato (14 Variáveis) e Bloqueio Causal Duro
+              Diagrama causal candidato (14 variáveis) e condições para inferência causal
             </h3>
             <p className="mt-1 text-sm text-[#44403c]">
-              O papel de cada variável (confundidor, mediador, colisor, modificador, seleção ou erro de medição) depende da pergunta científica selecionada.
+              O papel estrutural de cada variável (confundidor, mediador, colisor, modificador de efeito, seleção ou
+              erro de mensuração) varia conforme a pergunta científica formulada.
             </p>
           </div>
           <EpistemicMeta
             state="INSUFICIENTE"
-            genealogy="Gate causal sobre 3 totais anuais (§17)"
-            extra="BLOQUEADO"
+            genealogy="Avaliação causal sobre três totais anuais agregados"
+            extra="Conclusão causal não autorizada pelos dados disponíveis"
           />
         </div>
 
-        {/* Alerta de bloqueio causal */}
+        {/* Alerta de condições não satisfeitas para inferência causal */}
         <div className="border border-[#8c3b19] bg-[#fdf3ee] p-4 space-y-2 text-xs">
-          <div className="font-mono text-xs font-semibold uppercase text-[#8c3b19]">
-            GATE CAUSAL: {causalGate.status} — INFERÊNCIA CAUSAL BLOQUEADA A PARTIR DE 3 TOTAIS ANUAIS
+          <div className="text-xs font-semibold uppercase tracking-wide text-[#8c3b19]">
+            Condições para estabelecer uma relação causal: não satisfeitas a partir de três totais anuais
           </div>
-          <p className="text-[#292524]">{causalGate.reason}</p>
+          <p className="text-[#292524]">{formatScientificErrorMessage(causalGate.reason)}</p>
           <div className="grid gap-3 md:grid-cols-2 pt-2">
             <div>
-              <div className="font-mono text-[10px] font-semibold uppercase text-[#8c3b19]">
-                11 Pré-requisitos Causais Obrigatórios (§17)
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8c3b19]">
+                11 pré-requisitos causais obrigatórios
               </div>
               <ul className="mt-1 space-y-1 text-[11px] text-[#292524]">
                 {PICS_11_CAUSAL_PREREQUISITES.map((req) => (
@@ -309,8 +303,8 @@ export function PicsCausalMetamatrixAndAudit({
               </ul>
             </div>
             <div>
-              <div className="font-mono text-[10px] font-semibold uppercase text-[#1e3a5f]">
-                Desenhos Quase-Experimentais Condicionais (somente com microdados)
+              <div className="text-[11px] font-semibold uppercase tracking-wide text-[#1e3a5f]">
+                Desenhos quase-experimentais condicionais (somente com microdados)
               </div>
               <ul className="mt-1 space-y-1.5 text-[11px] text-[#292524]">
                 {causalGate.value?.recommendedConditionalDesigns.map((des) => (
@@ -323,22 +317,22 @@ export function PicsCausalMetamatrixAndAudit({
           </div>
         </div>
 
-        {/* Seletor de pergunta + SVG do DAG 14 variáveis */}
+        {/* Seletor de pergunta + SVG do diagrama causal de 14 variáveis */}
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs font-semibold uppercase text-[#1e3a5f]">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[#1e3a5f]">
             Classificação estrutural dependente da pergunta:
           </span>
           <div className="flex flex-wrap gap-1.5">
             {[
               { key: 'demand', label: 'P1: Cresceu a demanda social?' },
-              { key: 'policy', label: 'P2: Política ampliou utilização real?' },
-              { key: 'effectiveness', label: 'P3: PICS melhoraram desfecho clínico?' },
+              { key: 'policy', label: 'P2: A política ampliou a utilização real?' },
+              { key: 'effectiveness', label: 'P3: As PICS melhoraram o desfecho clínico?' },
             ].map((q) => (
               <button
                 key={q.key}
                 type="button"
                 onClick={() => setCausalQuestion(q.key as typeof causalQuestion)}
-                className={`border px-2.5 py-1 font-mono text-[11px] ${
+                className={`border px-2.5 py-1 text-xs font-medium ${
                   causalQuestion === q.key
                     ? 'border-[#1e3a5f] bg-[#1e3a5f] text-white'
                     : 'border-[#d6d0c4] bg-[#fbf9f5] text-[#1c1917]'
@@ -355,10 +349,18 @@ export function PicsCausalMetamatrixAndAudit({
             viewBox="0 0 960 400"
             className="w-full min-w-[720px] h-auto"
             role="img"
-            aria-label="Grafo causal candidato de 14 variáveis para o estudo de caso das PICS"
+            aria-label="Diagrama causal direcionado e sem ciclos com 14 variáveis para o estudo de caso das PICS"
           >
             <defs>
-              <marker id="picsArrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <marker
+                id="picsArrow"
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
                 <path d="M 0 0 L 10 5 L 0 10 z" fill="#78716c" />
               </marker>
             </defs>
@@ -406,7 +408,14 @@ export function PicsCausalMetamatrixAndAudit({
                     stroke={stroke}
                     strokeWidth={isSelected ? 2.2 : 1.2}
                   />
-                  <text x={node.x + 6} y={node.y + 13} fontSize="9" fontFamily="monospace" fill={textColor} fontWeight="600">
+                  <text
+                    x={node.x + 6}
+                    y={node.y + 13}
+                    fontSize="9"
+                    fontFamily="sans-serif"
+                    fill={textColor}
+                    fontWeight="600"
+                  >
                     {node.id} · {node.category}
                   </text>
                   <text x={node.x + 6} y={node.y + 27} fontSize="9.5" fill={textColor}>
@@ -419,7 +428,7 @@ export function PicsCausalMetamatrixAndAudit({
         </div>
 
         <div className="border border-[#e2ddd3] bg-[#faf7f1] p-3.5 text-xs space-y-1">
-          <div className="font-mono text-[11px] font-semibold text-[#1e3a5f]">
+          <div className="text-xs font-semibold text-[#1e3a5f]">
             Variável selecionada: {selectedDagNode.id} — {selectedDagNode.label}
           </div>
           <p className="text-[#292524]">
@@ -433,105 +442,114 @@ export function PicsCausalMetamatrixAndAudit({
         </div>
       </section>
 
-      {/* §18 — Articulação com a Curva de Confusão (8 Dimensões) */}
+      {/* Articulação com a Curva de Confusão (8 Dimensões) */}
       <section className="border border-[#e2ddd3] bg-white p-5 space-y-4 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
           <div className="min-w-0">
             <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-              §18 · Articulação com a Curva de Confusão (8 Dimensões · NULL ≠ 0)
+              Articulação com a curva de confusão (8 dimensões de confundimento)
             </h3>
             <p className="mt-1 text-sm text-[#44403c]">
-              Sem observações de referência e classificadas válidas, a curva empírica de classificação e qualquer índice agregado não validado permanecem bloqueados.
+              Sem observações de referência e classificações auditadas, a curva empírica de classificação e qualquer
+              índice agregado não validado permanecem suspensos, preservando-se os valores ausentes sem substituição
+              por zero.
             </p>
           </div>
           <EpistemicMeta
             state="INSUFICIENTE"
-            genealogy="Curva empírica sem referência (§18)"
-            extra="BLOQUEADO"
+            genealogy="Curva empírica sem conjunto de referência auditado"
+            extra="Conclusão não autorizada pelos dados disponíveis"
           />
         </div>
 
         <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4 text-xs">
           {DEFAULT_THERAPEUTIC_DIMENSIONS_8.map((dim) => (
             <div key={dim.id} className="border border-[#e2ddd3] bg-[#fbf9f5] p-3 space-y-1">
-              <div className="font-mono text-[10px] font-semibold text-[#8c3b19]">{dim.id}</div>
+              <div className="text-[11px] font-semibold text-[#8c3b19]">{dim.id}</div>
               <div className="font-medium text-[#1c1917]">{dim.label}</div>
-              <div className="font-mono text-[11px] text-[#57534e]">
-                Medição empírica SUS: <strong className="text-[#8c3b19]">NULL (ausente ≠ 0)</strong>
+              <div className="text-[11px] text-[#57534e]">
+                Medição empírica no SUS:{' '}
+                <strong className="text-[#8c3b19]">Ausente (não substituído por zero)</strong>
               </div>
             </div>
           ))}
         </div>
 
         <div className="border border-[#8c3b19]/40 bg-[#fdf3ee] p-3 text-xs text-[#7c2d12]">
-          <strong>Bloqueios ativos (§18):</strong> (1) Curva empírica de classificação bloqueada por ausência de conjunto de referência auditado; (2) Índice agregado não ponderado/não validado de confusão bloqueado; (3) Valores ausentes preservados como <code className="font-mono">NULL</code> sem conversão para <code className="font-mono">0</code>.
+          <strong>Restrições metodológicas vigentes:</strong> (1) A curva empírica de classificação permanece suspensa
+          por ausência de conjunto de referência auditado; (2) Índices agregados de confusão sem validação empírica não
+          são calculados; (3) Valores ausentes permanecem explicitamente declarados como ausentes, sem conversão em
+          zero.
         </div>
       </section>
 
-      {/* §19 — Metamatriz Lucrécio (MM01–MM24) Tipada e Bloqueio de Incompatibilidades */}
+      {/* Quadro integrado de análise (MM01–MM24) */}
       <section className="border border-[#e2ddd3] bg-white p-5 space-y-5 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
           <div className="min-w-0">
             <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-              §19 · Metamatriz Lucrécio (MM01–MM24) — Células Tipadas e Auditoria de Lacunas
+              Quadro integrado de análise das PICS (24 submatrizes tipadas)
             </h3>
             <p className="mt-1 text-sm text-[#44403c]">
-              Tipagem estrita (<code className="font-mono">contagem | razão | definição | evidência | hipótese | predicado | gate</code>)
-              e declaração explícita das lacunas documentais (G01, M01–M15, G03 e 30 controles LU ausentes no corpus local).
+              Classificação estrita dos tipos de conteúdo (contagem, razão, definição, evidência, hipótese, predicado e
+              condição de validação) e declaração explícita das lacunas documentais ainda sem verificação primária.
             </p>
           </div>
-          <EpistemicMeta state="OBSERVADO" genealogy="24 submatrizes tipadas · zero invenção" />
+          <EpistemicMeta state="OBSERVADO" genealogy="24 submatrizes tipadas com controle de compatibilidade" />
         </div>
 
-        {/* Testador interativo de compatibilidade de tipos de células */}
+        {/* Verificador interativo de compatibilidade entre tipos de conteúdo */}
         <div className="border border-[#e2ddd3] bg-[#faf7f1] p-4 space-y-3 text-xs">
-          <div className="font-mono text-[11px] font-semibold uppercase text-[#1e3a5f]">
-            Testador de Operações entre Tipos de Células da Metamatriz (§19)
+          <div className="text-xs font-semibold uppercase tracking-wide text-[#1e3a5f]">
+            Verificador de compatibilidade entre tipos de conteúdo do quadro integrado
           </div>
           <div className="grid gap-3 sm:grid-cols-4">
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#57534e]">Célula A</span>
+              <span className="text-[11px] font-medium text-[#57534e]">Elemento A</span>
               <select
                 value={leftCellType}
                 onChange={(e) => setLeftCellType(e.target.value as MetamatrixCellType)}
-                className="w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-xs"
+                className="w-full border border-[#d6d0c4] bg-white px-2 py-1.5 text-xs"
               >
-                {(['contagem', 'razao', 'definicao', 'evidencia', 'hipotese', 'predicado', 'gate'] as MetamatrixCellType[]).map(
-                  (t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  )
-                )}
+                {(
+                  ['contagem', 'razao', 'definicao', 'evidencia', 'hipotese', 'predicado', 'gate'] as MetamatrixCellType[]
+                ).map((t) => (
+                  <option key={t} value={t}>
+                    {CELL_TYPE_LABELS[t]}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#57534e]">Operação</span>
+              <span className="text-[11px] font-medium text-[#57534e]">Operação pretendida</span>
               <select
                 value={matrixOp}
                 onChange={(e) => setMatrixOp(e.target.value as typeof matrixOp)}
-                className="w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-xs"
+                className="w-full border border-[#d6d0c4] bg-white px-2 py-1.5 text-xs"
               >
-                <option value="SOMAR">SOMAR</option>
-                <option value="DIVIDIR">DIVIDIR</option>
-                <option value="CONJUGAR_LOGICO">CONJUGAR_LOGICO</option>
-                <option value="COMBINAR_MATRIZ">COMBINAR_MATRIZ</option>
+                {(
+                  ['SOMAR', 'DIVIDIR', 'CONJUGAR_LOGICO', 'COMBINAR_MATRIZ'] as const
+                ).map((op) => (
+                  <option key={op} value={op}>
+                    {MATRIX_OP_LABELS[op]}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="block space-y-1">
-              <span className="font-mono text-[10px] text-[#57534e]">Célula B</span>
+              <span className="text-[11px] font-medium text-[#57534e]">Elemento B</span>
               <select
                 value={rightCellType}
                 onChange={(e) => setRightCellType(e.target.value as MetamatrixCellType)}
-                className="w-full border border-[#d6d0c4] bg-white px-2 py-1.5 font-mono text-xs"
+                className="w-full border border-[#d6d0c4] bg-white px-2 py-1.5 text-xs"
               >
-                {(['contagem', 'razao', 'definicao', 'evidencia', 'hipotese', 'predicado', 'gate'] as MetamatrixCellType[]).map(
-                  (t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  )
-                )}
+                {(
+                  ['contagem', 'razao', 'definicao', 'evidencia', 'hipotese', 'predicado', 'gate'] as MetamatrixCellType[]
+                ).map((t) => (
+                  <option key={t} value={t}>
+                    {CELL_TYPE_LABELS[t]}
+                  </option>
+                ))}
               </select>
             </label>
             <label className="flex items-center gap-2 pt-4 cursor-pointer">
@@ -541,7 +559,7 @@ export function PicsCausalMetamatrixAndAudit({
                 onChange={(e) => setSimulateGapMatrix(e.target.checked)}
                 className="accent-[#8c3b19]"
               />
-              <span className="font-mono text-[11px] text-[#8c3b19]">Simular célula G01/M01–M15 ausente</span>
+              <span className="text-xs text-[#8c3b19]">Simular bloco com lacuna documental</span>
             </label>
           </div>
           <div
@@ -551,19 +569,20 @@ export function PicsCausalMetamatrixAndAudit({
                 : 'border-[#8c3b19]/50 bg-[#fdf3ee] text-[#7c2d12]'
             }`}
           >
-            <strong>{matrixOpCheck.status}:</strong> {matrixOpCheck.value?.reason ?? matrixOpCheck.reason}
+            <strong>{formatEpistemicLabel(matrixOpCheck.status)}:</strong>{' '}
+            {formatScientificErrorMessage(matrixOpCheck.value?.reason ?? matrixOpCheck.reason)}
           </div>
         </div>
 
         <div className="overflow-x-auto border border-[#e2ddd3]">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#f6f2ea] font-mono text-[10px] uppercase">
+            <thead className="bg-[#f6f2ea] text-[11px] font-semibold uppercase tracking-wide text-[#44403c]">
               <tr>
-                <th className="border-b border-[#e2ddd3] px-2.5 py-2">ID</th>
+                <th className="border-b border-[#e2ddd3] px-2.5 py-2">Código</th>
                 <th className="border-b border-[#e2ddd3] px-2.5 py-2">Submatriz</th>
-                <th className="border-b border-[#e2ddd3] px-2.5 py-2">Tipos de célula</th>
-                <th className="border-b border-[#e2ddd3] px-2.5 py-2">Status documental</th>
-                <th className="border-b border-[#e2ddd3] px-2.5 py-2">Escopo & Regra de bloqueio</th>
+                <th className="border-b border-[#e2ddd3] px-2.5 py-2">Tipos de conteúdo</th>
+                <th className="border-b border-[#e2ddd3] px-2.5 py-2">Situação documental</th>
+                <th className="border-b border-[#e2ddd3] px-2.5 py-2">Escopo e regra de validação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2ddd3]">
@@ -576,15 +595,15 @@ export function PicsCausalMetamatrixAndAudit({
                       : 'bg-white'
                   }
                 >
-                  <td className="px-2.5 py-2 font-mono font-semibold whitespace-nowrap">{mm.id}</td>
+                  <td className="px-2.5 py-2 font-medium whitespace-nowrap text-[#1c1917]">{mm.id}</td>
                   <td className="px-2.5 py-2 font-medium text-[#1c1917]">
                     {mm.name}{' '}
-                    <span className="font-mono text-[10px] text-[#78716c]">({mm.linkedModule})</span>
+                    <span className="text-[11px] font-normal text-[#78716c]">({mm.linkedModule})</span>
                   </td>
-                  <td className="px-2.5 py-2 font-mono text-[10px] text-[#1e3a5f]">
-                    {mm.cellTypes.join(' · ')}
+                  <td className="px-2.5 py-2 text-[11px] text-[#1e3a5f]">
+                    {mm.cellTypes.map((t) => CELL_TYPE_LABELS[t]).join(' · ')}
                   </td>
-                  <td className="px-2.5 py-2 font-mono text-[10px] font-semibold">
+                  <td className="px-2.5 py-2 text-[11px] font-semibold">
                     <span
                       className={
                         mm.documentaryStatus === 'VERIFICADO_LOCAL'
@@ -592,7 +611,7 @@ export function PicsCausalMetamatrixAndAudit({
                           : 'text-[#8c3b19]'
                       }
                     >
-                      {mm.documentaryStatus}
+                      {formatEpistemicLabel(mm.documentaryStatus)}
                     </span>
                   </td>
                   <td className="px-2.5 py-2 text-[#44403c]">
@@ -606,19 +625,19 @@ export function PicsCausalMetamatrixAndAudit({
         </div>
       </section>
 
-      {/* §20 — Articulação com os 6 Livros de De rerum natura e 101 Tópicos */}
+      {/* Articulação com os 6 Livros de De rerum natura */}
       <section className="border border-[#e2ddd3] bg-white p-5 space-y-4 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#e2ddd3] pb-4">
           <div className="min-w-0">
             <h3 className="font-serif text-2xl font-semibold text-[#1c1917]">
-              §20 · Articulação com os 6 Livros de De rerum natura e METAMATRIX_101
+              Articulação com os seis livros de <em>De rerum natura</em>
             </h3>
             <p className="mt-1 text-sm text-[#44403c]">
-              Separação rigorosa anti-anacrônica entre texto antigo <code className="font-mono">[O]</code>, reconstrução histórica{' '}
-              <code className="font-mono">[H]</code> e formalização contemporânea <code className="font-mono">[A/T]</code>.
+              Separação rigorosa contra o anacronismo entre o texto antigo [O], a reconstrução histórica [H] e a
+              formalização metodológica contemporânea [A/T].
             </p>
           </div>
-          <EpistemicMeta state="OBSERVADO" genealogy="6 Livros · estratos [O]/[H]/[A/T] (§20)" />
+          <EpistemicMeta state="OBSERVADO" genealogy="Seis livros de Lucrécio · separação de estratos [O], [H] e [A/T]" />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
@@ -629,19 +648,19 @@ export function PicsCausalMetamatrixAndAudit({
                 <button
                   type="button"
                   onClick={() => onNavigateHash(`#livro-${bk.bookId}`)}
-                  className="font-mono text-[10px] text-[#1e3a5f] hover:underline"
+                  className="text-xs font-medium text-[#1e3a5f] hover:underline"
                 >
-                  Abrir Livro {bk.bookId} ({bk.topicRefs.join(', ')})
+                  Consultar Livro {bk.bookId} ({bk.topicRefs.join(', ')})
                 </button>
               </div>
               <p className="text-[#292524]">
-                <strong className="font-mono text-[#8c3b19]">[O]</strong> {bk.stratumO}
+                <strong className="text-[#8c3b19]">Texto original [O]:</strong> {bk.stratumO}
               </p>
               <p className="text-[#44403c]">
-                <strong className="font-mono text-[#57534e]">[H]</strong> {bk.stratumH}
+                <strong className="text-[#57534e]">Contexto histórico [H]:</strong> {bk.stratumH}
               </p>
               <p className="text-[#1e3a5f]">
-                <strong className="font-mono">[A/T]</strong> {bk.stratumAT}
+                <strong>Formalização contemporânea [A/T]:</strong> {bk.stratumAT}
               </p>
               <p className="border-t border-[#e2ddd3] pt-2 text-[#1c1917]">
                 <strong>Aplicação concreta às PICS:</strong> {bk.concretePicsIssue}

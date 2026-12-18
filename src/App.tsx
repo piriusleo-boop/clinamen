@@ -4,7 +4,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Download, Printer } from 'lucide-react';
 import { TopBar, type PrimarySectionKey } from './components/TopBar';
 import { SidebarIndex } from './components/SidebarIndex';
 import { ChapterRenderer } from './components/ChapterRenderer';
@@ -21,19 +20,6 @@ import { EpistemicMeta } from './components/EpistemicMeta';
 import { CHAPTERS_DATA } from './data/chaptersData';
 import { type BookOverview } from './data/booksData';
 import { READING_TRAIL } from './data/auditAndGlossaryData';
-import {
-  serializeClaimsCsvExport,
-  serializeClinamenF01F12CsvExport,
-  serializeClinamenJsonExport,
-  serializeClinamenPart2CoverageCsvExport,
-  serializeFullJsonExport,
-  serializeFullMarkdownExport,
-  serializePicsCaseStudyJsonExport,
-  serializePicsCaseStudyMarkdownExport,
-  serializePicsManifestCsvExport,
-  serializePramanaCoverageCsvExport,
-  serializePramanaJsonExport,
-} from './utils/exportAndSecurity';
 
 const TRAIL_STORAGE_KEY = 'lvcretivs_visited_trail_v1';
 
@@ -96,18 +82,6 @@ function loadVisitedTrail(): string[] {
   }
 }
 
-function triggerLocalDownload(filename: string, content: string, mimeType: string) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
-
 export default function App() {
   const [activeHash, setActiveHash] = useState<string>(() =>
     typeof window !== 'undefined' && window.location.hash ? window.location.hash : '#cap-0'
@@ -138,7 +112,7 @@ export default function App() {
       try {
         window.localStorage.setItem(TRAIL_STORAGE_KEY, JSON.stringify(next));
       } catch {
-        // Ignora indisponibilidade de storage em modo privado
+        // Ignora indisponibilidade em navegação privada
       }
       return next;
     });
@@ -316,98 +290,6 @@ export default function App() {
     [markVisited]
   );
 
-  const handleExportJson = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-exportacao-integral.json',
-      serializeFullJsonExport(visitedIds),
-      'application/json;charset=utf-8'
-    );
-  }, [visitedIds]);
-
-  const handleExportMarkdown = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-exportacao-integral.md',
-      serializeFullMarkdownExport(visitedIds),
-      'text/markdown;charset=utf-8'
-    );
-  }, [visitedIds]);
-
-  const handleExportAuditCsv = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-claim-ledger-c01-c18.csv',
-      serializeClaimsCsvExport(),
-      'text/csv;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportPramanaCoverageCsv = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-pramana-cobertura.csv',
-      serializePramanaCoverageCsvExport(),
-      'text/csv;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportPramanaJson = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-pramana-5-1-integral.json',
-      serializePramanaJsonExport(),
-      'application/json;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportClinamenJson = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-clinamen-formalizacao.json',
-      serializeClinamenJsonExport(),
-      'application/json;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportClinamenF01F12Csv = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-clinamen-matriz-f01-f12.csv',
-      serializeClinamenF01F12CsvExport(),
-      'text/csv;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportClinamenPart2Csv = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-clinamen-parte2-matriz.csv',
-      serializeClinamenPart2CoverageCsvExport(),
-      'text/csv;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportPicsJson = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-estudo-caso-pics.json',
-      serializePicsCaseStudyJsonExport(),
-      'application/json;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportPicsMarkdown = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-estudo-caso-pics.md',
-      serializePicsCaseStudyMarkdownExport(),
-      'text/markdown;charset=utf-8'
-    );
-  }, []);
-
-  const handleExportPicsCsv = useCallback(() => {
-    triggerLocalDownload(
-      'lvcretivs-pics-manifesto-25.csv',
-      serializePicsManifestCsvExport(),
-      'text/csv;charset=utf-8'
-    );
-  }, []);
-
-  const handlePrint = useCallback(() => {
-    window.print();
-  }, []);
-
   const activeSection = mapHashToPrimarySection(activeHash);
   const visitedSet = new Set(visitedIds);
   const progressPct = Math.round((visitedIds.length / READING_TRAIL.length) * 100);
@@ -430,171 +312,141 @@ export default function App() {
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
       />
 
-      {/* Abertura Editorial da Monografia */}
+      {/* Abertura Editorial */}
       <section
-        aria-label="Apresentação da monografia LVCRETIVS"
+        aria-label="Apresentação científica"
         className="border-b border-[#e2ddd3] bg-[#f6f2ea]"
       >
         <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
           <div className="max-w-4xl space-y-4">
-            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#8c3b19]">
-              Monografia Científica &amp; Laboratórios Interativos · TRUTHMODE OCKHAM EPISTÊMICO v3.0
+            <p className="text-xs font-semibold tracking-[0.08em] text-[#8c3b19] uppercase">
+              Estudo científico, formalização matemática e laboratórios analíticos
             </p>
             <h1 className="font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-[#1c1917] sm:text-5xl">
-              LVCRETIVS — Terapêutica epistêmica do confundimento na avaliação de políticas públicas e sociais
+              CLINAMEN — Terapêutica epistemológica do confundimento na avaliação de políticas públicas e sociais
             </h1>
             <p className="prose-measure text-base leading-relaxed text-[#44403c] sm:text-lg">
               Sem identificação causal, associação observacional não autoriza decisão pública; e sem
-              discriminação rigorosa entre confundimento, erro de instrumento e colisão, o juízo causal
-              é prematuro. Reconstrução crítica dos seis livros de <em>De rerum natura</em> com
-              formalização matemática, 11 simuladores determinísticos e auditoria de proveniência.
+              distinção rigorosa entre confundimento, erro de instrumento e colisão, o juízo causal
+              permanece prematuro. Reconstrução crítica dos seis livros de <em>De rerum natura</em>, de
+              Lucrécio, articulada à formalização matemática e estatística, a laboratórios analíticos
+              e ao estudo de caso das Práticas Integrativas e Complementares em Saúde (PICS).
             </p>
             <EpistemicMeta
               state="OBSERVADO"
-              genealogy="Corpus local verificado (7 arquivos · SHA-256)"
-              extra="Estado global: PROCESSAMENTO_INCOMPLETO · Revisão humana obrigatória"
+              genealogy="Base documental reunida para estudo (sete fontes principais)"
+              extra="Situação da análise: Análise incompleta · Revisão humana indispensável"
             />
           </div>
 
-          {/* Sumário tabular compacto acima da dobra + navegação direta */}
+          {/* Quadro sintético do escopo científico */}
           <div className="mt-8 grid gap-px border border-[#e2ddd3] bg-[#e2ddd3] sm:grid-cols-3">
             <div className="bg-[#fbf9f5] p-4">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#57534e]">
-                Arquitetura Textual
+              <div className="text-xs font-semibold text-[#57534e]">
+                Base filosófica e documental
               </div>
               <div className="mt-1 font-serif text-2xl font-semibold text-[#1c1917] tabular-nums">
-                6 Livros · 101 Tópicos
+                6 livros · 101 tópicos
               </div>
-              <p className="mt-1 text-xs text-[#57534e]">
-                Separação estrita entre texto antigo [O], reconstrução [H], comentário [C] e técnica [A/T].
+              <p className="mt-1 text-xs leading-relaxed text-[#57534e]">
+                Separação rigorosa entre texto original de Lucrécio, contexto histórico, interpretação epistemológica, aplicação metodológica e formalização matemática.
               </p>
             </div>
 
             <div className="bg-[#fbf9f5] p-4">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#57534e]">
-                Instrumentação Determinística
+              <div className="text-xs font-semibold text-[#57534e]">
+                Instrumentos de cálculo e verificação
               </div>
               <div className="mt-1 font-serif text-2xl font-semibold text-[#1c1917] tabular-nums">
-                11 Laboratórios (a–k)
+                11 laboratórios analíticos
               </div>
-              <p className="mt-1 text-xs text-[#57534e]">
-                DAGs, Simpson, contramodelos, C(τ), MAD, Shannon, ATT/E-value, ICER/NMB, PICS e OCKHAM Gate.
+              <p className="mt-1 text-xs leading-relaxed text-[#57534e]">
+                Diagramas causais, paradoxo de Simpson, modelos alternativos, curva de confusão, detecção de observações atípicas, entropia, efeito causal, avaliação econômica e PICS.
               </p>
             </div>
 
             <div className="bg-[#fbf9f5] p-4">
-              <div className="font-mono text-[11px] uppercase tracking-wider text-[#57534e]">
-                Regime Fail-Closed
+              <div className="text-xs font-semibold text-[#57534e]">
+                Critério de prudência científica
               </div>
               <div className="mt-1 font-serif text-xl font-semibold text-[#8c3b19]">
-                PROCESSAMENTO_INCOMPLETO
+                Análise incompleta
               </div>
-              <p className="mt-1 text-xs text-[#57534e]">
-                Zero certificação global automática; API Gemini desativada no cliente estático.
+              <p className="mt-1 text-xs leading-relaxed text-[#57534e]">
+                Não concluir sem evidências suficientes: hipóteses ainda não testadas e fontes pendentes permanecem explicitamente declaradas para revisão humana.
               </p>
             </div>
           </div>
 
-          <div className="no-print mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => navigateToHash('#cap-0')}
-              className="border border-[#8c3b19] bg-[#8c3b19] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#733014] whitespace-nowrap shrink-0"
+              className="border border-[#8c3b19] bg-[#8c3b19] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#733014] whitespace-nowrap shrink-0"
             >
-              Iniciar Leitura (Cap. 0)
+              Iniciar leitura em Fundamentos
             </button>
             <button
               type="button"
               onClick={() => navigateToHash('#labs')}
-              className="border border-[#d6d0c4] bg-white px-4 py-2 text-sm font-medium text-[#1c1917] transition-colors hover:border-[#1e3a5f] hover:text-[#1e3a5f] whitespace-nowrap shrink-0"
+              className="border border-[#d6d0c4] bg-white px-3.5 py-2 text-xs font-medium text-[#1c1917] transition-colors hover:border-[#1e3a5f] hover:text-[#1e3a5f] whitespace-nowrap shrink-0"
             >
-              Abrir Laboratórios (a–k)
+              Abrir laboratórios
             </button>
             <button
               type="button"
               onClick={() => navigateToHash('#clinamen')}
-              className="border border-[#8c3b19] bg-white px-4 py-2 text-sm font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
+              className="border border-[#8c3b19] bg-white px-3.5 py-2 text-xs font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
             >
-              Método Fenomenológico &amp; Anomalias (CLINAMEN)
+              Terapêutica do confundimento
             </button>
             <button
               type="button"
               onClick={() => navigateToHash('#estudo-pics')}
-              className="border border-[#8c3b19] bg-[#faf4ec] px-4 py-2 text-sm font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
+              className="border border-[#8c3b19] bg-[#faf4ec] px-3.5 py-2 text-xs font-medium text-[#8c3b19] transition-colors hover:bg-[#8c3b19] hover:text-white whitespace-nowrap shrink-0"
             >
-              Estudo de Caso PICS (24 Módulos)
+              Estudo de caso das PICS
             </button>
             <button
               type="button"
               onClick={() => navigateToHash('#pramana')}
-              className="border border-[#1e3a5f] bg-[#1e3a5f] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#162d4b] whitespace-nowrap shrink-0"
+              className="border border-[#1e3a5f] bg-[#1e3a5f] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#162d4b] whitespace-nowrap shrink-0"
             >
-              Área Técnica PRAMANA 5.1 (§§1–14 · R01–R15)
+              Formalização matemática e estatística
             </button>
             <button
               type="button"
               onClick={() => navigateToHash('#auditoria')}
-              className="border border-[#d6d0c4] bg-white px-4 py-2 text-sm font-medium text-[#1c1917] transition-colors hover:border-[#8c3b19] whitespace-nowrap shrink-0"
+              className="border border-[#d6d0c4] bg-white px-3.5 py-2 text-xs font-medium text-[#1c1917] transition-colors hover:border-[#8c3b19] whitespace-nowrap shrink-0"
             >
-              Auditoria &amp; SHA-256
+              Evidências e validação científica
             </button>
           </div>
 
-          {/* Barra compacta móvel (< lg) para Trilha e Exportação */}
-          <div className="no-print mt-6 border border-[#e2ddd3] bg-white p-3 lg:hidden">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-mono text-xs text-[#1c1917] tabular-nums">
-                Trilha marcada pelo leitor (localStorage): {visitedIds.length}/{READING_TRAIL.length} ({progressPct}%)
+          {/* Barra compacta móvel (< lg) apenas para acompanhamento do percurso de leitura */}
+          <div className="mt-6 border border-[#e2ddd3] bg-white p-3 lg:hidden">
+            <div className="flex items-center justify-between gap-2 text-xs text-[#1c1917]">
+              <span className="font-medium">Percurso de leitura</span>
+              <span className="text-[#57534e] tabular-nums">
+                {visitedIds.length} de {READING_TRAIL.length} seções consultadas ({progressPct}%)
               </span>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-[#faf7f1] px-2.5 py-1 font-mono text-[11px] text-[#1c1917]"
-                >
-                  <Printer className="h-3 w-3" aria-hidden="true" />
-                  <span>Imprimir</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportJson}
-                  className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-[11px] text-[#1c1917]"
-                >
-                  <Download className="h-3 w-3" aria-hidden="true" />
-                  <span>JSON</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportMarkdown}
-                  className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-[11px] text-[#1c1917]"
-                >
-                  <Download className="h-3 w-3" aria-hidden="true" />
-                  <span>MD</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleExportAuditCsv}
-                  className="inline-flex items-center gap-1 border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-[11px] text-[#1c1917]"
-                >
-                  <Download className="h-3 w-3" aria-hidden="true" />
-                  <span>CSV</span>
-                </button>
-              </div>
+            </div>
+            <div className="mt-2 h-1.5 w-full bg-[#e2ddd3]" aria-hidden="true">
+              <div
+                className="h-full bg-[#8c3b19] transition-all"
+                style={{ width: `${progressPct}%` }}
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Corpo Principal: Sumário Sticky + Monografia & Laboratórios */}
+      {/* Corpo Principal: Sumário Lateral + Conteúdo Científico */}
       <div className="mx-auto flex max-w-[1440px] items-start gap-10 px-4 py-10 sm:px-6 lg:px-8">
         <SidebarIndex
           activeHash={activeHash}
           visitedIds={visitedIds}
           onNavigateHash={(hash) => navigateToHash(hash)}
-          onExportJson={handleExportJson}
-          onExportMarkdown={handleExportMarkdown}
-          onExportAuditCsv={handleExportAuditCsv}
-          onPrint={handlePrint}
         />
 
         <main className="min-w-0 flex-1 space-y-14">
@@ -680,9 +532,6 @@ export default function App() {
             activeHash={activeHash}
             onSelectTab={setClinamenTab}
             onNavigateHash={(hash) => navigateToHash(hash)}
-            onExportClinamenJson={handleExportClinamenJson}
-            onExportClinamenF01F12Csv={handleExportClinamenF01F12Csv}
-            onExportClinamenPart2Csv={handleExportClinamenPart2Csv}
             isVisited={clinamenVisited}
             onMarkVisited={() => setClinamenVisited(true)}
           />
@@ -691,9 +540,6 @@ export default function App() {
             activeTab={picsTab}
             onSelectTab={setPicsTab}
             onNavigateHash={(hash) => navigateToHash(hash)}
-            onExportPicsJson={handleExportPicsJson}
-            onExportPicsMarkdown={handleExportPicsMarkdown}
-            onExportPicsCsv={handleExportPicsCsv}
             isVisited={picsVisited}
             onMarkVisited={() => setPicsVisited(true)}
           />
@@ -704,8 +550,6 @@ export default function App() {
             activeModule={pramanaModule}
             onSelectModule={setPramanaModule}
             onNavigateHash={(hash) => navigateToHash(hash)}
-            onExportPramanaCoverageCsv={handleExportPramanaCoverageCsv}
-            onExportPramanaJson={handleExportPramanaJson}
             isVisited={pramanaVisited}
             onMarkVisited={() => setPramanaVisited(true)}
           />
@@ -720,15 +564,15 @@ export default function App() {
       <footer className="border-t border-[#e2ddd3] bg-[#f3efe7] py-8 text-xs text-[#57534e]">
         <div className="mx-auto flex max-w-[1440px] flex-col justify-between gap-4 px-4 sm:px-6 md:flex-row md:items-center lg:px-8">
           <div>
-            <p className="font-mono font-semibold text-[#1c1917]">
-              LVCRETIVS · TRUTHMODE OCKHAM EPISTÊMICO v3.0
+            <p className="font-serif text-sm font-semibold text-[#1c1917]">
+              CLINAMEN — Terapêutica epistemológica do confundimento
             </p>
             <p className="mt-1">
-              Execução 100% local, estática e determinística. Chamadas à API Gemini desativadas no cliente.
+              Estudo metodológico e formal sobre inferência causal na avaliação de políticas públicas e sociais.
             </p>
           </div>
-          <div className="font-mono text-[11px] text-[#8c3b19]">
-            STATUS GLOBAL: PROCESSAMENTO_INCOMPLETO · REVISÃO HUMANA OBRIGATÓRIA
+          <div className="text-xs font-medium text-[#8c3b19]">
+            Situação atual: Análise incompleta · Revisão humana indispensável
           </div>
         </div>
       </footer>

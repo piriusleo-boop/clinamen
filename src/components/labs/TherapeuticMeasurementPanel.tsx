@@ -1,25 +1,16 @@
 import { useMemo, useState } from 'react';
-import { Download, RotateCcw, ShieldAlert } from 'lucide-react';
+import { RotateCcw, ShieldAlert } from 'lucide-react';
 import {
   DEFAULT_THERAPEUTIC_DIMENSIONS_8,
   evaluateTherapeuticMeasurement,
   type TherapeuticDimensionId,
   type TherapeuticDimensionInput,
 } from '../../math/therapeuticMeasurementMath';
-import { buildSafeCsv } from '../../math/lvcretivsMath';
 import { MathFormula } from '../MathFormula';
-
-function triggerDownload(filename: string, content: string, mime: string) {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
+import {
+  formatEpistemicLabel,
+  formatScientificErrorMessage,
+} from '../../utils/scientificPresentation';
 
 export function TherapeuticMeasurementPanel() {
   // ΔS = S0 - S1
@@ -27,14 +18,14 @@ export function TherapeuticMeasurementPanel() {
   const [s1, setS1] = useState(1.9);
   const [s0Scale, setS0Scale] = useState('z-MAD');
   const [s1Scale, setS1Scale] = useState('z-MAD');
-  const [s0SampleRef, setS0SampleRef] = useState('amostra_sintetica_N100');
-  const [s1SampleRef, setS1SampleRef] = useState('amostra_sintetica_N100');
+  const [s0SampleRef, setS0SampleRef] = useState('Amostra sintética (N = 100)');
+  const [s1SampleRef, setS1SampleRef] = useState('Amostra sintética (N = 100)');
 
-  // ΔC = C0 - C1 (Exemplo documental §9: τ = 0,40 -> C0 = 24,40%, C1 = 13%)
+  // ΔC = C0 - C1 (Exemplo ilustrativo: τ = 0,40 -> C0 = 24,40%, C1 = 13%)
   const [c0, setC0] = useState(0.244);
   const [c1, setC1] = useState(0.13);
   const [cComparableReference, setCComparableReference] = useState(true);
-  const [cThresholdLabel, setCThresholdLabel] = useState('τ = 0,40 (sintético ilustrativo §9)');
+  const [cThresholdLabel, setCThresholdLabel] = useState('Limiar τ = 0,40 (exemplo sintético)');
 
   // T_B = 1 - |B1| / |B0|
   const [b0, setB0] = useState(0.3);
@@ -45,7 +36,7 @@ export function TherapeuticMeasurementPanel() {
     'SIMULATION_EXPECTED_BIAS' | 'SINGLE_ESTIMATE_ERROR'
   >('SIMULATION_EXPECTED_BIAS');
 
-  // Vetor 8D + índice condicional Σ w_j c_j
+  // Vetor de 8 dimensões + índice condicional Σ w_j c_j
   const [dimensions, setDimensions] = useState<TherapeuticDimensionInput[]>(() =>
     DEFAULT_THERAPEUTIC_DIMENSIONS_8.map((d) => ({ ...d }))
   );
@@ -98,12 +89,12 @@ export function TherapeuticMeasurementPanel() {
     setS1(1.9);
     setS0Scale('z-MAD');
     setS1Scale('z-MAD');
-    setS0SampleRef('amostra_sintetica_N100');
-    setS1SampleRef('amostra_sintetica_N100');
+    setS0SampleRef('Amostra sintética (N = 100)');
+    setS1SampleRef('Amostra sintética (N = 100)');
     setC0(0.244);
     setC1(0.13);
     setCComparableReference(true);
-    setCThresholdLabel('τ = 0,40 (sintético ilustrativo §9)');
+    setCThresholdLabel('Limiar τ = 0,40 (exemplo sintético)');
     setB0(0.3);
     setB1(0.1);
     setHasIdentifiedReference(true);
@@ -134,59 +125,6 @@ export function TherapeuticMeasurementPanel() {
     );
   };
 
-  const handleExportJson = () => {
-    const payload = {
-      module: 'LVCRETIVS_MENSURACAO_TERAPEUTICA_SEC9',
-      provenance: 'SINTETICO_ILUSTRATIVO',
-      governance: 'TRUTHMODE OCKHAM EPISTÊMICO v3.0 · FAIL-CLOSED',
-      generatedAtIso: new Date().toISOString(),
-      inputs: {
-        s0,
-        s1,
-        s0Scale,
-        s1Scale,
-        s0SampleRef,
-        s1SampleRef,
-        c0,
-        c1,
-        cComparableReference,
-        cThresholdLabel,
-        b0,
-        b1,
-        hasIdentifiedReference,
-        biasesComparable,
-        biasEstimationBasis,
-        normalizationJustified,
-      },
-      outputs: result,
-    };
-    triggerDownload(
-      'lvcretivs-mensuracao-terapeutica-sec9.json',
-      JSON.stringify(payload, null, 2),
-      'application/json;charset=utf-8'
-    );
-  };
-
-  const handleExportCsv = () => {
-    const csv = buildSafeCsv(
-      ['Dimensao', 'Indicador_Candidato', 'Valor_Ausente_Nao_Zero', 'Denominador', 'Unidade', 'Peso', 'Estado'],
-      result.dimensionsBlock.dimensionsPreserved.map((d) => [
-        d.label,
-        d.candidateIndicator,
-        d.value === null ? 'AUSENTE (NÃO_VERIFICADO)' : d.value,
-        d.denominator,
-        d.unit,
-        d.weight,
-        d.state,
-      ])
-    );
-    triggerDownload(
-      'lvcretivs-terapeutica-8-dimensoes.csv',
-      csv,
-      'text/csv;charset=utf-8'
-    );
-  };
-
   return (
     <div
       id="lab-e-terapeutica"
@@ -194,21 +132,29 @@ export function TherapeuticMeasurementPanel() {
     >
       <div className="flex flex-wrap items-start justify-between gap-3 border border-[#e2ddd3] bg-white p-4">
         <div className="min-w-0 flex-1 space-y-1.5">
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#8c3b19]">
-            Laboratório Específico Integrado ao Módulo de Sensibilidade · Relatório §9 (L136–L156) · DADOS SINTÉTICOS
+          <span className="text-xs font-semibold text-[#8c3b19]">
+            Mensuração da terapêutica epistemológica · Dados sintéticos para ilustração metodológica
           </span>
           <h4 className="font-serif text-xl font-semibold text-[#1c1917]">
-            Mensuração da Terapêutica Epistemológica: ΔS, ΔC, Índice Candidato T_B e Vetor de 8 Dimensões
+            Variação de escores (ΔS), redução da confusão (ΔC), índice candidato de viés e vetor de oito dimensões
           </h4>
           <p className="text-xs leading-relaxed text-[#44403c]">
-            Bloqueia automaticamente escalas/amostras incompatíveis, ausência de referência identificada, denominador{' '}
-            <code className="font-mono">B0 = 0</code> e coerção de dimensões ausentes para zero.{' '}
-            <strong>Nota:</strong> a terapêutica é epistemológica, não clínica; <code className="font-mono">T_B</code> é
-            índice candidato não validado.
+            As verificações impedem a comparação entre escalas ou amostras incompatíveis, a ausência de
+            referência causal identificada, a divisão por denominador nulo (B₀ = 0) e a substituição de
+            dimensões sem informação por zero. <strong>Nota conceitual:</strong> a terapêutica aqui
+            analisada é epistemológica, não clínica; o índice de redução de viés é um indicador
+            candidato ainda não validado empiricamente.
           </p>
           <div className="overflow-x-auto pt-1">
             <MathFormula
               latex={String.raw`\begin{aligned} \Delta S &= S_0 - S_1, \quad \Delta C = C_0 - C_1 \\ T_B &= 1 - \frac{|B_1|}{|B_0|}\;(B_0\neq 0), \quad I_w = \sum_{j=1}^8 w_j c_j \end{aligned}`}
+              notations={[
+                { symbol: 'S₀, S₁', meaning: 'pontuações de desvio antes e após o ajuste metodológico, na mesma escala' },
+                { symbol: 'C₀, C₁', meaning: 'taxas de confusão classificatória antes e após o ajuste, sob a mesma referência' },
+                { symbol: 'B₀, B₁', meaning: 'vieses esperados antes e após o ajuste em relação a uma referência causal identificada' },
+                { symbol: 'wⱼ, cⱼ', meaning: 'peso e valor normalizado de cada uma das oito dimensões do confundimento' },
+              ]}
+              domainOrConditions="Exige mesma escala e amostra para ΔS, referência comparável para ΔC, referência causal identificada e B₀ ≠ 0 para T_B, e normalização justificada sem dimensões ausentes para I_w."
             />
           </div>
         </div>
@@ -217,38 +163,22 @@ export function TherapeuticMeasurementPanel() {
           <button
             type="button"
             onClick={resetDefaults}
-            className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-[#fbf9f5] px-2.5 py-1.5 font-mono text-[11px] text-[#1c1917] hover:border-[#8c3b19]"
+            className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-[#fbf9f5] px-3 py-1.5 text-xs font-medium text-[#1c1917] hover:border-[#8c3b19]"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Restaurar §9</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleExportJson}
-            className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#1e3a5f] hover:border-[#1e3a5f]"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>JSON Auditável</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 border border-[#d6d0c4] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#1c1917] hover:border-[#8c3b19]"
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>CSV 8D</span>
+            <span>Restaurar exemplo</span>
           </button>
         </div>
       </div>
 
-      {/* Presets rápidos de teste fail-closed */}
+      {/* Cenários de teste das condições de validade */}
       <div className="flex flex-wrap gap-2 text-xs">
         <button
           type="button"
           onClick={resetDefaults}
           className="border border-[#d6d0c4] bg-white px-3 py-1.5 text-[#1c1917] hover:border-[#1e3a5f]"
         >
-          Preset §9 (C0=24,40% → C1=13%, B0=0,30 → B1=0,10)
+          Exemplo de referência (C₀ = 24,40% → C₁ = 13%, B₀ = 0,30 → B₁ = 0,10)
         </button>
         <button
           type="button"
@@ -260,7 +190,7 @@ export function TherapeuticMeasurementPanel() {
           }}
           className="border border-[#8c3b19]/50 bg-white px-3 py-1.5 text-[#8c3b19] hover:border-[#8c3b19]"
         >
-          Testar Bloqueio B0 = 0
+          Testar denominador nulo (B₀ = 0)
         </button>
         <button
           type="button"
@@ -269,17 +199,17 @@ export function TherapeuticMeasurementPanel() {
           }}
           className="border border-[#8c3b19]/50 bg-white px-3 py-1.5 text-[#8c3b19] hover:border-[#8c3b19]"
         >
-          Testar Sem Referência Identificada
+          Testar sem referência causal identificada
         </button>
         <button
           type="button"
           onClick={() => {
             setS0Scale('z-MAD');
-            setS1Scale('escore-bruto-sem-padronizacao');
+            setS1Scale('escala-bruta-incompativel');
           }}
           className="border border-[#8c3b19]/50 bg-white px-3 py-1.5 text-[#8c3b19] hover:border-[#8c3b19]"
         >
-          Testar Escalas Incompatíveis (S0/S1)
+          Testar escalas incompatíveis (S₀ e S₁)
         </button>
         <button
           type="button"
@@ -292,7 +222,7 @@ export function TherapeuticMeasurementPanel() {
           }}
           className="border border-[#1e3a5f]/50 bg-white px-3 py-1.5 text-[#1e3a5f] hover:border-[#1e3a5f]"
         >
-          Testar Estimativa Isolada (Erro ≠ Viés)
+          Testar estimativa isolada (erro distinto de viés)
         </button>
       </div>
 
@@ -300,76 +230,76 @@ export function TherapeuticMeasurementPanel() {
       <div className="grid min-w-0 gap-4 lg:grid-cols-3">
         {/* Bloco 1: S0 / S1 -> ΔS */}
         <div className="min-w-0 space-y-3 border border-[#e2ddd3] bg-white p-4 text-xs">
-          <h5 className="font-mono font-semibold uppercase text-[#1e3a5f]">
-            1. Escores S0 vs. S1 (ΔS = S0 − S1)
+          <h5 className="font-semibold text-[#1e3a5f]">
+            1. Comparação de pontuações (ΔS = S₀ − S₁)
           </h5>
           <div className="grid grid-cols-2 gap-2">
             <label>
-              S0 (antes)
+              S₀ (antes)
               <input
                 type="number"
                 step={0.1}
                 value={s0}
                 onChange={(e) => setS0(Number(e.target.value))}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums"
               />
             </label>
             <label>
-              S1 (após ajuste)
+              S₁ (após ajuste)
               <input
                 type="number"
                 step={0.1}
                 value={s1}
                 onChange={(e) => setS1(Number(e.target.value))}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums"
               />
             </label>
             <label>
-              Escala S0
+              Escala de S₀
               <input
                 type="text"
                 value={s0Scale}
                 onChange={(e) => setS0Scale(e.target.value)}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1"
               />
             </label>
             <label>
-              Escala S1
+              Escala de S₁
               <input
                 type="text"
                 value={s1Scale}
                 onChange={(e) => setS1Scale(e.target.value)}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1"
               />
             </label>
             <label>
-              Referência/Amostra S0
+              Amostra de S₀
               <input
                 type="text"
                 value={s0SampleRef}
                 onChange={(e) => setS0SampleRef(e.target.value)}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1"
               />
             </label>
             <label>
-              Referência/Amostra S1
+              Amostra de S₁
               <input
                 type="text"
                 value={s1SampleRef}
                 onChange={(e) => setS1SampleRef(e.target.value)}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1"
               />
             </label>
           </div>
 
           {result.deltaSBlock.allowed && result.deltaSBlock.deltaS !== null ? (
             <div className="space-y-1.5 border-t border-[#e2ddd3] pt-2.5">
-              <div className="flex justify-between font-mono font-semibold text-[#1c1917] tabular-nums">
-                <span>ΔS = S0 − S1</span>
+              <div className="flex justify-between font-semibold text-[#1c1917] tabular-nums">
+                <span>ΔS = S₀ − S₁</span>
                 <span>{result.deltaSBlock.deltaS.toFixed(4)}</span>
               </div>
-              <div className="font-mono text-[11px] text-[#1e3a5f]">
-                Padrão: {result.deltaSBlock.trajectory}
+              <div className="text-[11px] font-medium text-[#1e3a5f]">
+                Tendência observada: {result.deltaSBlock.trajectory}
               </div>
               <p className="text-[11px] leading-relaxed text-[#57534e]">
                 {result.deltaSBlock.epistemicWarning}
@@ -378,19 +308,19 @@ export function TherapeuticMeasurementPanel() {
           ) : (
             <div className="flex items-start gap-2 border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[11px] text-[#991b1b]">
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{result.deltaSBlock.reason}</span>
+              <span>{formatScientificErrorMessage(result.deltaSBlock.reason)}</span>
             </div>
           )}
         </div>
 
         {/* Bloco 2: C0 / C1 -> ΔC absoluta e relativa */}
         <div className="min-w-0 space-y-3 border border-[#e2ddd3] bg-white p-4 text-xs">
-          <h5 className="font-mono font-semibold uppercase text-[#8c3b19]">
-            2. Erro Classificatório C0 vs. C1 (ΔC)
+          <h5 className="font-semibold text-[#8c3b19]">
+            2. Erro classificatório (ΔC = C₀ − C₁)
           </h5>
           <div className="grid grid-cols-2 gap-2">
             <label>
-              C0 (proporção [0,1])
+              C₀ (proporção entre 0 e 1)
               <input
                 type="number"
                 step={0.001}
@@ -398,11 +328,11 @@ export function TherapeuticMeasurementPanel() {
                 max={1}
                 value={c0}
                 onChange={(e) => setC0(Number(e.target.value))}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums"
               />
             </label>
             <label>
-              C1 (proporção [0,1])
+              C₁ (proporção entre 0 e 1)
               <input
                 type="number"
                 step={0.001}
@@ -410,17 +340,17 @@ export function TherapeuticMeasurementPanel() {
                 max={1}
                 value={c1}
                 onChange={(e) => setC1(Number(e.target.value))}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums"
               />
             </label>
           </div>
           <label className="block">
-            Limiar / Contexto
+            Limiar de decisão e contexto
             <input
               type="text"
               value={cThresholdLabel}
               onChange={(e) => setCThresholdLabel(e.target.value)}
-              className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono"
+              className="mt-1 w-full border border-[#d6d0c4] px-2 py-1"
             />
           </label>
           <label className="flex cursor-pointer items-center gap-2 text-[#292524]">
@@ -435,21 +365,21 @@ export function TherapeuticMeasurementPanel() {
 
           {result.deltaCBlock.allowed && result.deltaCBlock.absoluteReductionPp !== null ? (
             <div className="space-y-1.5 border-t border-[#e2ddd3] pt-2.5 tabular-nums">
-              <div className="flex justify-between font-mono font-semibold text-[#1c1917]">
-                <span>Redução absoluta ΔC</span>
+              <div className="flex justify-between font-semibold text-[#1c1917]">
+                <span>Redução absoluta (ΔC)</span>
                 <span>{result.deltaCBlock.absoluteReductionPp.toFixed(2)} p.p.</span>
               </div>
-              <div className="flex justify-between font-mono font-semibold text-[#8c3b19]">
-                <span>Redução relativa ΔC/C0</span>
+              <div className="flex justify-between font-semibold text-[#8c3b19]">
+                <span>Redução relativa (ΔC / C₀)</span>
                 <span>
                   {result.deltaCBlock.relativeReductionPct !== null
                     ? `${result.deltaCBlock.relativeReductionPct.toFixed(4)}%`
-                    : 'INDEFINIDO (C0=0)'}
+                    : 'Indefinido (C₀ = 0)'}
                 </span>
               </div>
               {result.deltaCBlock.relativeReductionBlockedReason ? (
                 <p className="text-[11px] text-[#991b1b]">
-                  {result.deltaCBlock.relativeReductionBlockedReason}
+                  {formatScientificErrorMessage(result.deltaCBlock.relativeReductionBlockedReason)}
                 </p>
               ) : null}
               <p className="text-[11px] leading-relaxed text-[#57534e]">
@@ -459,41 +389,41 @@ export function TherapeuticMeasurementPanel() {
           ) : (
             <div className="flex items-start gap-2 border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[11px] text-[#991b1b]">
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{result.deltaCBlock.reason}</span>
+              <span>{formatScientificErrorMessage(result.deltaCBlock.reason)}</span>
             </div>
           )}
         </div>
 
         {/* Bloco 3: B0 / B1 -> Índice candidato T_B */}
         <div className="min-w-0 space-y-3 border border-[#e2ddd3] bg-white p-4 text-xs">
-          <h5 className="font-mono font-semibold uppercase text-[#1c1917]">
-            3. Índice Candidato de Viés T_B (Não Validado)
+          <h5 className="font-semibold text-[#1c1917]">
+            3. Índice candidato de redução de viés (não validado)
           </h5>
           <div className="grid grid-cols-2 gap-2">
             <label>
-              B0 (viés inicial)
+              B₀ (viés inicial)
               <input
                 type="number"
                 step={0.05}
                 value={b0}
                 onChange={(e) => setB0(Number(e.target.value))}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums"
               />
             </label>
             <label>
-              B1 (viés após ajuste)
+              B₁ (viés após ajuste)
               <input
                 type="number"
                 step={0.05}
                 value={b1}
                 onChange={(e) => setB1(Number(e.target.value))}
-                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 font-mono tabular-nums"
+                className="mt-1 w-full border border-[#d6d0c4] px-2 py-1 tabular-nums"
               />
             </label>
           </div>
 
           <label className="block">
-            Natureza de B_j frente a θ*
+            Natureza de B em relação ao parâmetro de referência
             <select
               value={biasEstimationBasis}
               onChange={(e) =>
@@ -501,13 +431,13 @@ export function TherapeuticMeasurementPanel() {
                   e.target.value as 'SIMULATION_EXPECTED_BIAS' | 'SINGLE_ESTIMATE_ERROR'
                 )
               }
-              className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-[11px]"
+              className="mt-1 w-full border border-[#d6d0c4] bg-white px-2 py-1 text-[11px]"
             >
               <option value="SIMULATION_EXPECTED_BIAS">
-                Simulação: viés esperado E[θ̂_j] − θ*
+                Simulação: viés esperado E[θ̂] − θ*
               </option>
               <option value="SINGLE_ESTIMATE_ERROR">
-                Estimativa isolada: erro θ̂ − θ* (≠ viés estatístico)
+                Estimativa isolada: erro θ̂ − θ* (distinto de viés estatístico)
               </option>
             </select>
           </label>
@@ -529,7 +459,7 @@ export function TherapeuticMeasurementPanel() {
                 onChange={(e) => setBiasesComparable(e.target.checked)}
                 className="h-3.5 w-3.5 accent-[#1e3a5f]"
               />
-              <span>Vieses B0 e B1 na mesma escala e estimando</span>
+              <span>Vieses B₀ e B₁ na mesma escala e para o mesmo estimando</span>
             </label>
           </div>
 
@@ -541,57 +471,57 @@ export function TherapeuticMeasurementPanel() {
 
           {result.biasIndexBlock.allowed && result.biasIndexBlock.tB !== null ? (
             <div className="space-y-1.5 border-t border-[#e2ddd3] pt-2.5 tabular-nums">
-              <div className="flex justify-between font-mono font-semibold text-[#1e3a5f]">
-                <span>T_B = 1 − |B1|/|B0|</span>
+              <div className="flex justify-between font-semibold text-[#1e3a5f]">
+                <span>T_B = 1 − |B₁| / |B₀|</span>
                 <span>{result.biasIndexBlock.tB.toFixed(4)}</span>
               </div>
               <p className="text-[11px] leading-relaxed text-[#292524]">
                 {result.biasIndexBlock.interpretation}
               </p>
-              <p className="font-mono text-[10px] text-[#8c3b19]">
-                STATUS: {result.biasIndexBlock.candidateStatus}
+              <p className="text-[11px] font-medium text-[#8c3b19]">
+                Situação: indicador candidato ainda não validado empiricamente.
               </p>
             </div>
           ) : (
             <div className="flex items-start gap-2 border border-[#b91c1c]/40 bg-[#fef2f2] p-2.5 text-[11px] text-[#991b1b]">
               <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{result.biasIndexBlock.reason}</span>
+              <span>{formatScientificErrorMessage(result.biasIndexBlock.reason)}</span>
             </div>
           )}
         </div>
       </div>
 
-      {/* Bloco 4: Vetor de 8 Dimensões Separadas + Índice Condicional Σ w_j c_j */}
+      {/* Bloco 4: Vetor de 8 dimensões separadas + índice condicional */}
       <div className="space-y-3 border border-[#e2ddd3] bg-white p-4 text-xs">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2ddd3] pb-2.5">
           <div>
-            <h5 className="font-mono font-semibold uppercase text-[#1c1917]">
-              4. Vetor Preservado das 8 Dimensões (§9) e Índice Ponderado Condicional Σ w_j c_j
+            <h5 className="font-semibold text-[#1c1917]">
+              4. Vetor das oito dimensões do confundimento e índice ponderado condicional
             </h5>
             <p className="mt-0.5 text-[11px] text-[#57534e]">
-              Cada dimensão é exibida separadamente com denominador e estado. Deixe vazio para ausência — valores ausentes
-              NUNCA são imputados como zero.
+              Cada dimensão é apresentada separadamente com seu denominador e situação. Campos em branco
+              representam informação ausente e nunca são convertidos em zero.
             </p>
           </div>
-          <div className="font-mono text-[11px] tabular-nums text-[#57534e]">
+          <div className="text-[11px] tabular-nums text-[#57534e]">
             Preenchidas: {result.dimensionsBlock.verifiedCount}/8 · Ausentes:{' '}
-            {result.dimensionsBlock.missingCount}/8 · Σw ={' '}
+            {result.dimensionsBlock.missingCount}/8 · Soma dos pesos:{' '}
             {Number.isFinite(result.dimensionsBlock.weightSum)
               ? result.dimensionsBlock.weightSum.toFixed(3)
-              : 'INVÁLIDO'}
+              : 'Inválida'}
           </div>
         </div>
 
         <div className="overflow-x-auto border border-[#e2ddd3]">
           <table className="w-full min-w-[680px] border-collapse text-left text-xs tabular-nums">
             <thead>
-              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-mono text-[11px] text-[#57534e]">
+              <tr className="border-b border-[#e2ddd3] bg-[#f3efe7] font-semibold text-[#57534e]">
                 <th className="px-2.5 py-2">Dimensão</th>
-                <th className="px-2.5 py-2">Indicador Candidato</th>
-                <th className="px-2.5 py-2">Valor c_j [0,1] (vazio = ausente)</th>
-                <th className="px-2.5 py-2">Peso w_j</th>
-                <th className="px-2.5 py-2">Denominador / Unidade</th>
-                <th className="px-2.5 py-2">Estado</th>
+                <th className="px-2.5 py-2">Indicador candidato</th>
+                <th className="px-2.5 py-2">Valor entre 0 e 1 (vazio = ausente)</th>
+                <th className="px-2.5 py-2">Peso (wⱼ)</th>
+                <th className="px-2.5 py-2">Denominador e unidade</th>
+                <th className="px-2.5 py-2">Situação</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2ddd3]">
@@ -605,11 +535,11 @@ export function TherapeuticMeasurementPanel() {
                       step={0.01}
                       min={0}
                       max={1}
-                      placeholder="AUSENTE"
-                      aria-label={`Valor dimensão ${dim.label}`}
+                      placeholder="Ausente"
+                      aria-label={`Valor da dimensão ${dim.label}`}
                       value={dim.value === null ? '' : dim.value}
                       onChange={(e) => updateDimensionValue(dim.id, e.target.value)}
-                      className="w-24 border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-xs"
+                      className="w-24 border border-[#d6d0c4] bg-white px-2 py-1 text-xs"
                     />
                   </td>
                   <td className="px-2.5 py-1.5">
@@ -618,16 +548,16 @@ export function TherapeuticMeasurementPanel() {
                       step={0.025}
                       min={0}
                       max={1}
-                      aria-label={`Peso dimensão ${dim.label}`}
+                      aria-label={`Peso da dimensão ${dim.label}`}
                       value={dim.weight}
                       onChange={(e) => updateDimensionWeight(dim.id, e.target.value)}
-                      className="w-20 border border-[#d6d0c4] bg-white px-2 py-1 font-mono text-xs"
+                      className="w-20 border border-[#d6d0c4] bg-white px-2 py-1 text-xs"
                     />
                   </td>
                   <td className="px-2.5 py-1.5 text-[11px] text-[#57534e]">
-                    {dim.denominator} · <span className="font-mono">{dim.unit}</span>
+                    {dim.denominator} · {dim.unit}
                   </td>
-                  <td className="px-2.5 py-1.5 font-mono text-[11px]">
+                  <td className="px-2.5 py-1.5 text-[11px]">
                     <span
                       className={
                         dim.value === null
@@ -635,7 +565,9 @@ export function TherapeuticMeasurementPanel() {
                           : 'font-semibold text-[#1e3a5f]'
                       }
                     >
-                      {dim.value === null ? 'AUSENTE (≠0)' : dim.state}
+                      {dim.value === null
+                        ? 'Informação ausente (não equivale a zero)'
+                        : formatEpistemicLabel(dim.state)}
                     </span>
                   </td>
                 </tr>
@@ -653,24 +585,26 @@ export function TherapeuticMeasurementPanel() {
               className="h-4 w-4 accent-[#1e3a5f]"
             />
             <span>
-              Declaro normalização comparável justificada (unidades compatíveis em [0,1] e validação documental)
+              Declaro normalização comparável justificada (unidades compatíveis entre 0 e 1 e verificação documental)
             </span>
           </label>
 
-          <div className="font-mono text-xs tabular-nums">
+          <div className="text-xs tabular-nums">
             {result.dimensionsBlock.weightedIndexAllowed &&
             result.dimensionsBlock.weightedIndex !== null ? (
               <span className="font-semibold text-[#166534]">
-                Σ w_j c_j = {result.dimensionsBlock.weightedIndex.toFixed(4)} (índice candidato)
+                Índice ponderado = {result.dimensionsBlock.weightedIndex.toFixed(4)} (indicador candidato)
               </span>
             ) : (
               <span className="font-semibold text-[#8c3b19]">
-                Índice Composto BLOQUEADO ({result.dimensionsBlock.weightedIndexCode})
+                Índice composto não calculado — condições de agregação não atendidas
               </span>
             )}
           </div>
         </div>
-        <p className="text-[11px] text-[#57534e]">{result.dimensionsBlock.weightedIndexReason}</p>
+        <p className="text-[11px] text-[#57534e]">
+          {formatScientificErrorMessage(result.dimensionsBlock.weightedIndexReason)}
+        </p>
       </div>
     </div>
   );

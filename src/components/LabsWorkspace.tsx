@@ -16,17 +16,17 @@ import { EpistemicMeta } from './EpistemicMeta';
 export type LabKey = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k';
 
 export const LAB_DEFINITIONS: { key: LabKey; label: string; shortTitle: string }[] = [
-  { key: 'a', label: '(a) DAGs', shortTitle: 'DAGs e Caminhos Causais' },
-  { key: 'b', label: '(b) Simpson', shortTitle: 'Paradoxo de Simpson' },
-  { key: 'c', label: '(c) Contramodelos', shortTitle: 'Contramodelos P(A,Y)' },
-  { key: 'd', label: '(d) Curva C(τ)', shortTitle: 'Curva de Confusão & Matriz' },
-  { key: 'e', label: '(e) Sensibilidade', shortTitle: 'Superfície λ, Abstenção & Mensuração Terapêutica' },
-  { key: 'f', label: '(f) Resíduos MAD', shortTitle: 'Clinâmen Analítico & MAD' },
-  { key: 'g', label: '(g) Shannon', shortTitle: 'Canal de Informação (Torre)' },
-  { key: 'h', label: '(h) ATT & E-value', shortTitle: 'Limites Parciais ATT' },
-  { key: 'i', label: '(i) ICER & NMB', shortTitle: 'Eficiência sob Viés' },
-  { key: 'j', label: '(j) PICS & CSV', shortTitle: 'Série PICS 2022–2024' },
-  { key: 'k', label: '(k) OCKHAM Gate', shortTitle: 'Checklist & Portão Epistêmico' },
+  { key: 'a', label: '(a) Diagramas causais', shortTitle: 'Diagramas causais direcionados e sem ciclos' },
+  { key: 'b', label: '(b) Paradoxo de Simpson', shortTitle: 'Paradoxo de Simpson e padronização' },
+  { key: 'c', label: '(c) Modelos alternativos', shortTitle: 'Modelos alternativos com a mesma distribuição observada' },
+  { key: 'd', label: '(d) Curva de confusão', shortTitle: 'Curva de confusão, minimização e matriz classificatória' },
+  { key: 'e', label: '(e) Sensibilidade e terapêutica', shortTitle: 'Superfície de sensibilidade, abstenção e mensuração da terapêutica' },
+  { key: 'f', label: '(f) Observações atípicas', shortTitle: 'Resíduos e detecção robusta por desvio mediano absoluto' },
+  { key: 'g', label: '(g) Canal de informação', shortTitle: 'Entropia e informação mútua no exemplo da torre' },
+  { key: 'h', label: '(h) Limites causais e viés', shortTitle: 'Identificação parcial, sensibilidade e variável omitida' },
+  { key: 'i', label: '(i) Avaliação econômica', shortTitle: 'Razão custo-efetividade e benefício monetário líquido sob viés' },
+  { key: 'j', label: '(j) Série das PICS', shortTitle: 'Crescimento percentual da série documental PICS (2022–2024)' },
+  { key: 'k', label: '(k) Validação e condições', shortTitle: 'Verificação de condições necessárias e parcimônia condicional' },
 ];
 
 interface LabsWorkspaceProps {
@@ -50,15 +50,15 @@ export function LabsWorkspace({
     >
       <header className="mb-6 space-y-3 border-b border-[#e2ddd3] pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#8c3b19]">
-            Laboratórios Computacionais (a–k) · Execução Local Determinística
+          <span className="text-xs font-semibold tracking-wide text-[#8c3b19] uppercase">
+            Laboratórios analíticos (a–k)
           </span>
           <button
             type="button"
             onClick={() => onMarkVisited('labs')}
-            className="font-mono text-xs text-[#57534e] underline decoration-[#d6d0c4] underline-offset-4 transition-colors hover:text-[#1c1917]"
+            className="text-xs font-medium text-[#57534e] underline decoration-[#d6d0c4] underline-offset-4 transition-colors hover:text-[#1c1917]"
           >
-            {isVisited ? 'Concluído na trilha de leitura' : 'Marcar como lido na trilha'}
+            {isVisited ? 'Consultado neste percurso' : 'Marcar como consultado'}
           </button>
         </div>
 
@@ -66,20 +66,22 @@ export function LabsWorkspace({
           id="labs-title"
           className="font-serif text-3xl font-semibold tracking-tight text-[#1c1917] sm:text-4xl"
         >
-          Instrumentação Interativa de Confundimento, Confusão e Auditoria
+          Laboratórios de análise do confundimento, mensuração e inferência causal
         </h2>
         <p className="text-base text-[#57534e]">
-          Todos os simuladores validam domínio e denominadores de forma fail-closed, exibem fórmula,
-          substituição numérica, unidade, pressupostos e proveniência explícita.
+          Cada laboratório verifica rigorosamente as condições matemáticas de domínio e de
+          denominadores antes de produzir resultados, explicitando o modelo matemático, a
+          substituição numérica, a unidade de medida, a origem dos dados e as limitações de
+          interpretação.
         </p>
         <EpistemicMeta
           state="CALCULADO"
-          genealogy="Motor puro determinístico em TypeScript · Sem chamada a LLM"
+          genealogy="Cálculo analítico e numérico verificável com controle de domínio"
         />
       </header>
 
-      {/* Seletor dos 11 Laboratórios */}
-      <nav aria-label="Seleção de laboratório interativo" className="no-print mb-8">
+      {/* Seletor dos 11 laboratórios */}
+      <nav aria-label="Seleção de laboratório" className="mb-8">
         <div className="flex flex-wrap gap-1.5" role="tablist">
           {LAB_DEFINITIONS.map((lab) => {
             const active = lab.key === activeLab;
@@ -91,7 +93,7 @@ export function LabsWorkspace({
                 aria-selected={active}
                 title={lab.shortTitle}
                 onClick={() => onSelectLab(lab.key)}
-                className={`border px-3 py-1.5 font-mono text-xs transition-colors whitespace-nowrap shrink-0 ${
+                className={`border px-3 py-1.5 text-xs transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? 'border-[#8c3b19] bg-[#8c3b19] font-semibold text-white'
                     : 'border-[#d6d0c4] bg-white text-[#292524] hover:border-[#8c3b19]'
@@ -104,7 +106,7 @@ export function LabsWorkspace({
         </div>
       </nav>
 
-      {/* Laboratório Ativo */}
+      {/* Laboratório ativo */}
       <div className="border border-[#e2ddd3] bg-[#fcfaf6] p-4 sm:p-6">
         {activeLab === 'a' ? <LabDag /> : null}
         {activeLab === 'b' ? <LabSimpson /> : null}

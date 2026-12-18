@@ -36,11 +36,6 @@ import {
   revertClinamen20Workflow,
   updateClinamen20Stage,
 } from './clinamenConsolidationMath';
-import {
-  buildFullExportPayload,
-  serializeClinamenJsonExport,
-  serializeClinamenPart2CoverageCsvExport,
-} from '../utils/exportAndSecurity';
 
 test('Integridade documental Parte II: seções, apêndices, SHA-256, 526 páginas e 8 referências externas', () => {
   assert.equal(CONSOLIDATION_PART2_HEADER.releaseAllowed, false);
@@ -362,18 +357,12 @@ test('Recuperação causal simulada separada e bancada de validação M0–M6 (N
   }
 });
 
-test('Exportadores incluem Parte II completa sem quebrar chaves existentes', () => {
-  const full = buildFullExportPayload(['clinamen-p2-1']);
-  assert.equal(full.clinamenSummary.consolidationPart2.part2SectionsCount, 12);
-  assert.equal(full.clinamenSummary.consolidationPart2.part2CoverageMatrix.length, 12);
-
-  const parsed = JSON.parse(serializeClinamenJsonExport());
-  assert.equal(parsed.submission_ready, false);
-  assert.equal(parsed.release_allowed, false);
-  assert.equal(parsed.consolidationPart2.part2CoverageMatrix.length, 12);
-  assert.equal(parsed.consolidationPart2.externalRefs8.length, 8);
-
-  const csv = serializeClinamenPart2CoverageCsvExport();
-  assert.match(csv, /P2-01/);
-  assert.match(csv, /P2-12/);
+test('Parte II preserva matriz de cobertura e 8 referências externas sem certificação automática', () => {
+  assert.equal(CONSOLIDATION_PART2_SECTIONS_1_12.length, 12);
+  assert.equal(PART2_COVERAGE_MATRIX.length, 12);
+  assert.equal(PART2_COVERAGE_MATRIX[0].id, 'P2-01');
+  assert.equal(PART2_COVERAGE_MATRIX[11].id, 'P2-12');
+  assert.equal(CONSOLIDATION_EXTERNAL_REFS_8.length, 8);
+  assert.equal(CONSOLIDATION_PART2_HEADER.submissionReady, false);
+  assert.equal(CONSOLIDATION_PART2_HEADER.releaseAllowed, false);
 });
