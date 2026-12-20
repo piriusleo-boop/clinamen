@@ -16,7 +16,7 @@ import { PicsCausalMetamatrixAndAudit } from './PicsCausalMetamatrixAndAudit';
 import type { EpistemicState } from '../../math/causalDagAndGate';
 import type { PicsEpistemicStatus } from '../../math/picsCaseStudyMath';
 import { formatEpistemicLabel, sanitizeScientificProse } from '../../utils/scientificPresentation';
-import { HellenicMeanderFrieze } from '../HellenicGeometry';
+import { HellenicMeanderFrieze, PlatonicSolidMedallion } from '../HellenicGeometry';
 
 function mapPicsToEpistemicState(status: PicsEpistemicStatus): EpistemicState {
   if (status === 'OBSERVADO') return 'OBSERVADO';
@@ -121,9 +121,9 @@ export function PicsCaseStudySection({
       <HellenicMeanderFrieze className="mb-[8px]" />
 
       {/* Cabeçalho principal do Estudo de Caso PICS */}
-      <div className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[21px] sm:p-[34px] space-y-[16px]">
+      <div className="observatory-entablature p-[21px] sm:p-[34px] space-y-[16px]">
         <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="max-w-4xl space-y-[8px] min-w-0">
+          <div className="max-w-4xl space-y-[8px] min-w-0 flex-1">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#29465B]">
               Estudo de caso aplicado · Análise metodológica em 24 módulos e síntese final
             </p>
@@ -143,7 +143,7 @@ export function PicsCaseStudySection({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 max-w-full">
+          <div className="flex shrink-0 items-center gap-[13px] max-w-full">
             <button
               type="button"
               onClick={onMarkVisited}
@@ -156,6 +156,7 @@ export function PicsCaseStudySection({
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{isVisited ? 'Estudo de caso marcado como lido' : 'Marcar como lido'}</span>
             </button>
+            <PlatonicSolidMedallion solid="dodecahedron" size={55} className="hidden sm:block" />
           </div>
         </div>
 

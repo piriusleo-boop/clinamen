@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { BOOKS_OVERVIEW, METAMATRIX_101, type BookOverview } from '../data/booksData';
 import { searchCorpusIndex, type SearchableEntry } from '../math/causalDagAndGate';
 import { EpistemicMeta } from './EpistemicMeta';
-import { FibonacciSpiralDivider } from './HellenicGeometry';
+import { FibonacciSpiralDivider, PlatonicSolidMedallion } from './HellenicGeometry';
 
 interface BooksSectionProps {
   activeBook?: BookOverview['id'];
@@ -66,34 +66,39 @@ export function BooksSection({
       aria-labelledby="cap-1-title"
       className="scroll-mt-24 border-b border-[#D8D0C0] pb-[55px] pt-[8px]"
     >
-      <header className="mb-[34px] space-y-[13px] border-b border-[#D8D0C0] pb-[21px]">
-        <div className="flex flex-wrap items-center justify-between gap-[13px]">
-          <div className="flex items-center gap-[8px]">
-            <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
-            <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
-              Capítulo 1 · Livros I–VI e quadro integrado dos 101 tópicos
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onMarkVisited('cap-1')}
-            className="text-xs font-medium text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
-          >
-            {isVisited ? 'Consultado neste percurso' : 'Marcar como consultado'}
-          </button>
-        </div>
+      <header className="observatory-entablature mb-[34px] space-y-[13px] p-[21px] sm:p-[26px]">
+        <div className="flex items-start justify-between gap-[16px]">
+          <div className="min-w-0 flex-1 space-y-[10px]">
+            <div className="flex flex-wrap items-center justify-between gap-[13px]">
+              <div className="flex items-center gap-[8px]">
+                <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
+                <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
+                  Capítulo 1 · Livros I–VI e quadro integrado dos 101 tópicos
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onMarkVisited('cap-1')}
+                className="text-xs font-medium text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
+              >
+                {isVisited ? 'Consultado neste percurso' : 'Marcar como consultado'}
+              </button>
+            </div>
 
-        <h2
-          id="cap-1-title"
-          className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
-        >
-          Os seis livros de <em>De rerum natura</em>
-        </h2>
-        <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
-          Separação explícita entre texto original de Lucrécio, contexto histórico e filosófico,
-          interpretação epistemológica, aplicação metodológica contemporânea e vínculos de
-          formalização matemática.
-        </p>
+            <h2
+              id="cap-1-title"
+              className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
+            >
+              Os seis livros de <em>De rerum natura</em>
+            </h2>
+            <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
+              Separação explícita entre texto original de Lucrécio, contexto histórico e filosófico,
+              interpretação epistemológica, aplicação metodológica contemporânea e vínculos de
+              formalização matemática.
+            </p>
+          </div>
+          <PlatonicSolidMedallion solid="tetrahedron" size={55} className="hidden sm:block" />
+        </div>
         <EpistemicMeta
           state="OBSERVADO"
           genealogy="Edição Bosch 1976 (Valentí Fiol) · 101 subseções analisadas"
@@ -139,7 +144,7 @@ export function BooksSection({
       <section
         id={`livro-${selectedBook.id}`}
         aria-label={`${selectedBook.roman}: ${selectedBook.title}`}
-        className="mb-[34px] border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[21px] sm:p-[34px]"
+        className="observatory-plaque mb-[34px] p-[21px] sm:p-[34px]"
       >
         <div className="border-b border-[#D8D0C0] pb-[21px]">
           <div className="flex flex-wrap items-baseline justify-between gap-[13px]">
@@ -254,7 +259,7 @@ export function BooksSection({
           </label>
         </div>
 
-        <div className="max-h-[560px] overflow-auto border border-[#D8D0C0] bg-[#FFFEFA]">
+        <div className="observatory-table-scroll max-h-[560px] overflow-y-auto border border-[#D8D0C0]">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead className="sticky top-0 z-10 border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold text-[#192E40]">
               <tr>

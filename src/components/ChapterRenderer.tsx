@@ -22,7 +22,7 @@ export function ChapterRenderer({
       aria-labelledby={`${chapter.id}-title`}
       className="scroll-mt-24 border-b border-[#D8D0C0] pb-[55px] pt-[8px]"
     >
-      <header className="mb-[34px] space-y-[13px] border-b border-[#D8D0C0] pb-[21px]">
+      <header className="observatory-entablature mb-[34px] space-y-[13px] p-[21px] sm:p-[26px]">
         <div className="flex flex-wrap items-center justify-between gap-[13px]">
           <div className="flex items-center gap-[8px]">
             <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
@@ -146,7 +146,7 @@ export function ChapterRenderer({
       {chapter.tables && chapter.tables.length > 0 ? (
         <div className="mt-[34px] space-y-[21px]">
           {chapter.tables.map((tbl, tIdx) => (
-            <div key={tIdx} className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
+            <div key={tIdx} className="observatory-table-scroll border border-[#D8D0C0]">
               <table className="w-full border-collapse text-left text-sm">
                 <caption className="border-b border-[#D8D0C0] bg-[#E9E3D5] px-[16px] py-[10px] text-left text-xs font-semibold text-[#192E40]">
                   {tbl.caption}
@@ -239,7 +239,7 @@ export function ChapterRenderer({
               Abrir verificador de condições no laboratório (k) →
             </button>
           </div>
-          <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
+          <div className="observatory-table-scroll border border-[#D8D0C0]">
             <table className="w-full min-w-[820px] border-collapse text-left text-xs">
               <thead>
                 <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] font-semibold text-[#192E40]">

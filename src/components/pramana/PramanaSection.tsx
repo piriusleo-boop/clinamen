@@ -5,7 +5,7 @@ import { PramanaMetamatrixTable } from './PramanaMetamatrixTable';
 import { PramanaModulesWorkbench, type PramanaModuleKey } from './PramanaModulesWorkbench';
 import { PramanaWorkflowPanel } from './PramanaWorkflowPanel';
 import { PramanaAppendicesAndCoverage } from './PramanaAppendicesAndCoverage';
-import { HellenicMeanderFrieze } from '../HellenicGeometry';
+import { HellenicMeanderFrieze, PlatonicSolidMedallion } from '../HellenicGeometry';
 
 export type PramanaTabKey = 'report' | 'metamatrix' | 'modules' | 'workflow' | 'appendices';
 
@@ -115,7 +115,7 @@ export function PramanaSection({
       <HellenicMeanderFrieze className="mb-[8px]" />
 
       {/* Cabeçalho da seção de Formalização Matemática e Estatística */}
-      <header className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[21px] sm:p-[34px] space-y-[16px]">
+      <header className="observatory-entablature p-[21px] sm:p-[34px] space-y-[16px]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1 space-y-[8px]">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#29465B]">
@@ -131,18 +131,21 @@ export function PramanaSection({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onMarkVisited('pramana')}
-            className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
-              isVisited
-                ? 'border-[#365B49]/40 bg-[#EFF5F2] text-[#365B49]'
-                : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#29465B]'
-            }`}
-          >
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isVisited ? 'Seção marcada como lida' : 'Marcar como lida'}</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-[13px]">
+            <button
+              type="button"
+              onClick={() => onMarkVisited('pramana')}
+              className={`inline-flex items-center gap-1.5 border px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 ${
+                isVisited
+                  ? 'border-[#365B49]/40 bg-[#EFF5F2] text-[#365B49]'
+                  : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#29465B]'
+              }`}
+            >
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isVisited ? 'Seção marcada como lida' : 'Marcar como lida'}</span>
+            </button>
+            <PlatonicSolidMedallion solid="icosahedron" size={55} className="hidden sm:block" />
+          </div>
         </div>
 
         {/* Nota metodológica de escopo e revisão humana */}

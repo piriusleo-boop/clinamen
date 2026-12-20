@@ -9,34 +9,47 @@
 
 @layer base {
   :root {
-    /* Tipografia clássica e científica (§11) */
+    /* Tipografia clássica e científica (§9) */
     --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-    /* Paleta unificada: Mármore, Calcário, Azul Celeste, Bronze e Terracota (§10) */
-    --bg-marble: #F6F3EB;
-    --bg-limestone: #E9E3D5;
-    --bg-mineral: #FFFEFA;
-    --border-stone: #D8D0C0;
+    /* Paleta unificada do Observatório Greco-Romano (§8) */
+    --marble: #F6F3EB;
+    --reading: #FFFEFA;
+    --limestone: #E9E3D5;
+    --stone: #D8D0C0;
 
-    --navy-deep: #192E40;
-    --navy-astro: #29465B;
-    --slate-mineral: #52616A;
+    --sky: #071321;
+    --navy: #192E40;
+    --astral: #29465B;
 
-    --bronze-aged: #A38A55;
+    --bronze: #A38A55;
     --bronze-dark: #80683C;
+    --gold-light: #D6BD84;
+
+    --ink: #252A2D;
+    --secondary: #52616A;
     --terracotta: #8A4935;
 
-    --ink-graphite: #252A2D;
-    --ink-secondary: #52616A;
+    /* Aliases mantidos para compatibilidade interna */
+    --bg-marble: var(--marble);
+    --bg-limestone: var(--limestone);
+    --bg-mineral: var(--reading);
+    --border-stone: var(--stone);
+    --navy-deep: var(--navy);
+    --navy-astro: var(--astral);
+    --slate-mineral: var(--secondary);
+    --bronze-aged: var(--bronze);
+    --ink-graphite: var(--ink);
+    --ink-secondary: var(--secondary);
 
-    /* Estados funcionais sempre acompanhados de texto (§10) */
+    /* Estados funcionais sempre acompanhados de texto (§8) */
     --state-ok: #365B49;
     --state-warn: #80521E;
     --state-err: #913E35;
 
-    /* Escala proporcional inspirada em Fibonacci (§6) */
+    /* Escala proporcional de Fibonacci (§7) */
     --fib-3: 3px;
     --fib-5: 5px;
     --fib-8: 8px;
@@ -46,23 +59,24 @@
     --fib-55: 55px;
     --fib-89: 89px;
     --fib-144: 144px;
+    --fib-233: 233px;
 
-    /* Constante de razão áurea (referência geométrica aproximada) */
+    /* Constante de razão áurea */
     --phi: 1.61803398875;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: var(--bg-marble);
-    color: var(--ink-graphite);
+    background-color: var(--marble);
+    color: var(--ink);
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: var(--bg-marble);
-    color: var(--ink-graphite);
+    background-color: var(--marble);
+    color: var(--ink);
     overflow-x: clip;
   }
 
@@ -90,7 +104,7 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid var(--navy-deep);
+    outline: 2px solid var(--navy);
     outline-offset: 2px;
   }
 }
@@ -103,7 +117,79 @@
   max-width: 72ch;
 }
 
-/* Fórmulas matemáticas limpas em KaTeX (§22) */
+/* Superfície arquitetônica em pedra com profundidade sutil de rebaixo (§10–§11) */
+.observatory-plaque {
+  background-color: var(--reading);
+  border: 1px solid var(--stone);
+  border-top: 2px solid var(--bronze);
+  box-shadow:
+    0 1px 0 rgba(255, 254, 250, 0.9) inset,
+    0 6px 18px -14px rgba(25, 46, 64, 0.24);
+}
+
+.observatory-entablature {
+  background: linear-gradient(180deg, #FFFEFA 0%, #F8F5EE 100%);
+  border: 1px solid var(--stone);
+  border-top: 2px solid var(--bronze);
+  box-shadow:
+    0 1px 0 rgba(255, 254, 250, 0.95) inset,
+    0 8px 22px -18px rgba(25, 46, 64, 0.28);
+}
+
+.observatory-recess {
+  background-color: #F6F3EB;
+  border: 1px solid var(--stone);
+  box-shadow: inset 0 2px 6px rgba(25, 46, 64, 0.05);
+}
+
+/* Indicador discreto de rolagem horizontal em matrizes largas (§12) */
+.observatory-table-scroll {
+  overflow-x: auto;
+  background-image:
+    linear-gradient(to right, #FFFEFA, #FFFEFA),
+    linear-gradient(to right, #FFFEFA, #FFFEFA),
+    linear-gradient(to right, rgba(25, 46, 64, 0.1), rgba(25, 46, 64, 0)),
+    linear-gradient(to left, rgba(25, 46, 64, 0.1), rgba(25, 46, 64, 0));
+  background-position: left center, right center, left center, right center;
+  background-repeat: no-repeat;
+  background-color: #FFFEFA;
+  background-size: 20px 100%, 20px 100%, 10px 100%, 10px 100%;
+  background-attachment: local, local, scroll, scroll;
+}
+
+/* Pilastra canelada arquitetônica sutil nas laterais de monitores largos (§10) */
+.observatory-pilaster-strip {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(216, 208, 192, 0.34) 0px,
+    rgba(255, 254, 250, 0.72) 4px,
+    rgba(233, 227, 213, 0.45) 8px,
+    rgba(216, 208, 192, 0.25) 11px
+  );
+}
+
+/* Cintilação estelar muito sutil no óculo (§15) */
+@keyframes oculusStarTwinkle {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  50% {
+    opacity: 0.92;
+  }
+}
+
+.oculus-star-twinkle {
+  animation: oculusStarTwinkle 5.6s ease-in-out infinite;
+}
+
+/* Pausa explícita pelo controle acessível do usuário (§15) */
+[data-motion-paused="true"] .oculus-star-twinkle,
+[data-motion-paused="true"] .armillary-ambient-ring {
+  animation-play-state: paused !important;
+}
+
+/* Fórmulas matemáticas limpas em KaTeX (§12) */
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
@@ -114,10 +200,10 @@
 }
 
 .katex {
-  color: var(--ink-graphite);
+  color: var(--ink);
 }
 
-/* Redução de movimento obrigatória (§31–§32) */
+/* Redução de movimento obrigatória (§15) */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -126,6 +212,7 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

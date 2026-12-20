@@ -44,6 +44,7 @@ import {
   formatCoverageStatusLabel,
   formatEpistemicLabel,
 } from '../utils/scientificPresentation';
+import { ClinamenEmblem } from './HellenicGeometry';
 
 interface GlossaryAndSearchModalProps {
   open: boolean;
@@ -392,16 +393,19 @@ export function GlossaryAndSearchModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="flex max-h-[85vh] w-full max-w-4xl flex-col border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#F6F3EB]">
+      <div className="observatory-entablature flex max-h-[85vh] w-full max-w-4xl flex-col !bg-[#F6F3EB]">
         <div className="flex items-center justify-between border-b border-[#D8D0C0] px-[21px] py-[13px]">
-          <div>
-            <h2 id="modal-search-title" className="font-serif text-[22px] font-semibold text-[#192E40]">
-              Busca temática e glossário científico
-            </h2>
-            <p className="text-xs text-[#52616A]">
-              {editorialEntries.length} entradas temáticas · {CORPUS_INGESTION_METADATA.totalIndexedSections} seções
-              indexadas nas obras e relatórios consultados
-            </p>
+          <div className="flex items-center gap-[13px]">
+            <ClinamenEmblem size={32} className="hidden shrink-0 sm:block" />
+            <div>
+              <h2 id="modal-search-title" className="font-serif text-[22px] font-semibold text-[#192E40]">
+                Busca temática e glossário científico
+              </h2>
+              <p className="text-xs text-[#52616A]">
+                {editorialEntries.length} entradas temáticas · {CORPUS_INGESTION_METADATA.totalIndexedSections} seções
+                indexadas nas obras e relatórios consultados
+              </p>
+            </div>
           </div>
           <button
             type="button"

@@ -12,7 +12,7 @@ import {
   LabChecklistAndGate,
 } from './labs/PolicyAndAuditLabsPart3';
 import { EpistemicMeta } from './EpistemicMeta';
-import { HellenicMeanderFrieze } from './HellenicGeometry';
+import { HellenicMeanderFrieze, PlatonicSolidMedallion } from './HellenicGeometry';
 
 export type LabKey = 'a' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'i' | 'j' | 'k';
 
@@ -53,35 +53,40 @@ export function LabsWorkspace({
         <HellenicMeanderFrieze tiles={52} className="opacity-65" />
       </div>
 
-      <header className="mb-[26px] space-y-[13px] border-b border-[#D8D0C0] pb-[21px]">
-        <div className="flex flex-wrap items-center justify-between gap-[13px]">
-          <div className="flex items-center gap-[8px]">
-            <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
-            <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
-              Laboratórios analíticos (a–k)
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onMarkVisited('labs')}
-            className="text-xs font-medium text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
-          >
-            {isVisited ? 'Consultado neste percurso' : 'Marcar como consultado'}
-          </button>
-        </div>
+      <header className="observatory-entablature mb-[26px] space-y-[13px] p-[21px] sm:p-[26px]">
+        <div className="flex items-start justify-between gap-[16px]">
+          <div className="min-w-0 flex-1 space-y-[10px]">
+            <div className="flex flex-wrap items-center justify-between gap-[13px]">
+              <div className="flex items-center gap-[8px]">
+                <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
+                <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
+                  Bancadas de investigação · Laboratórios analíticos (a–k)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onMarkVisited('labs')}
+                className="text-xs font-medium text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
+              >
+                {isVisited ? 'Consultado neste percurso' : 'Marcar como consultado'}
+              </button>
+            </div>
 
-        <h2
-          id="labs-title"
-          className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
-        >
-          Laboratórios de análise do confundimento, mensuração e inferência causal
-        </h2>
-        <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
-          Cada laboratório verifica rigorosamente as condições matemáticas de domínio e de
-          denominadores antes de produzir resultados, explicitando o modelo matemático, a
-          substituição numérica, a unidade de medida, a origem dos dados e as limitações de
-          interpretação.
-        </p>
+            <h2
+              id="labs-title"
+              className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
+            >
+              Laboratórios de análise do confundimento, mensuração e inferência causal
+            </h2>
+            <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
+              Cada laboratório verifica rigorosamente as condições matemáticas de domínio e de
+              denominadores antes de produzir resultados, explicitando o modelo matemático, a
+              substituição numérica, a unidade de medida, a origem dos dados e as limitações de
+              interpretação.
+            </p>
+          </div>
+          <PlatonicSolidMedallion solid="cube" size={55} className="hidden sm:block" />
+        </div>
         <EpistemicMeta
           state="CALCULADO"
           genealogy="Cálculo analítico e numérico verificável com controle de domínio"
@@ -115,7 +120,7 @@ export function LabsWorkspace({
       </nav>
 
       {/* Laboratório ativo */}
-      <div className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[16px] sm:p-[24px]">
+      <div className="observatory-plaque p-[16px] sm:p-[26px]">
         {activeLab === 'a' ? <LabDag /> : null}
         {activeLab === 'b' ? <LabSimpson /> : null}
         {activeLab === 'c' ? <LabCountermodels /> : null}

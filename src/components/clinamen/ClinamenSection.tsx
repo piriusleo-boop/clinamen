@@ -31,7 +31,7 @@ import { ClinamenAnomaliesAndMethods } from './ClinamenAnomaliesAndMethods';
 import { ClinamenPicsAndDomains } from './ClinamenPicsAndDomains';
 import { ClinamenAblationAndAudit } from './ClinamenAblationAndAudit';
 import { ClinamenTherapeuticReport } from './ClinamenTherapeuticReport';
-import { HellenicMeanderFrieze } from '../HellenicGeometry';
+import { HellenicMeanderFrieze, PlatonicSolidMedallion } from '../HellenicGeometry';
 
 interface ClinamenSectionProps {
   activeTab: ClinamenTabKey;
@@ -104,7 +104,7 @@ export function ClinamenSection({
       <HellenicMeanderFrieze className="mb-[8px]" />
 
       {/* Cabeçalho Científico da Seção Terapêutica do Confundimento */}
-      <header className="space-y-[16px] border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[21px] sm:p-[34px]">
+      <header className="observatory-entablature space-y-[16px] p-[21px] sm:p-[34px]">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0 flex-1 space-y-[8px]">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#29465B]">
@@ -124,18 +124,21 @@ export function ClinamenSection({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onMarkVisited('clinamen')}
-            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-xs font-medium transition-colors ${
-              isVisited
-                ? 'border-[#365B49]/40 bg-[#EFF5F2] text-[#365B49]'
-                : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#8A4935]'
-            }`}
-          >
-            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isVisited ? 'Seção marcada como lida' : 'Marcar seção como lida'}</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-[13px]">
+            <button
+              type="button"
+              onClick={() => onMarkVisited('clinamen')}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-3 py-1.5 text-xs font-medium transition-colors ${
+                isVisited
+                  ? 'border-[#365B49]/40 bg-[#EFF5F2] text-[#365B49]'
+                  : 'border-[#D8D0C0] bg-[#F6F3EB] text-[#252A2D] hover:border-[#8A4935]'
+              }`}
+            >
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{isVisited ? 'Seção marcada como lida' : 'Marcar seção como lida'}</span>
+            </button>
+            <PlatonicSolidMedallion solid="octahedron" size={55} className="hidden sm:block" />
+          </div>
         </div>
 
         {/* Progressão analítica de dez elos (§18) */}
@@ -239,7 +242,7 @@ export function ClinamenSection({
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[#D8D0C0]">
+            <div className="observatory-table-scroll border border-[#D8D0C0]">
               <table className="w-full min-w-[680px] border-collapse text-left text-xs lg:min-w-0">
                 <thead>
                   <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold uppercase text-[#252A2D]">
@@ -325,7 +328,7 @@ export function ClinamenSection({
               </div>
             </div>
 
-            <div className="overflow-x-auto border border-[#D8D0C0]">
+            <div className="observatory-table-scroll border border-[#D8D0C0]">
               <table className="w-full min-w-[680px] border-collapse text-left text-xs lg:min-w-0">
                 <thead>
                   <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold uppercase text-[#252A2D]">
@@ -552,7 +555,7 @@ export function ClinamenSection({
                 Situação dos requisitos metodológicos e limitações declaradas
               </h3>
             </div>
-            <div className="overflow-x-auto border border-[#D8D0C0]">
+            <div className="observatory-table-scroll border border-[#D8D0C0]">
               <table className="w-full min-w-[640px] border-collapse text-left text-xs lg:min-w-0">
                 <thead>
                   <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold uppercase text-[#252A2D]">

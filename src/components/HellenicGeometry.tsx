@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import {
   buildFibonacciTiling,
   buildMeanderTilePath,
+  buildPlatonicSolidProjection,
   CELESTIAL_SPHERE_RADII,
   CELESTIAL_SPHERE_VIEWBOX,
   EMBLEM_RADII,
@@ -9,6 +10,7 @@ import {
   HELLENIC_PALETTE,
   MEANDER_UNIT_HEIGHT,
   MEANDER_UNIT_WIDTH,
+  type PlatonicSolidType,
 } from '../utils/hellenicGeometryMath';
 
 interface EmblemProps {
@@ -17,7 +19,7 @@ interface EmblemProps {
 }
 
 /**
- * Emblema geométrico institucional CLINAMEN (§5).
+ * Emblema geométrico institucional CLINAMEN.
  * Círculos concêntricos em raios de Fibonacci (13, 21, 34), trajetória regular e
  * trajetória com desvio angular sutil (alusão visual ao clinamen, sem caráter de modelo físico).
  */
@@ -33,16 +35,14 @@ export function ClinamenEmblem({ size = 34, className = '' }: EmblemProps) {
       focusable="false"
       className={className}
     >
-      {/* Círculo externo de enquadramento */}
       <circle
         cx={c}
         cy={c}
         r={42}
         stroke={HELLENIC_PALETTE.bronzeAged}
-        strokeWidth="1"
-        strokeOpacity="0.85"
+        strokeWidth="1.1"
+        strokeOpacity="0.88"
       />
-      {/* Círculos concêntricos com raios de Fibonacci 34, 21 e 13 */}
       <circle
         cx={c}
         cy={c}
@@ -55,7 +55,7 @@ export function ClinamenEmblem({ size = 34, className = '' }: EmblemProps) {
         cy={c}
         r={EMBLEM_RADII[1]}
         stroke={HELLENIC_PALETTE.bronzeAged}
-        strokeWidth="1.1"
+        strokeWidth="1.15"
       />
       <circle
         cx={c}
@@ -65,7 +65,6 @@ export function ClinamenEmblem({ size = 34, className = '' }: EmblemProps) {
         strokeWidth="0.95"
         strokeOpacity="0.85"
       />
-      {/* Eixo horizontal sutil de observação */}
       <line
         x1={10.5}
         y1={c}
@@ -74,7 +73,6 @@ export function ClinamenEmblem({ size = 34, className = '' }: EmblemProps) {
         stroke={HELLENIC_PALETTE.stoneLight}
         strokeWidth="0.85"
       />
-      {/* Trajetória geométrica regular (referência) */}
       <line
         x1={c}
         y1={6}
@@ -84,7 +82,6 @@ export function ClinamenEmblem({ size = 34, className = '' }: EmblemProps) {
         strokeWidth="1.05"
         strokeDasharray="2.5 2.5"
       />
-      {/* Segunda trajetória com desvio angular sutil (alusão visual ao clinamen) */}
       <path
         d={`M ${c} 6 L ${c} ${c} L 57.5 81`}
         stroke={HELLENIC_PALETTE.celestialNavy}
@@ -92,7 +89,6 @@ export function ClinamenEmblem({ size = 34, className = '' }: EmblemProps) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      {/* Ponto de referência do fenômeno observado */}
       <circle
         cx={c}
         cy={c}
@@ -112,11 +108,10 @@ interface MeanderProps {
 }
 
 /**
- * Friso de meandro helênico vetorial contínuo (§12–§13).
+ * Friso de meandro helênico vetorial contínuo (§7, §10).
  * Unidade modular 21 × 13 com segmentos internos em passos de Fibonacci.
- * Uso restrito ao pórtico superior, aberturas de grandes seções e rodapé institucional.
  */
-export function HellenicMeanderFrieze({ tiles = 42, className = '' }: MeanderProps) {
+export function HellenicMeanderFrieze({ tiles = 48, className = '' }: MeanderProps) {
   const pathData = useMemo(() => {
     const segments: string[] = [];
     for (let i = 0; i < tiles; i += 1) {
@@ -144,12 +139,119 @@ export function HellenicMeanderFrieze({ tiles = 42, className = '' }: MeanderPro
         <path
           d={pathData}
           stroke={HELLENIC_PALETTE.bronzeAged}
-          strokeWidth="1.05"
+          strokeWidth="1.15"
           strokeLinecap="square"
           strokeLinejoin="miter"
-          strokeOpacity="0.82"
+          strokeOpacity="0.88"
         />
       </svg>
+    </div>
+  );
+}
+
+interface PlatonicMedallionProps {
+  solid: PlatonicSolidType;
+  size?: number;
+  className?: string;
+}
+
+/**
+ * Medalhão arquitetônico discreto de bronze contendo um dos cinco sólidos platônicos exatos (§7).
+ * Construído por projeção 3D real com arestas traseiras atenuadas e arestas frontais em bronze.
+ * Uso estritamente ornamental em aberturas de grandes áreas (não constitui modelo físico).
+ */
+export function PlatonicSolidMedallion({
+  solid,
+  size = 55,
+  className = '',
+}: PlatonicMedallionProps) {
+  const projection = useMemo(
+    () => buildPlatonicSolidProjection(solid, 28, 28, 17.5, 0.44, 0.62),
+    [solid]
+  );
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 56 56"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+      className={`shrink-0 select-none ${className}`}
+    >
+      {/* Nicho circular em pedra clara com aro de bronze */}
+      <circle
+        cx={28}
+        cy={28}
+        r={26.5}
+        fill="#F6F3EB"
+        stroke={HELLENIC_PALETTE.stoneLight}
+        strokeWidth="1"
+      />
+      <circle
+        cx={28}
+        cy={28}
+        r={23.5}
+        stroke={HELLENIC_PALETTE.bronzeAged}
+        strokeWidth="0.9"
+        strokeOpacity="0.72"
+      />
+      {/* Pequenos pontos cardeais geométricos no aro */}
+      <circle cx={28} cy={4.5} r={1} fill={HELLENIC_PALETTE.bronzeDark} />
+      <circle cx={51.5} cy={28} r={1} fill={HELLENIC_PALETTE.bronzeDark} />
+      <circle cx={28} cy={51.5} r={1} fill={HELLENIC_PALETTE.bronzeDark} />
+      <circle cx={4.5} cy={28} r={1} fill={HELLENIC_PALETTE.bronzeDark} />
+
+      {/* Arestas do sólido platônico ordenadas de trás para frente */}
+      {projection.edges.map((edge, idx) => (
+        <line
+          key={idx}
+          x1={edge.x1}
+          y1={edge.y1}
+          x2={edge.x2}
+          y2={edge.y2}
+          stroke={edge.isFront ? HELLENIC_PALETTE.celestialNavy : HELLENIC_PALETTE.bronzeAged}
+          strokeWidth={edge.isFront ? '1.15' : '0.75'}
+          strokeOpacity={edge.isFront ? '0.92' : '0.45'}
+          strokeLinecap="round"
+        />
+      ))}
+
+      {/* Vértices frontais discretos em bronze */}
+      {projection.vertices
+        .filter((v) => v.z >= -0.05)
+        .map((v, idx) => (
+          <circle
+            key={idx}
+            cx={v.x}
+            cy={v.y}
+            r={1.15}
+            fill={HELLENIC_PALETTE.bronzeDark}
+          />
+        ))}
+    </svg>
+  );
+}
+
+interface ObservatoryCorniceProps {
+  className?: string;
+}
+
+/**
+ * Transição arquitetônica de cornija e meandro entre a Rotunda Celeste e a Galeria de Leitura (§2, §10).
+ */
+export function ObservatoryCorniceTransition({ className = '' }: ObservatoryCorniceProps) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`w-full border-t border-b border-[#D8D0C0] bg-gradient-to-b from-[#E9E3D5] via-[#F6F3EB] to-[#E9E3D5] ${className}`}
+    >
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#D8D0C0] via-[#A38A55]/75 to-[#D8D0C0]" />
+      <div className="mx-auto max-w-[1440px] px-[16px] py-[4px] sm:px-[21px] lg:px-[34px]">
+        <HellenicMeanderFrieze tiles={72} className="opacity-85" />
+      </div>
+      <div className="h-px w-full bg-[#D8D0C0]" />
     </div>
   );
 }
@@ -159,10 +261,8 @@ interface CelestialSphereProps {
 }
 
 /**
- * Composição vetorial institucional de esfera celeste geométrica (§14–§15).
- * ViewBox 377 × 377; círculos concêntricos em raios de Fibonacci (21, 34, 55, 89, 144),
- * três elipses inclinadas de observação e trajetória com desvio mínimo.
- * Elemento estritamente estático e ornamental (não representa mapa astronômico real).
+ * Composição vetorial institucional de esfera celeste geométrica.
+ * Mantida para uso auxiliar; a abertura principal agora utiliza a Rotunda Celeste monumental.
  */
 export function CelestialSphereDiagram({ className = '' }: CelestialSphereProps) {
   const c = CELESTIAL_SPHERE_VIEWBOX / 2;
@@ -192,14 +292,7 @@ export function CelestialSphereDiagram({ className = '' }: CelestialSphereProps)
       focusable="false"
       className={`block h-auto w-full max-w-[377px] select-none ${className}`}
     >
-      {/* Anel externo graduado (geométrico, sem signos astrológicos) */}
-      <circle
-        cx={c}
-        cy={c}
-        r={169}
-        stroke={HELLENIC_PALETTE.stoneLight}
-        strokeWidth="0.9"
-      />
+      <circle cx={c} cy={c} r={169} stroke={HELLENIC_PALETTE.stoneLight} strokeWidth="0.9" />
       {ticks.map((t) => (
         <line
           key={t.deg}
@@ -211,109 +304,17 @@ export function CelestialSphereDiagram({ className = '' }: CelestialSphereProps)
           strokeWidth={t.isMajor ? '1.15' : '0.8'}
         />
       ))}
-
-      {/* Eixos ortogonais sutis */}
-      <line
-        x1={20}
-        y1={c}
-        x2={357}
-        y2={c}
-        stroke={HELLENIC_PALETTE.stoneLight}
-        strokeWidth="0.85"
-      />
-      <line
-        x1={c}
-        y1={20}
-        x2={c}
-        y2={357}
-        stroke={HELLENIC_PALETTE.mineralBlue}
-        strokeWidth="0.9"
-        strokeDasharray="3 4"
-        strokeOpacity="0.65"
-      />
-
-      {/* Círculos concêntricos com raios de Fibonacci: 21, 34, 55, 89, 144 */}
       {CELESTIAL_SPHERE_RADII.map((r, idx) => (
         <circle
           key={r}
           cx={c}
           cy={c}
           r={r}
-          stroke={
-            idx === 4
-              ? HELLENIC_PALETTE.celestialNavy
-              : idx === 2 || idx === 0
-                ? HELLENIC_PALETTE.bronzeAged
-                : HELLENIC_PALETTE.astronomicalBlue
-          }
-          strokeWidth={idx === 4 ? '1.35' : idx === 3 ? '1' : '0.9'}
-          strokeOpacity={idx === 4 ? '0.92' : idx === 3 ? '0.55' : '0.72'}
+          stroke={idx === 4 ? HELLENIC_PALETTE.celestialNavy : HELLENIC_PALETTE.bronzeAged}
+          strokeWidth={idx === 4 ? '1.35' : '0.9'}
+          strokeOpacity={idx === 4 ? '0.92' : '0.68'}
         />
       ))}
-
-      {/* Três elipses inclinadas que se interceptam representando planos geométricos de observação */}
-      <ellipse
-        cx={c}
-        cy={c}
-        rx={144}
-        ry={55}
-        transform={`rotate(-23.5 ${c} ${c})`}
-        stroke={HELLENIC_PALETTE.celestialNavy}
-        strokeWidth="1.05"
-        strokeOpacity="0.82"
-      />
-      <ellipse
-        cx={c}
-        cy={c}
-        rx={144}
-        ry={34}
-        transform={`rotate(34 ${c} ${c})`}
-        stroke={HELLENIC_PALETTE.bronzeAged}
-        strokeWidth="1"
-        strokeOpacity="0.88"
-      />
-      <ellipse
-        cx={c}
-        cy={c}
-        rx={144}
-        ry={89}
-        transform={`rotate(13 ${c} ${c})`}
-        stroke={HELLENIC_PALETTE.astronomicalBlue}
-        strokeWidth="0.9"
-        strokeDasharray="4 4"
-        strokeOpacity="0.58"
-      />
-
-      {/* Trajetória geométrica sutilmente desviada (alusão ao clinamen) */}
-      <path
-        d={`M ${c} 44.5 L ${c} ${c} L 224.5 327.5`}
-        stroke={HELLENIC_PALETTE.celestialNavy}
-        strokeWidth="1.65"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {/* Arco sutil indicando o ângulo mínimo de declinação */}
-      <path
-        d={`M ${c} 243.5 A 55 55 0 0 0 202.5 241.7`}
-        stroke={HELLENIC_PALETTE.terracotta}
-        strokeWidth="1.25"
-      />
-
-      {/* Pontos discretos de referência nas interseções geométricas */}
-      <circle cx={c} cy={44.5} r={2.6} fill={HELLENIC_PALETTE.celestialNavy} />
-      <circle cx={332.5} cy={c} r={2.4} fill={HELLENIC_PALETTE.bronzeDark} />
-      <circle cx={44.5} cy={c} r={2.4} fill={HELLENIC_PALETTE.bronzeDark} />
-      <circle cx={277.5} cy={c} r={2.2} fill={HELLENIC_PALETTE.astronomicalBlue} />
-      <circle cx={224.5} cy={327.5} r={3} fill={HELLENIC_PALETTE.terracotta} />
-      <circle
-        cx={c}
-        cy={c}
-        r={4}
-        fill={HELLENIC_PALETTE.mineralWhite}
-        stroke={HELLENIC_PALETTE.celestialNavy}
-        strokeWidth="1.6"
-      />
-      <circle cx={c} cy={c} r={1.8} fill={HELLENIC_PALETTE.terracotta} />
     </svg>
   );
 }
@@ -324,7 +325,7 @@ interface FibonacciSpiralDividerProps {
 
 /**
  * Ornamento geométrico discreto baseado no ladrilhamento de quadrados de Fibonacci (1 até 89)
- * e seus arcos de quarto de círculo (§16).
+ * e seus arcos de quarto de círculo.
  * Estritamente decorativo para aberturas metodológicas; nunca sobreposto a gráficos científicos.
  */
 export function FibonacciSpiralDivider({ className = '' }: FibonacciSpiralDividerProps) {

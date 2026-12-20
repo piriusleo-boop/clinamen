@@ -11,7 +11,7 @@ import {
 import { CORPUS_COVERAGE_MATRIX, EXTENDED_CLAIM_LEDGER } from '../data/coverageMatrixData';
 import { CLINAMEN_ISSUE_CODES } from '../data/clinamenData';
 import { EpistemicMeta } from './EpistemicMeta';
-import { HellenicMeanderFrieze } from './HellenicGeometry';
+import { ClinamenEmblem, HellenicMeanderFrieze } from './HellenicGeometry';
 import {
   formatCoverageStatusLabel,
   formatEpistemicLabel,
@@ -37,33 +37,38 @@ export function AuditSection({ isVisited, onMarkVisited }: AuditSectionProps) {
         <HellenicMeanderFrieze tiles={52} className="opacity-65" />
       </div>
 
-      <header className="mb-[34px] space-y-[13px] border-b border-[#D8D0C0] pb-[21px]">
-        <div className="flex flex-wrap items-center justify-between gap-[13px]">
-          <div className="flex items-center gap-[8px]">
-            <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
-            <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
-              Proveniência documental, falseabilidade e limites declarados
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => onMarkVisited('auditoria')}
-            className="text-xs text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
-          >
-            {isVisited ? 'Seção marcada como lida' : 'Marcar como lida'}
-          </button>
-        </div>
+      <header className="observatory-entablature mb-[34px] space-y-[13px] p-[21px] sm:p-[26px]">
+        <div className="flex items-start justify-between gap-[16px]">
+          <div className="min-w-0 flex-1 space-y-[10px]">
+            <div className="flex flex-wrap items-center justify-between gap-[13px]">
+              <div className="flex items-center gap-[8px]">
+                <span className="h-px w-[21px] bg-[#A38A55]" aria-hidden="true" />
+                <span className="text-xs font-semibold tracking-[0.06em] text-[#29465B]">
+                  Proveniência documental, falseabilidade e limites declarados
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onMarkVisited('auditoria')}
+                className="text-xs text-[#52616A] underline decoration-[#A38A55] underline-offset-4 transition-colors hover:text-[#192E40]"
+              >
+                {isVisited ? 'Seção marcada como lida' : 'Marcar como lida'}
+              </button>
+            </div>
 
-        <h2
-          id="auditoria-title"
-          className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
-        >
-          Evidências e validação científica
-        </h2>
-        <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
-          Consolidação das fontes consultadas, cobertura temática dos documentos, proposições com critérios de
-          refutação, referências externas ainda não consultadas e critérios de revisão humana qualificada.
-        </p>
+            <h2
+              id="auditoria-title"
+              className="font-serif text-[30px] font-semibold leading-[1.15] tracking-tight text-[#192E40] sm:text-[36px]"
+            >
+              Evidências e validação científica
+            </h2>
+            <p className="prose-measure text-[15.5px] leading-relaxed text-[#52616A]">
+              Consolidação das fontes consultadas, cobertura temática dos documentos, proposições com critérios de
+              refutação, referências externas ainda não consultadas e critérios de revisão humana qualificada.
+            </p>
+          </div>
+          <ClinamenEmblem size={55} className="hidden sm:block shrink-0" />
+        </div>
         <EpistemicMeta
           state="OBSERVADO"
           genealogy="Inventário documental verificado · análise em andamento com pendências empíricas declaradas"
@@ -111,7 +116,7 @@ export function AuditSection({ isVisited, onMarkVisited }: AuditSectionProps) {
           Total inventariado: {CORPUS_INGESTION_METADATA.fileCount} documentos ·{' '}
           {CORPUS_INGESTION_METADATA.totalIndexedSections} seções indexadas para consulta temática.
         </p>
-        <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
+        <div className="observatory-table-scroll border border-[#D8D0C0]">
           <table className="w-full min-w-[680px] border-collapse text-left text-xs tabular-nums">
             <thead>
               <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold tracking-wide text-[#192E40]">
@@ -160,7 +165,7 @@ export function AuditSection({ isVisited, onMarkVisited }: AuditSectionProps) {
           Registra a correspondência entre os documentos consultados, os capítulos da exposição, as proposições
           examinadas, os laboratórios interativos e as exclusões ou lacunas declaradas.
         </p>
-        <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
+        <div className="observatory-table-scroll border border-[#D8D0C0]">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold tracking-wide text-[#192E40]">
@@ -204,7 +209,7 @@ export function AuditSection({ isVisited, onMarkVisited }: AuditSectionProps) {
         <h3 className="mb-[13px] text-xs font-semibold tracking-[0.04em] text-[#29465B]">
           3. Proposições analisadas, estatuto epistêmico e critérios de refutação (C01–C18)
         </h3>
-        <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
+        <div className="observatory-table-scroll border border-[#D8D0C0]">
           <table className="w-full min-w-[780px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold tracking-wide text-[#192E40]">
@@ -256,7 +261,7 @@ export function AuditSection({ isVisited, onMarkVisited }: AuditSectionProps) {
           externas distintas ({CORPUS_INGESTION_METADATA.totalExternalUrlOccurrences.toLocaleString('pt-BR')}{' '}
           ocorrências). Nenhuma dessas fontes externas foi consultada diretamente nesta edição.
         </p>
-        <div className="overflow-x-auto border border-[#D8D0C0] bg-[#FFFEFA]">
+        <div className="observatory-table-scroll border border-[#D8D0C0]">
           <table className="w-full min-w-[600px] border-collapse text-left text-xs tabular-nums">
             <thead>
               <tr className="border-b border-[#D8D0C0] bg-[#E9E3D5] text-[11px] font-semibold tracking-wide text-[#192E40]">

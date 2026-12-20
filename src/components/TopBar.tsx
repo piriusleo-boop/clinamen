@@ -38,8 +38,8 @@ export function TopBar({
   onToggleMobileMenu,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-[#D8D0C0] bg-[#F6F3EB]/96 backdrop-blur-xs">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-[13px] px-[13px] py-[10px] sm:px-[21px]">
+    <header className="sticky top-0 z-40 border-t-2 border-t-[#A38A55] border-b border-[#D8D0C0] bg-[#F6F3EB]">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-[8px] px-[13px] py-[10px] sm:px-[16px] 2xl:gap-[13px] 2xl:px-[21px]">
         {/* Pórtico institucional: emblema geométrico + inscrição clássica CLINAMEN */}
         <a
           href="#cap-0"
@@ -47,10 +47,10 @@ export function TopBar({
             e.preventDefault();
             onNavigateSection('fundamentos', '#cap-0');
           }}
-          className="inline-flex items-center gap-[8px] whitespace-nowrap shrink-0 text-[#192E40] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#192E40]"
+          className="inline-flex items-center gap-[7px] whitespace-nowrap shrink-0 text-[#192E40] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#192E40]"
         >
-          <ClinamenEmblem size={28} className="shrink-0" />
-          <span className="font-serif text-[21px] font-semibold tracking-[0.2em] text-[#192E40] leading-none">
+          <ClinamenEmblem size={26} className="shrink-0" />
+          <span className="font-serif text-[19px] font-semibold tracking-[0.15em] text-[#192E40] leading-none 2xl:text-[21px] 2xl:tracking-[0.18em]">
             CLINAMEN
           </span>
         </a>
@@ -58,7 +58,7 @@ export function TopBar({
         {/* Navegação principal em 8 seções científicas */}
         <nav
           aria-label="Navegação principal"
-          className="hidden items-center gap-[11px] 2xl:gap-[16px] xl:flex"
+          className="hidden items-center gap-[9px] xl:flex 2xl:gap-[14px]"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.key;
@@ -71,7 +71,7 @@ export function TopBar({
                   onNavigateSection(item.key, item.hash);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`whitespace-nowrap shrink-0 border-b-2 py-[5px] text-[11px] 2xl:text-xs font-medium transition-colors duration-150 ${
+                className={`whitespace-nowrap shrink-0 border-b-2 py-[5px] text-[11px] font-medium tracking-[-0.01em] transition-colors duration-150 2xl:text-[11.5px] 2xl:tracking-normal ${
                   isActive
                     ? 'border-[#192E40] text-[#192E40]'
                     : 'border-transparent text-[#52616A] hover:border-[#A38A55] hover:text-[#192E40]'
@@ -88,7 +88,7 @@ export function TopBar({
           <button
             type="button"
             onClick={onOpenSearch}
-            className="inline-flex items-center gap-[6px] whitespace-nowrap shrink-0 border border-[#D8D0C0] bg-[#FFFEFA] px-[13px] py-[6px] text-xs font-medium text-[#192E40] transition-colors duration-150 hover:border-[#192E40] hover:bg-[#E9E3D5]"
+            className="inline-flex min-h-[36px] items-center gap-[6px] whitespace-nowrap shrink-0 border border-[#D8D0C0] bg-[#FFFEFA] px-[10px] py-[6px] text-[11px] font-medium text-[#192E40] transition-colors duration-150 hover:border-[#192E40] hover:bg-[#E9E3D5] 2xl:px-[13px] 2xl:text-xs"
           >
             <Search className="h-3.5 w-3.5 text-[#52616A]" aria-hidden="true" />
             <span className="hidden sm:inline">Glossário</span>
@@ -100,17 +100,17 @@ export function TopBar({
             onClick={onToggleMobileMenu}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu de navegação'}
-            className="inline-flex h-[36px] w-[36px] items-center justify-center border border-[#D8D0C0] bg-[#FFFEFA] text-[#192E40] transition-colors hover:border-[#192E40] xl:hidden"
+            className="inline-flex h-[40px] w-[40px] items-center justify-center border border-[#D8D0C0] bg-[#FFFEFA] text-[#192E40] transition-colors hover:border-[#192E40] xl:hidden"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Friso de meandro helênico discreto no pórtico superior (§12–§13) */}
-      <div className="border-t border-[#A38A55]/45 bg-[#F6F3EB]">
+      {/* Friso de meandro helênico legível sob o entablamento superior (§10) */}
+      <div className="border-t border-[#A38A55]/50 bg-[#EFEAE0]">
         <div className="mx-auto max-w-[1440px] px-[13px] sm:px-[21px]">
-          <HellenicMeanderFrieze tiles={68} className="opacity-75" />
+          <HellenicMeanderFrieze tiles={70} className="opacity-85" />
         </div>
       </div>
 
@@ -131,7 +131,7 @@ export function TopBar({
                       e.preventDefault();
                       onNavigateSection(item.key, item.hash);
                     }}
-                    className={`block px-[8px] py-[8px] text-sm font-medium transition-colors ${
+                    className={`flex min-h-[44px] items-center px-[10px] py-[8px] text-sm font-medium transition-colors ${
                       isActive
                         ? 'bg-[#E9E3D5] text-[#192E40] underline decoration-[#80683C] underline-offset-4'
                         : 'text-[#252A2D] hover:bg-[#F6F3EB] hover:text-[#192E40]'

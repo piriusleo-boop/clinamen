@@ -33,10 +33,10 @@ export function SidebarIndex({
       aria-label="Sumário e trilha de leitura"
       className="hidden lg:sticky lg:top-[84px] lg:block lg:max-h-[calc(100vh-100px)] lg:w-[276px] lg:shrink-0 lg:overflow-y-auto lg:pr-[8px]"
     >
-      <div className="border border-[#D8D0C0] border-t-2 border-t-[#A38A55] bg-[#FFFEFA] p-[16px]">
+      <div className="observatory-plaque p-[16px]">
         <div className="border-b border-[#D8D0C0] pb-[13px]">
           <div className="flex items-baseline justify-between gap-2">
-            <h2 className="font-serif text-[16px] font-semibold tracking-wide text-[#192E40]">
+            <h2 className="font-serif text-[17px] font-semibold tracking-wide text-[#192E40]">
               Galeria metodológica
             </h2>
             <span className="text-xs font-medium text-[#52616A] tabular-nums">

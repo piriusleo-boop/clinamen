@@ -58,7 +58,7 @@ export function MathFormula({
   }
 
   return (
-    <figure className="my-[16px] min-w-0 max-w-full overflow-hidden border border-[#D8D0C0] border-t-[#A38A55] bg-[#FFFEFA] px-[21px] py-[16px]">
+    <figure className="observatory-plaque my-[16px] min-w-0 max-w-full overflow-hidden px-[21px] py-[16px]">
       {title ? (
         <figcaption className="mb-[8px] text-xs font-semibold text-[#29465B]">
           {title}
